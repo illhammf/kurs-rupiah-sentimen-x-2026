@@ -4,9 +4,9 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 ## Status saat ini
 
-- **Tahap aktif:** 1. Uji coba crawling (sisa Tahap 0: token di `.env`)
-- **Langkah berikutnya:** Ilham mengisi token di `.env`, lalu mengizinkan uji coba crawling 14 Januari
-- **Hambatan:** `X_AUTH_TOKEN` di `.env` masih kosong
+- **Tahap aktif:** 1. Uji coba crawling
+- **Langkah berikutnya:** Ilham mengecek atribut `name` kolom pertama formulir X dan menyalin ulang token, lalu memutuskan apakah 14 Januari boleh dicoba sekali lagi
+- **Hambatan:** percobaan crawling pertama gagal karena kolom pencarian lanjutan X tidak muncul dalam 60 detik. Penyebab pastinya belum diketahui
 - **Tenggat UAS:** BELUM DIISI
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -21,13 +21,13 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 - [x] Node.js tersedia (v24.21.0)
 - [x] Query diuji manual di X untuk 14 Januari, 4 Juni, dan 9 September: ada hasil
 - [x] Library tambahan terpasang (`scikit-learn`, `python-dotenv`), `requirements.txt` dibuat
-- [ ] `.env` berisi `X_AUTH_TOKEN`, dan `.env` sudah masuk `.gitignore` (`.gitignore` sudah benar, token masih kosong)
+- [x] `.env` berisi `X_AUTH_TOKEN`, dan `.env` sudah masuk `.gitignore` (hanya dicek tidak kosong, keabsahan token belum terbukti)
 - [x] Notebook dosen dipindah ke `notebook/`
 
 ### Tahap 1. Uji coba crawling
-- [x] `src/01_crawling.py` dibuat, 19 tes tanpa internet lulus (`tests/test_crawling.py`)
+- [x] `src/01_crawling.py` dibuat, 24 tes tanpa internet lulus (`tests/test_crawling.py`)
 - [ ] Tweet Harvest 2.7.1 berjalan di Node v24 (jika gagal, coba Node v22 seperti notebook dosen). Sudah terpasang, dan Chromium bisa dibuka dengan halaman lokal. Crawling nyata belum dicoba
-- [ ] Uji coba untuk 14 Januari, 4 Juni, dan 9 September
+- [ ] Uji coba untuk 14 Januari, 4 Juni, dan 9 September (14 Januari dicoba 1 kali: `gagal`. Dua tanggal lain belum dijalankan)
 - [ ] Dihitung: jumlah tweet, rentang jam, proporsi berita, dan tab yang dipakai
 - [ ] Pilihan jam A, B, dan C dibandingkan (lihat bagian Keputusan)
 - [ ] ⛔ Query, limit, dan pembagian jam disetujui
@@ -131,6 +131,22 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, Tahap 1 (mencari screenshot kegagalan)
+- Dikerjakan: mencari screenshot percobaan 14 Januari dan memperbaiki penyimpanannya. X tidak dibuka dan crawling tidak dijalankan.
+- Temuan: screenshot tidak ada, jadi halaman yang muncul saat gagal **tidak diketahui**. Tweet Harvest 2.7.1 memanggil `inputKeywords()` tanpa `await` (baris 311 `dist/bin.js`), sehingga galatnya lolos dari blok `catch` yang menyimpan screenshot.
+- Temuan dari browser Ilham: akun login, formulir pencarian lanjutan muncul, tidak ada popup atau verifikasi. Ini belum membuktikan token di `.env` benar, karena browser itu memakai sesi sendiri.
+- File dibuat atau diubah: `src/simpan_screenshot.js` (baru), `src/01_crawling.py`, `tests/test_crawling.py`, `PROGRES.md`.
+- Hasil cek: 24 tes lulus. Tweet Harvest asli dijalankan ke server lokal pengganti x.com dengan token palsu. Tanpa perbaikan: gagal dalam 71 detik tanpa screenshot, sama seperti 14 Januari. Dengan perbaikan: screenshot dan alamat halaman terakhir tersimpan.
+- Masalah: saat rate limit, screenshot tidak diambil karena proses langsung dihentikan.
+- Berikutnya: ⛔ menunggu pengecekan dan izin Ilham.
+
+### 2026-12-20, Tahap 1 (uji coba crawling pertama, gagal)
+- Dikerjakan: crawling 14 Januari 1 kali dengan izin Ilham. Hasilnya `gagal`, jadi 4 Juni dan 9 September tidak dijalankan dan tidak ada percobaan ulang.
+- File dibuat atau diubah: `data/mentah/log_crawling.csv` (1 baris), `PROGRES.md`.
+- Hasil cek: 0 tweet, durasi 71,8 detik. Query belum sempat dikirim karena kolom `allOfTheseWords` di halaman pencarian lanjutan X tidak muncul dalam 60 detik. Tidak ada proses Chromium yang tertinggal.
+- Masalah: penyebab belum pasti. Error yang sama persis dilaporkan di issue #44 Tweet Harvest (20 April 2026, masih terbuka), dan issue #46 (20 November 2026) menyebut popup X. Namun notebook dosen berhasil memakai 2.7.1 pada 8 Desember 2026. Jadi kemungkinannya: token tidak diterima X, popup atau verifikasi pada akun, atau halaman X berubah setelah 8 Desember.
+- Berikutnya: ⛔ Ilham mengecek halaman pencarian lanjutan X secara manual, lalu memutuskan percobaan berikutnya.
 
 ### 2026-12-20, Tahap 1 (Tugas 1 sampai 4 dari rencana)
 - Dikerjakan: `requirements.txt`, skrip crawling dan tesnya, pemasangan Tweet Harvest 2.7.1 dan Chromium, notebook dibuat mengimpor skrip. X tidak dibuka.

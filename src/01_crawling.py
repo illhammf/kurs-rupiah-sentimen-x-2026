@@ -9,6 +9,7 @@ Alur untuk setiap tanggal:
   susun query -> jalankan Tweet Harvest -> tentukan status -> pindahkan file -> catat log
 """
 import argparse
+import os
 import random
 import shutil
 import subprocess
@@ -26,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER_MENTAH = ROOT / "data" / "mentah"
 FOLDER_BERSIH = ROOT / "data" / "bersih"
 FOLDER_TABEL = ROOT / "hasil" / "tabel"
+PENYIMPAN_SCREENSHOT = Path(__file__).resolve().with_name("simpan_screenshot.js")
 
 KATA_KUNCI = "rupiah dolar"      # harus sama untuk semua tanggal
 TANGGAL_UJI = [date(2026, 1, 14), date(2026, 6, 4), date(2026, 9, 9)]
@@ -98,8 +100,18 @@ def jalankan_harvest(tanggal, token):
         "-o", f"tweet_{tanggal}", "-s", buat_query(tanggal),
         "--tab", "LATEST", "-l", str(LIMIT), "--token", token,
     ]
+    waktu = datetime.now().strftime("%Y%m%d-%H%M%S")
+    env = {
+        **os.environ,
+        # Tweet Harvest tidak menyimpan screenshot saat formulir pencarian tidak muncul,
+        # jadi simpan_screenshot.js dimuat bersamanya. Filenya masuk tweets-data/ (diabaikan git).
+        "NODE_OPTIONS": f'{os.environ.get("NODE_OPTIONS", "")} --require "{PENYIMPAN_SCREENSHOT.as_posix()}"'.strip(),
+        "FILE_SCREENSHOT": str(ROOT / "tweets-data" / f"Error-{tanggal}_{waktu}.png"),
+        "FILE_HASIL": str(ROOT / "tweets-data" / f"tweet_{tanggal}.csv"),
+        "WAKTU_SCREENSHOT_MS": str(max(BATAS_DETIK - 20, 1) * 1000),
+    }
     proses = subprocess.Popen(
-        perintah, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        perintah, cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
     )
     lewat_waktu = threading.Event()

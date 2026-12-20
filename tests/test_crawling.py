@@ -239,6 +239,20 @@ class TesDenganNpxTiruan(unittest.TestCase):
                 self.assertFalse(self.catatan.exists())
                 self.assertNotIn("abc&calc", layar)
 
+    def test_alat_dijalankan_dengan_penyimpan_screenshot(self):
+        asli = subprocess.Popen
+        with mock.patch.dict(os.environ, {"NODE_OPTIONS": "--trace-warnings"}), \
+                mock.patch.object(crawling.subprocess, "Popen", side_effect=asli) as popen:
+            self.batch("berhasil", HARI)
+        env = popen.call_args.kwargs["env"]
+        self.assertTrue(crawling.PENYIMPAN_SCREENSHOT.exists())
+        self.assertIn(f'--require "{crawling.PENYIMPAN_SCREENSHOT.as_posix()}"', env["NODE_OPTIONS"])
+        self.assertIn("--trace-warnings", env["NODE_OPTIONS"])   # pengaturan lama tidak hilang
+        screenshot = Path(env["FILE_SCREENSHOT"])
+        self.assertEqual(screenshot.parent, self.root / "tweets-data")
+        self.assertRegex(screenshot.name, r"^Error-2026-01-14_\d{8}-\d{6}\.png$")
+        self.assertNotIn(TOKEN, str({k: v for k, v in env.items() if k != "PATH"}))
+
     def test_npx_tidak_ditemukan(self):
         with mock.patch.object(crawling.shutil, "which", return_value=None):
             aman, layar = self.batch("berhasil", HARI)
@@ -298,6 +312,55 @@ class TesDenganNpxTiruan(unittest.TestCase):
         self.assertEqual(akun.read_text(), "sudah diisi Ilham")
         tabel = pd.read_csv(self.root / "tabel" / "uji_coba_crawling.csv", encoding="utf-8-sig")
         self.assertEqual((tabel["tanggal"][0], tabel["tab"][0], tabel["rentang_jam"][0]), ("2026-01-14", "LATEST", 6.5))
+
+
+class TesPenyimpanScreenshot(unittest.TestCase):
+    """Menjalankan simpan_screenshot.js di Node dengan playwright-extra tiruan."""
+
+    PLAYWRIGHT_TIRUAN = """
+    const fs = require("fs");
+    const halaman = {url: () => "https://x.com/i/flow/login?rahasia=1",
+                     screenshot: async ({path}) => fs.writeFileSync(path, "gambar")};
+    exports.chromium = {launch: async () => ({contexts: () => [{pages: () => [halaman]}],
+                                              close: async () => console.log("browser ditutup")})};
+    """
+
+    def jalankan(self, kode, batas_ms=60000):
+        with tempfile.TemporaryDirectory() as sementara:
+            akar = Path(sementara)
+            modul = akar / "node_modules" / "playwright-extra"
+            modul.mkdir(parents=True)
+            (modul / "index.js").write_text(self.PLAYWRIGHT_TIRUAN)
+            (akar / "alat.js").write_text('const {chromium} = require("playwright-extra"); const fs = require("fs");' + kode)
+            gambar = akar / "tweets-data" / "Error.png"
+            env = {**os.environ, "FILE_SCREENSHOT": str(gambar), "FILE_HASIL": str(akar / "hasil.csv"),
+                   "WAKTU_SCREENSHOT_MS": str(batas_ms)}
+            hasil = subprocess.run(["node", "--require", str(crawling.PENYIMPAN_SCREENSHOT), "alat.js"], cwd=akar, env=env,
+                                   capture_output=True, text=True, encoding="utf-8", timeout=30)
+            return hasil.returncode, hasil.stdout + hasil.stderr, gambar.exists()
+
+    def test_galat_yang_lolos_dari_catch(self):
+        # Persis kegagalan 14 Januari: janji tanpa await, lalu ditolak
+        kode, teks, ada = self.jalankan("""(async () => { await chromium.launch();
+            (async () => { throw new Error("allOfTheseWords Timeout"); })(); setInterval(() => {}, 1000); })()""")
+        self.assertTrue(ada)
+        self.assertEqual(kode, 1)
+        self.assertIn("allOfTheseWords Timeout", teks)   # pesan asli tetap tampil
+        self.assertIn("Halaman terakhir: https://x.com/i/flow/login\n", teks)
+        self.assertNotIn("rahasia", teks)
+        self.assertIn("browser ditutup", teks)
+
+    def test_browser_ditutup_tanpa_hasil(self):
+        self.assertTrue(self.jalankan("(async () => { await (await chromium.launch()).close(); })()")[2])
+
+    def test_berhasil_tidak_menyimpan_screenshot(self):
+        kode, _, ada = self.jalankan("""(async () => { const b = await chromium.launch();
+            fs.writeFileSync("hasil.csv", "ada"); await b.close(); })()""")
+        self.assertEqual((kode, ada), (0, False))
+
+    def test_alat_macet_difoto_sebelum_batas_waktu(self):
+        self.assertTrue(self.jalankan("""(async () => { await chromium.launch();
+            setTimeout(() => process.exit(0), 1500); })()""", batas_ms=200)[2])
 
 
 if __name__ == "__main__":
