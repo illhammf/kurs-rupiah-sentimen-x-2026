@@ -9,10 +9,23 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 ## Status saat ini
 
 - **Tahap aktif:** 3. Pengambilan penuh CNBC Indonesia (72 halaman tersimpan, perkiraan akhir di halaman 215 sampai 231)
-- **Langkah berikutnya:** ⛔ Ilham memutuskan apakah pengambilan dilanjutkan dari halaman 73 pada malam lain, atau memakai aturan cadangan (analisis harian). Cleaning resmi dan lembar label menunggu keputusan itu
+- **Langkah berikutnya:** ⛔ (1) Ilham menjawab "hapus" untuk membersihkan sisa jalur X, YouTube, dan GDELT. (2) Pengambilan dilanjutkan dari halaman 73 setelah Ilham mengizinkan, tidak pada malam 20 Desember. Cleaning resmi menunggu perintah Ilham
 - **Hambatan:** koneksi ditutup server 3 kali dalam satu malam (halaman 24, 65, dan 73), jadi pengambilan berhenti sesuai syarat Ilham. Data mencakup 19 Agustus sampai 19 Desember 2026, yaitu 17 minggu (34 sampai 50), di bawah syarat 30 minggu
-- **Tenggat UAS:** BELUM DIISI
+- **Tenggat UAS:** sekitar 3 Januari 2027
 - **Tanggal presentasi:** BELUM DIISI
+
+### Jadwal menuju tenggat
+
+| Pekerjaan | Waktu | Tahap |
+|---|---|---|
+| Crawling selesai | Paling lambat 22 Desember 2026 | 3 |
+| Cleaning | 23 Desember | 4 |
+| Pelabelan | 24–26 Desember | 5 |
+| Sentimen | 27–28 Desember | 5 dan 6 |
+| Statistik | 29 Desember | 7 dan 8 |
+| Laporan | 30–31 Desember | 9 |
+| PPT | 1–2 Januari 2027 | 10 |
+| **Tenggat UAS** | **Sekitar 3 Januari 2027** | |
 
 ## Checklist
 
@@ -164,7 +177,8 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | **Aturan cadangan jika data berita tidak sampai Januari:** (a) jika terkumpul minimal 30 minggu lengkap, pakai periode itu dan sesuaikan judulnya. (b) Jika kurang dari 30 minggu, analisis harian pada periode yang tersedia | Permintaan Ilham. Dicatat pukul 20.04 WIB, sebelum pengambilan dilanjutkan dan sebelum sentimen dihitung, supaya periodenya tidak dipilih berdasarkan hasil | Disetujui |
 | 2026-12-20 | Aturan topik diperjelas: yang dipakai adalah rupiah terhadap dolar AS, atau kondisi rupiah secara umum. Judul yang hanya membahas rupiah terhadap mata uang lain, misalnya SGD, dibuang | Variabel X memakai kurs dolar AS. Dicatat pukul 20.04 WIB | Disetujui |
 | 2026-12-20 | Pengambilan dilanjutkan dari halaman 24: jeda acak 30–45 detik, istirahat 10 menit setiap 50 halaman. Koneksi ditutup: tunggu 5 menit, coba sekali lagi, berhenti jika gagal. Ditutup 3 kali dalam satu malam: berhenti walaupun percobaan ulangnya berhasil. 403, 429, atau verifikasi: langsung berhenti | Syarat dari Ilham, supaya lebih ringan bagi situs | Disetujui |
-| 2026-12-20 | Aturan topik dilengkapi setelah membaca judul yang sudah terkumpul: (1) dolar AS dengan angka Rp berapa pun tetap dipakai, misalnya "Dolar Bisa Tembus Rp21.000". (2) Judul tentang uang fisik dibuang. (3) Dua judul rupiah-dolar Singapura dibuang lewat daftar manual di `src/02_cleaning.py` | Menerapkan aturan topik Ilham. Dibuat dari isi topiknya saja, sebelum sentimen dihitung | Perlu ditinjau Ilham |
+| 2026-12-20 | Aturan topik dilengkapi setelah membaca judul yang sudah terkumpul: (1) dolar AS dengan angka Rp berapa pun tetap dipakai, misalnya "Dolar Bisa Tembus Rp21.000". (2) Judul tentang uang fisik dibuang. (3) Dua judul rupiah-dolar Singapura dibuang lewat daftar manual di `src/02_cleaning.py` | Menerapkan aturan topik Ilham. Dibuat dari isi topiknya saja, sebelum sentimen dihitung | Disetujui |
+| 2026-12-20 | Crawling paling lambat selesai 22 Desember 2026. Setelah itu dipakai data yang ada, sesuai aturan cadangan | Tenggat UAS sekitar 3 Januari 2027 | Disetujui |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan)
 
@@ -190,6 +204,15 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, persiapan pembersihan sumber lama (belum ada yang dihapus)
+- Dikerjakan: mencatat tenggat dan jadwal, mendata sisa jalur X, YouTube, dan GDELT, mengecek ketergantungannya, dan meringkas riwayat sumber data. Tidak ada crawling, penghapusan, sentimen, atau korelasi.
+- File dibuat: `docs/riwayat-sumber-data.md`, `tests/test_notebook.py` (tes penjaga notebook, disalin dari `tests/test_crawling.py` yang akan dihapus). File diubah: `PROGRES.md`.
+- Hasil cek: 70 file terdaftar (22 ada di git dan GitHub, 48 hanya di laptop). Di salinan proyek tanpa 70 file itu, 31 tes lulus, Run All tanpa error, dan skrip kurs, cleaning, serta lembar label berjalan.
+- Privasi: lima tabel uji coba X di `hasil/tabel/` sudah ter-push, tetapi isinya hanya angka. Dari 273 username dan 229 potongan teks tweet lokal, tidak ada yang bocor ke riwayat git. Key dan token juga tidak ditemukan di sana.
+- Masalah: repo ini publik, dan keluaran notebook dosen menampilkan tweet dari sedikitnya 15 akun.
+- Setelah dihapus, yang perlu disesuaikan: rujukan sumber lama di `CLAUDE.md` bagian 4, serta `python-dotenv` dan `psutil` di `requirements.txt`.
+- Berikutnya: ⛔ menunggu jawaban "hapus" dari Ilham.
 
 ### 2026-12-20, Tahap 2 dan 3 (kurs mingguan selesai, pengambilan berita berhenti di halaman 73)
 - Dikerjakan: mencatat aturan cadangan pukul 20.04, memasukkan syarat Ilham ke skrip, lalu melanjutkan pengambilan pukul 20.05 dari halaman 24. Data JISDOR diperiksa dan perubahan kurs mingguan dihitung. Aturan topik diperbarui. Sentimen dan korelasi tidak dihitung.
@@ -379,7 +402,7 @@ Entri terbaru di atas. Salin format ini:
 
 ## Pertanyaan terbuka
 
-- [ ] Kapan tenggat UAS dan tanggal presentasinya?
+- [ ] Kapan tanggal presentasinya? (Tenggat UAS: sekitar 3 Januari 2027)
 - [ ] Adakah format laporan, batas halaman, atau durasi presentasi dari dosen?
 - [ ] Apakah dosen punya kode analisis sentimen terpisah?
 - [ ] Adakah aturan dosen tentang mencantumkan penggunaan AI?
