@@ -5,8 +5,8 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 ## Status saat ini
 
 - **Tahap aktif:** 1. Uji coba crawling
-- **Langkah berikutnya:** Ilham memutuskan apakah Tweet Harvest disesuaikan lagi (cookie dan nama respons), lalu apakah 14 Januari boleh dicoba sekali lagi
-- **Hambatan:** X memperbarui situsnya. Formulir sudah teratasi, tetapi permintaan data ke `api.x.com` ditolak (401) dan nama responsnya berubah
+- **Langkah berikutnya:** ⛔ Ilham memutuskan cara menangani akun media dan batas tanggal (lihat Keputusan), lalu apakah 14 Januari boleh dicoba sekali lagi
+- **Hambatan:** 401 sudah hilang dan tweet sudah bisa dibaca. Masalahnya kini isi hasil: hampir semua tweet berasal dari akun media, dan sebagian berada di luar tanggal yang diminta
 - **Tenggat UAS:** BELUM DIISI
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -25,10 +25,10 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 - [x] Notebook dosen dipindah ke `notebook/`
 
 ### Tahap 1. Uji coba crawling
-- [x] `src/01_crawling.py` dibuat, 25 tes tanpa internet lulus (`tests/test_crawling.py`)
-- [ ] Tweet Harvest 2.7.1 berjalan di Node v24 (jika gagal, coba Node v22 seperti notebook dosen). Sudah terpasang, dan Chromium bisa dibuka dengan halaman lokal. Crawling nyata belum dicoba
-- [ ] Uji coba untuk 14 Januari, 4 Juni, dan 9 September (14 Januari dicoba 2 kali: `gagal`. Dua tanggal lain belum dijalankan)
-- [ ] Dihitung: jumlah tweet, rentang jam, proporsi berita, dan tab yang dipakai
+- [x] `src/01_crawling.py` dibuat, 26 tes tanpa internet lulus (`tests/test_crawling.py`)
+- [ ] Tweet Harvest 2.7.1 berjalan di Node v24 (jika gagal, coba Node v22 seperti notebook dosen). Pencarian di X sudah dijawab dengan 40 tweet, tetapi pembacanya baru diperbaiki sesudah itu. Satu proses utuh di X belum terbukti berhasil
+- [ ] Uji coba untuk 14 Januari, 4 Juni, dan 9 September (14 Januari dicoba 3 kali: `gagal` di log, tetapi 40 tweet dari percobaan ke-3 terbaca offline. Dua tanggal lain belum dijalankan)
+- [ ] Dihitung: jumlah tweet, rentang jam, proporsi berita, dan tab yang dipakai (baru 14 Januari)
 - [ ] Pilihan jam A, B, dan C dibandingkan (lihat bagian Keputusan)
 - [ ] ⛔ Query, limit, dan pembagian jam disetujui
 
@@ -107,6 +107,8 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Notebook analisis dibuat terpisah, notebook dosen tidak diubah | Notebook dosen tetap menjadi referensi sesuai `CLAUDE.md` bagian 8 | Usulan |
 | 2026-12-20 | Uji statistik di notebook baru berjalan jika minimal 30 minggu lengkap | Mencegah kesimpulan dari data uji coba. Angka 30 adalah batas kerja | Usulan |
 | 2026-12-20 | Kurs memakai JISDOR | Kurs referensi resmi Bank Indonesia | Usulan |
+| 2026-12-20 | Akun media besar dikecualikan di query dengan `-from:`, daftarnya sama untuk semua tanggal | Pada 14 Januari sekitar 36 dari 40 tweet berasal dari media, jadi target 20 tweet pengguna per hari tidak tercapai. Kata kunci tidak berubah. Belum diuji di X | Usulan |
+| 2026-12-20 | Tanggal tweet ditentukan dari `created_at` (UTC), dan tweet di luar tanggal pencarian dibuang | 16 dari 40 tweet hasil pencarian 14 Januari ternyata bertanggal 15 Januari UTC | Usulan |
 
 ### Pilihan pembagian jam (Usulan, menunggu data uji coba)
 
@@ -131,6 +133,18 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, Tahap 1 (perbaikan cookie dan percobaan ketiga, tweet terbaca offline)
+- Dikerjakan: memperbaiki cookie dan nama respons lewat preload, lalu 1 percobaan 14 Januari dengan browser ditampilkan (izin Ilham). Respons mentah disimpan, dan pembacanya diperbaiki dari file itu tanpa membuka X lagi.
+- File dibuat atau diubah: `src/perbaiki_formulir.js` diganti nama menjadi `src/sesuaikan_tweet_harvest.js` dan ditambah isinya, `src/simpan_screenshot.js`, `src/01_crawling.py`, `tests/test_crawling.py`, `tests/uji_server_lokal.py`, `tests/server_lokal/server.js`, `data/mentah/log_crawling.csv`, `PROGRES.md`. Notebook tidak diubah karena `JALANKAN_CRAWLING = False` sudah ada di bagian 2C.
+- Hasil cek: 26 tes dan 10 skenario server lokal lulus. Run All notebook selesai tanpa error dan tidak memanggil `npx`. Token tidak ditemukan di file JSON `tweets-data/`. Tidak ada proses yang tertinggal.
+- Hasil di X: 401 hilang, tidak terlihat verifikasi atau pembatasan akun. Tab Latest, 21,4 detik, dua halaman respons. Log tetap `gagal` dengan 0 tweet, karena saat itu bentuk respons baru X belum dikenali. Setelah pembaca diperbaiki, 40 tweet terbaca offline dan semua ID-nya cocok dengan file mentah.
+- Sumber angka di bawah: `tweets-data/Mentah-2026-01-14_20261220-160514_1.json` dan `_2.json`, dibaca ulang ke `tweets-data/Uji-tweet_2026-01-14_dibaca-ulang.csv`. Folder ini diabaikan git. Belum masuk `data/mentah/` dan `HASIL.md`, karena masih data uji coba.
+- Temuan tanggal: waktu tweet 14-01 09.38 sampai 15-01 20.01 WIB, rentang 34,4 jam. Hanya 24 tweet bertanggal 14 Januari UTC, 16 lainnya 15 Januari UTC. Jadi `until` tidak memotong hasil di akhir hari UTC seperti tertulis di `CLAUDE.md` bagian 4. Penyebabnya belum diketahui.
+- Temuan akun media: 31 dari 40 (77,5%) menurut pola username, sekitar 36 dari 40 (90%) setelah ditinjau satu per satu oleh Claude Code. Dari 24 tweet yang tanggalnya sesuai, hanya 2 yang bukan akun media.
+- Temuan topik (tinjauan Claude Code, perlu dicek Ilham): 4 jelas di luar topik, 4 meragukan.
+- Masalah: hari tanpa hasil bisa tercatat `gagal`, bukan `kosong`, karena Tweet Harvest mencari teks Inggris "No results for" sedangkan tampilan akun berbahasa Indonesia. Pembaca baru belum pernah diuji langsung di X.
+- Berikutnya: ⛔ menunggu keputusan Ilham. Tidak ada percobaan ulang. Beralih ke API pihak ketiga belum diperlukan, karena 401 sudah teratasi.
 
 ### 2026-12-20, Tahap 1 (perbaikan formulir dan percobaan kedua, gagal)
 - Dikerjakan: menyesuaikan formulir baru X lewat preload, membuat tiruan x.com, lalu 1 percobaan 14 Januari dengan browser ditampilkan (izin Ilham). Token diganti Ilham ke akun keduanya.

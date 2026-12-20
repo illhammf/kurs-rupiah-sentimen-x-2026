@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER_MENTAH = ROOT / "data" / "mentah"
 FOLDER_BERSIH = ROOT / "data" / "bersih"
 FOLDER_TABEL = ROOT / "hasil" / "tabel"
-PERBAIKAN_FORMULIR = Path(__file__).resolve().with_name("perbaiki_formulir.js")
+PENYESUAIAN_HARVEST = Path(__file__).resolve().with_name("sesuaikan_tweet_harvest.js")
 PENYIMPAN_SCREENSHOT = Path(__file__).resolve().with_name("simpan_screenshot.js")
 
 KATA_KUNCI = "rupiah dolar"      # harus sama untuk semua tanggal
@@ -64,7 +64,7 @@ def tentukan_status(output, jumlah_baris, lewat_waktu):
     teks = output.lower()
     if "rate limit" in teks:
         return "rate_limit"
-    if "invalid twitter auth token" in teks:
+    if "invalid twitter auth token" in teks or "pencarian ditolak x: http 401" in teks:
         return "login_gagal"
     if lewat_waktu:
         return "timeout"
@@ -106,14 +106,15 @@ def jalankan_harvest(tanggal, token):
     env = {
         **os.environ,
         # Dua file kecil dimuat bersama Tweet Harvest tanpa mengubah kodenya: yang pertama
-        # menyesuaikan formulir baru X, yang kedua menyimpan screenshot dan bentuk respons.
+        # menyesuaikannya dengan situs X terbaru, yang kedua menyimpan screenshot dan respons.
         # Hasilnya masuk tweets-data/ (diabaikan git).
         "NODE_OPTIONS": " ".join([
             os.environ.get("NODE_OPTIONS", ""),
-            *(f'--require "{file.as_posix()}"' for file in (PERBAIKAN_FORMULIR, PENYIMPAN_SCREENSHOT)),
+            *(f'--require "{file.as_posix()}"' for file in (PENYESUAIAN_HARVEST, PENYIMPAN_SCREENSHOT)),
         ]).strip(),
         "FILE_SCREENSHOT": str(ROOT / "tweets-data" / f"Error-{tanggal}_{waktu}.png"),
         "FILE_RESPONS": str(ROOT / "tweets-data" / f"Respons-{tanggal}_{waktu}.json"),
+        "AWALAN_MENTAH": str(ROOT / "tweets-data" / f"Mentah-{tanggal}_{waktu}"),
         "FILE_HASIL": str(ROOT / "tweets-data" / f"tweet_{tanggal}.csv"),
         "WAKTU_SCREENSHOT_MS": str(max(BATAS_DETIK - 20, 1) * 1000),
     }

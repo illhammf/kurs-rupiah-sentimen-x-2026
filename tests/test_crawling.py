@@ -89,6 +89,8 @@ class TesLogika(unittest.TestCase):
             ("Tab pencarian: Top\nGot 40 tweets, done scrolling...", 40, False, "pindah_top"),
             ("Tab pencarian: Latest\nGot 40 tweets, done scrolling...", 40, False, "berhasil"),
             ("Tab pencarian: Top", 0, False, "gagal"),
+            ("Pencarian ditolak X: HTTP 401, Could not authenticate you", 0, False, "login_gagal"),
+            ("Pencarian ditolak X: HTTP 403, ditolak", 0, False, "gagal"),
             ("you have already exceeded the Twitter rate limit", 20, False, "rate_limit"),
             ("Invalid twitter auth token", 0, False, "login_gagal"),
             ("", 5, True, "timeout"),
@@ -249,7 +251,7 @@ class TesDenganNpxTiruan(unittest.TestCase):
                 mock.patch.object(crawling.subprocess, "Popen", side_effect=asli) as popen:
             self.batch("berhasil", HARI)
         env = popen.call_args.kwargs["env"]
-        for preload in (crawling.PERBAIKAN_FORMULIR, crawling.PENYIMPAN_SCREENSHOT):
+        for preload in (crawling.PENYESUAIAN_HARVEST, crawling.PENYIMPAN_SCREENSHOT):
             self.assertTrue(preload.exists())
             self.assertIn(f'--require "{preload.as_posix()}"', env["NODE_OPTIONS"])
         self.assertRegex(Path(env["FILE_RESPONS"]).name, r"^Respons-2026-01-14_\d{8}-\d{6}\.json$")
@@ -320,6 +322,17 @@ class TesDenganNpxTiruan(unittest.TestCase):
         self.assertEqual((tabel["tanggal"][0], tabel["tab"][0], tabel["rentang_jam"][0]), ("2026-01-14", "LATEST", 6.5))
 
 
+class TesNotebook(unittest.TestCase):
+    def test_run_all_tidak_membuka_x(self):
+        import json
+        file = FILE_SKRIP.parents[1] / "notebook" / "analisis_kurs_sentimen_2026.ipynb"
+        sel = ["".join(c["source"]) for c in json.loads(file.read_text(encoding="utf-8"))["cells"] if c["cell_type"] == "code"]
+        pemanggil = [s for s in sel if "crawl_semua" in s or "crawl_tanggal" in s or "jalankan_harvest" in s or "crawling.main" in s]
+        self.assertEqual(len(pemanggil), 1)
+        self.assertTrue(pemanggil[0].startswith("JALANKAN_CRAWLING = False\n\nif JALANKAN_CRAWLING:\n    crawling.crawl_semua("))
+        self.assertEqual(sum("JALANKAN_CRAWLING =" in s for s in sel), 1)
+
+
 class TesPenyimpanScreenshot(unittest.TestCase):
     """Menjalankan simpan_screenshot.js di Node dengan playwright-extra tiruan."""
 
@@ -341,7 +354,7 @@ class TesPenyimpanScreenshot(unittest.TestCase):
             gambar = akar / "tweets-data" / "Error.png"
             env = {**os.environ, "FILE_SCREENSHOT": str(gambar), "FILE_HASIL": str(akar / "hasil.csv"),
                    "WAKTU_SCREENSHOT_MS": str(batas_ms),
-                   "FILE_RESPONS": str(akar / "respons.json")}
+                   "FILE_RESPONS": str(akar / "respons.json"), "AWALAN_MENTAH": str(akar / "mentah")}
             hasil = subprocess.run(["node", "--require", str(crawling.PENYIMPAN_SCREENSHOT), "alat.js"], cwd=akar, env=env,
                                    capture_output=True, text=True, encoding="utf-8", timeout=30)
             return hasil.returncode, hasil.stdout + hasil.stderr, gambar.exists()

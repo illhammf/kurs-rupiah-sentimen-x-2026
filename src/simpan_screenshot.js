@@ -1,5 +1,8 @@
-// Menyimpan screenshot halaman terakhir saat Tweet Harvest gagal, dan mencatat bentuk
-// respons pencarian X (nama kolom dan tipenya saja, bukan isi tweet).
+// Menyimpan bukti untuk setiap percobaan ke tweets-data/ (diabaikan git):
+//   Error-*.png     screenshot halaman terakhir saat gagal
+//   Respons-*.json  daftar alamat yang dihubungi dan bentuk responsnya, tanpa isi
+//   Mentah-*.json   isi respons pencarian, tanpa token, cookie, atau header
+// Juga berhenti lebih awal jika X menolak pencarian.
 //
 // Alasan: Tweet Harvest 2.7.1 memanggil inputKeywords() tanpa "await". Jika formulir
 // pencarian tidak muncul, galatnya lolos dari blok catch yang seharusnya menyimpan
@@ -9,7 +12,7 @@ const fs = require("fs");
 const Module = require("module");
 const path = require("path");
 
-const { FILE_SCREENSHOT, FILE_RESPONS, FILE_HASIL, WAKTU_SCREENSHOT_MS } = process.env;
+const { FILE_SCREENSHOT, FILE_RESPONS, AWALAN_MENTAH, FILE_HASIL, WAKTU_SCREENSHOT_MS } = process.env;
 const mulai = Date.now();
 let browser = null;
 let penyimpanan = null;
@@ -30,6 +33,38 @@ function simpanScreenshot() {
     console.log(`Screenshot disimpan: ${FILE_SCREENSHOT}`);
   })().catch((galat) => console.log(`Screenshot gagal disimpan: ${galat.message}`));
   return penyimpanan;
+}
+
+async function berhenti(pesan) {
+  console.error(pesan);
+  await simpanScreenshot();
+  await browser?.close().catch(() => {});
+  process.exit(1);
+}
+
+// Respons seharusnya tidak memuat token, tetapi tetap disensor untuk berjaga-jaga
+const posisiToken = process.argv.indexOf("--token");
+const token = posisiToken > 0 ? process.argv[posisiToken + 1] : "";
+const sensor = (teks) => (token ? teks.replaceAll(token, "<token disensor>") : teks);
+
+let nomorMentah = 0;
+let pencarianBerhasil = false;
+
+function simpanMentah(rincian, data) {
+  nomorMentah += 1;
+  const isi = { query: rincian.query, product: rincian.product, status: rincian.status, data };
+  fs.writeFileSync(`${AWALAN_MENTAH}_${nomorMentah}.json`, sensor(JSON.stringify(isi, null, 1)));
+}
+
+function periksaPenolakan(status, errors) {
+  if (status === 200) pencarianBerhasil = true;
+  else if (status === 429) console.error("X membatasi permintaan: rate limit (HTTP 429)");
+  else {
+    // X kadang menolak permintaan pertama lalu berhasil, jadi tunggu 15 detik dulu
+    setTimeout(() => {
+      if (!pencarianBerhasil) berhenti(`Pencarian ditolak X: HTTP ${status}, ${errors?.[0]?.message ?? "tanpa pesan"}`);
+    }, 15000);
+  }
 }
 
 // Ringkas struktur data: nama kolom dan tipe, tanpa isinya
@@ -72,12 +107,17 @@ async function catatRespons(respons) {
     if (product) console.log(`Tab pencarian: ${product}`);
     const rincian = { ...isian, query: rawQuery, product };
     catatan.pencarian.push(rincian);
+    const utama = /SearchByRawQuery|SearchTimeline/.test(alamat.pathname);
+    fs.mkdirSync(path.dirname(FILE_RESPONS), { recursive: true });
     try {
       const data = await respons.json();
+      if (utama) simpanMentah(rincian, data);
+      if (utama) periksaPenolakan(respons.status(), data.errors);
       rincian.bentuk = bentuk(data);
       if (data.errors) rincian.pesan_error = data.errors.map(({ message, code }) => ({ message, code }));
     } catch (galat) {
       rincian.bentuk = `bukan JSON: ${galat.name}`;
+      if (utama) periksaPenolakan(respons.status());
     }
   }
   // Ditulis setiap kali, supaya catatan tetap ada jika proses dihentikan
@@ -112,11 +152,6 @@ Module._load = function (nama, ...sisa) {
     return browser;
   };
 
-  process.on("unhandledRejection", async (galat) => {
-    console.error(galat);
-    await simpanScreenshot();
-    await browser?.close().catch(() => {});
-    process.exit(1);
-  });
+  process.on("unhandledRejection", berhenti);
   return modul;
 };
