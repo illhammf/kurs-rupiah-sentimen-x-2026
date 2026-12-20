@@ -58,7 +58,7 @@ Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal
 
 ## 4. Crawling
 
-**Crawling X dihentikan permanen pada 20 Desember 2026.** Bagian ini, skrip, dan hasil X disimpan sebagai dokumentasi. Jangan menjalankannya lagi, jangan berganti akun, dan jangan memakai API berbayar. Jalur YouTube juga ditahan karena aturan YouTube, jadi jangan menjalankan `src/01_crawling_youtube.py`. Usulan yang sedang dibahas adalah judul berita GDELT (`docs/rencana-gdelt.md`).
+**Crawling X dihentikan permanen pada 20 Desember 2026.** Bagian ini, skrip, dan hasil X disimpan sebagai dokumentasi. Jangan menjalankannya lagi, jangan berganti akun, dan jangan memakai API berbayar. Jalur YouTube juga ditahan karena aturan YouTube, jadi jangan menjalankan `src/01_crawling_youtube.py`. GDELT dihentikan karena permintaannya ditolak. Usulan yang sedang diuji adalah judul berita CNBC Indonesia (lihat tabel Keputusan di `PROGRES.md`).
 
 - Query dasar: `(rupiah OR kurs) (dolar OR dollar OR usd) -filter:links since_time:<awal> until_time:<akhir>`, dengan waktu dalam detik Unix.
 - Skrip bisa mencari per minggu (`--minggu`, limit 100) atau per hari (`--tanggal`, limit 40). Pilihan untuk crawling penuh masih berstatus Usulan di `PROGRES.md`.
@@ -117,7 +117,7 @@ Jangan memakai teks hasil stemming untuk model sentimen tanpa membandingkannya d
 
 Sarkasme dilabeli menurut maksudnya. "Mantap, dolar naik lagi" = negatif. Nilai sikap terhadap **kondisi rupiah**, bukan dukungan terhadap tokoh atau partai.
 
-**Acuan label:** `PANDUAN_LABEL.md`, dipakai Ilham dan pelabel kedua. Jika tafsirnya berbeda dengan bagian ini, panduan itu yang berlaku. Aturan terpentingnya: arah kurs saja ("rupiah melemah") berlabel netral, supaya sentimen tidak sekadar mengulang variabel X.
+**Acuan label:** `PANDUAN_LABEL.md`, dipakai Ilham dan pelabel kedua. Jika tafsirnya berbeda dengan bagian ini, panduan itu yang berlaku. Aturan terpentingnya untuk judul berita: arah kurs dengan kata biasa ("rupiah melemah") berlabel netral, kata keras atau dramatis ("rupiah ambruk") negatif, dan kata yang mengapresiasi ("rupiah perkasa") positif.
 
 **Pelabelan manual:** 400 tweet acak yang tersebar di semua minggu. Dilakukan Ilham, **bukan Claude Code**. Lembar label tidak boleh menampilkan tanggal, kurs, atau prediksi model. Sebisa mungkin 100 di antaranya dilabeli orang kedua untuk menghitung Cohen's kappa. Dua contoh di `PANDUAN_LABEL.md` yang berasal dari data uji coba ("19 juta lapangan kerja" dan "mendekati 17 ribu rupiah") tidak boleh masuk sampel.
 

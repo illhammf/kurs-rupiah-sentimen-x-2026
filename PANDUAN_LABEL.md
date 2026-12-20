@@ -1,6 +1,6 @@
 # PANDUAN PELABELAN SENTIMEN
 
-Dipakai oleh Ilham dan pelabel kedua. Yang dinilai adalah **sikap penulis terhadap kondisi rupiah dan dampaknya**, bukan dukungan terhadap tokoh atau partai.
+Dipakai oleh Ilham dan pelabel kedua. Yang dinilai adalah **nada judul berita terhadap kondisi rupiah**, bukan dukungan terhadap tokoh, partai, atau media.
 
 ## Urutan menilai
 
@@ -8,37 +8,47 @@ Jawab berurutan, berhenti di jawaban "ya" pertama.
 
 1. **Di luar topik?** Bukan tentang rupiah terhadap dolar AS, atau promosi. Beri `buang`.
 2. **Ada sindiran atau sarkasme?** Nilai maksudnya, bukan kata-katanya. Biasanya `negatif`.
-3. **Ada keluhan, kekhawatiran, kemarahan, atau kritik?** Beri `negatif`.
-4. **Ada optimisme, rasa syukur, atau apresiasi?** Beri `positif`.
-5. **Hanya informasi, pertanyaan, atau arah kurs?** Beri `netral`.
+3. **Ada kata keras atau dramatis tentang rupiah, kekhawatiran, atau kritik?** Beri `negatif`.
+4. **Ada kata yang mengapresiasi rupiah, atau optimisme?** Beri `positif`.
+5. **Hanya informasi, pertanyaan, atau arah kurs dengan kata biasa?** Beri `netral`.
 
 Jika positif dan negatif sama-sama ada, pilih yang menjadi pesan utama. Jika benar-benar seimbang, beri `netral`. Jika tetap ragu, isi kolom `ragu` dengan `ya`.
 
-## Aturan terpenting: arah kurs bukan sentimen
+## Aturan terpenting: pilihan kata, bukan arah kurs
 
-"Rupiah melemah" dan "dolar naik" adalah **fakta**, jadi labelnya `netral` jika tidak disertai penilaian.
+| Cara menyebut kurs | Label |
+|---|---|
+| Kata biasa: melemah, turun, menguat, naik, ditutup di | `netral` |
+| Kata keras atau dramatis: ambruk, anjlok, hancur, rontok, terpuruk | `negatif` |
+| Kata yang mengapresiasi: perkasa, tangguh, kokoh, bangkit | `positif` |
 
-Alasannya: variabel X penelitian ini adalah perubahan kurs. Jika "melemah" otomatis dihitung negatif, sentimen hanya mengulang data kurs, dan korelasinya menjadi tinggi secara semu.
+Alasannya: judul berita hampir tidak pernah memuat keluhan pribadi. Nadanya terlihat dari pilihan kata, karena redaksi bisa menulis kejadian yang sama sebagai "melemah" atau "ambruk".
 
-| Tweet | Label | Alasan |
+Kata biasa tetap netral, karena variabel X penelitian ini adalah perubahan kurs. Jika "melemah" otomatis dihitung negatif, sentimen hanya mengulang data kurs, dan korelasinya menjadi tinggi secara semu.
+
+Contoh di bawah ini dibuat untuk panduan, bukan diambil dari data.
+
+| Judul | Label | Alasan |
 |---|---|---|
-| Rupiah melemah ke 16.880 hari ini | netral | Hanya fakta |
-| Rupiah ambruk | netral | Kata keras, tetapi tetap hanya arah kurs |
-| Rupiah melemah lagi, makin susah hidup | negatif | Ada keluhan |
-| Rupiah menguat ke 17.900 | netral | Hanya fakta |
-| Alhamdulillah rupiah menguat, semoga terus membaik | positif | Ada rasa syukur |
+| Rupiah melemah ke Rp16.880 per dolar AS | netral | Arah kurs dengan kata biasa |
+| Rupiah ditutup menguat ke Rp17.900 | netral | Arah kurs dengan kata biasa |
+| Rupiah ambruk | negatif | Kata dramatis |
+| Rupiah makin perkasa di hadapan dolar AS | positif | Kata yang mengapresiasi |
+| Rupiah melemah, pengusaha khawatir biaya impor naik | negatif | Ada kekhawatiran |
 
 ## Ciri tiap label
 
 | Label | Ciri | Contoh istilah |
 |---|---|---|
-| Positif | Optimis, lega, bangga, mengapresiasi | optimis, alhamdulillah, lega, bangga, membaik, jangan panik |
-| Netral | Informasi, pertanyaan, transaksi, arah kurs | kurs hari ini, ditutup, menurut, berapa, tukar dolar, menguat, melemah |
-| Negatif | Khawatir, mengeluh, marah, mengkritik | khawatir, makin susah, serba mahal, muak, gagal, krisis |
+| Positif | Mengapresiasi, optimis, lega | perkasa, tangguh, kokoh, bangkit, optimis, membaik |
+| Netral | Informasi, pertanyaan, arah kurs dengan kata biasa | kurs hari ini, ditutup, menurut, berapa, menguat, melemah |
+| Negatif | Keras atau dramatis, khawatir, mengkritik | ambruk, anjlok, rontok, khawatir, gagal, krisis |
 
 ## Kasus sulit
 
-| Tweet | Label | Alasan |
+Contoh berikut berasal dari rancangan awal yang memakai tweet, dan disimpan karena aturannya tetap sama.
+
+| Teks | Label | Alasan |
 |---|---|---|
 | Mantap, dolar naik lagi | negatif | Sarkasme |
 | Kayaknya lebih cepet dollar 19 ribu daripada 19 juta lapangan kerja tercapai | negatif | Sindiran tanpa kata negatif |
@@ -53,7 +63,7 @@ Contoh "19 juta lapangan kerja" dan "mendekati 17 ribu rupiah" di tabel ini bera
 
 - Jangan melihat tanggal, kurs, prediksi model, atau skor kamus.
 - Jangan berdiskusi dengan pelabel kedua sebelum keduanya selesai.
-- Jangan menyamakan kritik kepada pemerintah dengan tweet di luar topik. Jika kaitannya kondisi rupiah, tetap dilabeli.
+- Jangan menyamakan kritik kepada pemerintah dengan judul di luar topik. Jika kaitannya kondisi rupiah, tetap dilabeli.
 
 ## Cara memakai `kamus_sentimen.csv`
 
@@ -63,6 +73,6 @@ Kamus adalah **model pembanding dan alat penjelasan**, bukan pengganti label man
 - Kelas `negasi` membalik bobot jika muncul maksimal 2 kata sebelum istilah.
 - Jumlah bobot di atas 0 berarti positif, di bawah 0 berarti negatif, dan 0 berarti netral.
 - Kelas `penguat` ("banget", "makin", "sangat") tidak mengubah skor.
-- Kategori "kejatuhan kurs bernada keras" ("anjlok", "ambruk", "rontok") berbobot 0, karena kata itu terutama menyatakan arah kurs. Penilaian penulis dibaca dari istilah lain di kalimat yang sama.
-- Istilah kelas `ambigu` tidak diberi bobot. Tandai tweetnya untuk diperiksa.
+- Kategori "kejatuhan kurs bernada keras" ("anjlok", "ambruk", "rontok") berbobot -2. Jika yang jatuh adalah dolar ("dolar anjlok", "dolar as ambruk"), bobotnya tetap 0, karena itu bukan kabar buruk bagi rupiah.
+- Istilah kelas `ambigu` tidak diberi bobot. Tandai judulnya untuk diperiksa.
 - Kamus boleh ditambah hanya dari 250 data pengembangan, **tidak boleh** dari 150 data uji. Catat setiap perubahan di `PROGRES.md`.

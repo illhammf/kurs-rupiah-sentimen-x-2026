@@ -1,6 +1,6 @@
 # Rencana sumber baru: judul berita dari GDELT
 
-Status: **Usulan, cek kelayakan belum berhasil.** Pada 20 Desember 2026 pukul 19.22 dan 19.23 WIB, permintaan pertama ditolak dua kali karena batas permintaan. Belum ada data yang diambil, dan judul penelitian belum diubah. Dokumentasi dicek pada 20 Desember 2026.
+Status: **Dihentikan** Ilham pada 20 Desember 2026 dan disimpan sebagai dokumentasi. Pada 20 Desember 2026 pukul 19.22 dan 19.23 WIB, permintaan pertama ditolak dua kali karena batas permintaan. Belum ada data yang diambil, dan judul penelitian belum diubah. Dokumentasi dicek pada 20 Desember 2026.
 
 GDELT DOC 2.0 API adalah mesin pencari berita daring dari seluruh dunia. API ini gratis dan tidak memerlukan akun atau key.
 

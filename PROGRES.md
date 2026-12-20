@@ -5,8 +5,8 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 ## Status saat ini
 
 - **Tahap aktif:** 1. Uji coba crawling
-- **Langkah berikutnya:** ⛔ Ilham memutuskan apakah cek kelayakan GDELT diulang di hari lain, dan mengisi tenggat UAS di bawah
-- **Hambatan:** Belum ada sumber data yang disetujui. Crawling X dihentikan permanen, dan jalur YouTube ditahan karena aturannya melarang metrik turunan. GDELT menolak permintaan pertama dua kali karena batas permintaan, jadi ketersediaan datanya belum diketahui
+- **Langkah berikutnya:** ⛔ Ilham menanyakan perubahan sumber ke dosen, lalu memutuskan pengambilan penuh CNBC Indonesia (sekitar 231 halaman) dan batas minimal judul per minggu
+- **Hambatan:** CNBC Indonesia bisa diambil sampai sebelum 5 Januari 2026, tetapi diperkirakan hanya 34–37 judul sesuai topik per minggu, di bawah batas 60. Jalur X, YouTube, dan GDELT tidak dipakai lagi
 - **Tenggat UAS:** BELUM DIISI
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -36,14 +36,17 @@ Komentar YouTube (ditahan, disimpan sebagai dokumentasi):
 - [x] Rencana (`docs/rencana-youtube.md`), `src/01_crawling_youtube.py`, dan 21 tes tanpa internet
 - [ ] ~~Uji coba 3 minggu~~ Ditahan, jangan dijalankan
 
-Judul berita GDELT (Usulan):
+Judul berita GDELT (dihentikan, disimpan sebagai dokumentasi):
 - [x] Dokumentasi resmi dicek dan rencana ditulis (`docs/rencana-gdelt.md`)
 - [x] `src/01_cek_gdelt.py` dan 7 tes tanpa internet
 - [ ] Cek kelayakan dengan 3 permintaan (diizinkan Ilham, tetapi ditolak GDELT 2 kali. 0 data)
-- [ ] ⛔ Izin Ilham untuk mengulang cek kelayakan
-- [ ] ⛔ Izin dosen untuk mengganti objek penelitian
-- [ ] Skrip pengambilan data mingguan dan tesnya
-- [ ] ⛔ Uji coba 3 minggu, lalu kata kunci dan batas minimal per minggu disetujui
+
+Judul berita CNBC Indonesia (sedang diuji):
+- [x] `robots.txt` dan disclaimer dibaca: tidak ada larangan scraping, hanya larangan pemakaian ulang secara komersial
+- [x] Definisi label untuk berita dan kamus diperbarui sebelum data diambil
+- [x] `src/01_crawling_cnbc.py`, 6 tes tanpa internet, dan uji 3 halaman (30 judul, `hasil/tabel/uji_coba_cnbc.csv`)
+- [ ] ⛔ Izin dosen untuk mengganti objek penelitian menjadi nada judul berita
+- [ ] ⛔ Pengambilan penuh dan batas minimal judul per minggu disetujui
 
 ### Tahap 2. Data kurs
 - [ ] Data JISDOR diunduh ke `data/kurs/`, termasuk kurs terakhir sebelum 5 Januari
@@ -136,13 +139,18 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Minggu ditentukan dari tanggal komentar (WIB), maksimal 30 komentar per video dan 100 per minggu, kata kunci "rupiah dolar" | Komentar bisa ditulis lama setelah video terbit. Batas per video mencegah satu video menguasai satu minggu | Ditahan bersama jalur YouTube |
 | 2026-12-20 | Video yang terbit 7 hari sebelumnya ikut dicari, maksimal 25 video per minggu, dan komentar diambil acak (`random_state=42`) | Supaya hari Senin tidak hanya berisi komentar video baru, dan komentar tidak menumpuk di akhir minggu | Ditahan bersama jalur YouTube |
 | 2026-12-20 | Mendaftar ke YouTube Researcher Program sebelum pengambilan data penuh | Aturan biasa melarang metrik turunan dan membatasi penyimpanan 30 hari. Program itu mengizinkan metrik turunan dan menerima mahasiswa | Ditahan bersama jalur YouTube |
-| 2026-12-20 | Kamus: 14 varian "dolar as" dan "dollar as" ditambah, 26 istilah "kejatuhan kurs bernada keras" berbobot 0, dan `penguat` tidak mengubah skor | Arah kurs tidak boleh terhitung sebagai sentimen. Perubahan dibuat sebelum ada data berlabel | Disetujui |
+| 2026-12-20 | Kamus: 14 varian "dolar as" dan "dollar as" ditambah, 26 istilah "kejatuhan kurs bernada keras" berbobot 0, dan `penguat` tidak mengubah skor | Arah kurs tidak boleh terhitung sebagai sentimen. Perubahan dibuat sebelum ada data berlabel | Disetujui, bobot 0 diganti (lihat bawah) |
 | 2026-12-20 | Dua contoh panduan yang berasal dari data uji coba dikeluarkan dari 400 sampel | Jawabannya sudah tertulis di panduan | Disetujui |
 | 2026-12-20 | Jalur YouTube ditahan, skripnya menjadi dokumentasi | Aturan YouTube melarang metrik turunan dan agregasi lintas channel, serta membatasi penyimpanan 30 hari | Disetujui |
-| 2026-12-20 | "Rupiah ambruk" tanpa penilaian lain berlabel netral, dan "ambruk" dihapus dari contoh istilah negatif | Sesuai kamus: kata itu hanya menyatakan arah kurs | Disetujui |
+| 2026-12-20 | "Rupiah ambruk" tanpa penilaian lain berlabel netral, dan "ambruk" dihapus dari contoh istilah negatif | Sesuai kamus: kata itu hanya menyatakan arah kurs | Diganti untuk judul berita (lihat bawah) |
 | 2026-12-20 | Sumber data diganti judul berita berbahasa Indonesia dari GDELT DOC 2.0 API. Judul penelitian belum diubah | Gratis, boleh untuk akademik, cukup dengan sitasi. Objeknya berubah menjadi nada pemberitaan media | Usulan |
-| 2026-12-20 | GDELT diteruskan hanya jika minimal 30% dari 100 judul acak yang dilabeli Ilham tidak netral | Judul berita cenderung hanya menyebut arah kurs. Dicatat pukul 19.21 WIB, sebelum ada data GDELT yang diambil | Disetujui |
-| 2026-12-20 | GDELT diteruskan hanya jika tiap minggu uji punya minimal 60 judul unik sesuai topik | Sama dengan batas di `CLAUDE.md` bagian 7 | Usulan |
+| 2026-12-20 | GDELT diteruskan hanya jika minimal 30% dari 100 judul acak yang dilabeli Ilham tidak netral | Judul berita cenderung hanya menyebut arah kurs. Dicatat pukul 19.21 WIB, sebelum ada data GDELT yang diambil | GDELT dihentikan, jadi tidak terpakai |
+| 2026-12-20 | GDELT dihentikan dan tidak diulang | Permintaan pertama ditolak dua kali karena batas permintaan | Disetujui |
+| 2026-12-20 | Sumber baru diuji: judul berita CNBC Indonesia dari `/tag/rupiah`, dengan `requests` dan BeautifulSoup. Hanya judul, tanggal, kategori, dan URL. Judul penelitian belum diubah | `robots.txt` mengizinkan semua halaman untuk program umum, dan disclaimer tidak melarang scraping. Disclaimer hanya mengizinkan pemakaian pribadi nonkomersial, jadi datanya tidak disebarkan | Disetujui untuk 3 halaman uji |
+| 2026-12-20 | Definisi label untuk berita: arah kurs dengan kata biasa = netral, kata keras atau dramatis = negatif, kata yang mengapresiasi = positif. "Rupiah ambruk" = negatif | Judul berita hampir tidak memuat keluhan pribadi, jadi nadanya terlihat dari pilihan kata redaksi. Dicatat pukul 19.32 WIB, sebelum halaman berita dibuka | Disetujui |
+| 2026-12-20 | Bobot 26 istilah "kejatuhan kurs bernada keras" dikembalikan ke -2. "Dolar anjlok" dan sejenisnya tetap 0 | Mengikuti definisi label untuk berita. Risikonya, kata keras lebih sering muncul saat kurs turun tajam, jadi sebagian sentimen tetap terkait langsung dengan variabel X. Ini wajib ditulis di keterbatasan | Disetujui |
+| 2026-12-20 | GDELT diteruskan hanya jika tiap minggu uji punya minimal 60 judul unik sesuai topik | Sama dengan batas di `CLAUDE.md` bagian 7 | GDELT dihentikan, jadi tidak terpakai |
+| 2026-12-20 | Batas minimal judul CNBC per minggu ditetapkan setelah pengambilan penuh, sebelum sentimen dihitung. Syarat 30% tidak netral juga dipakai | Perkiraan 34–37 judul per minggu tidak mencapai 60. Batasnya tidak boleh dipilih setelah melihat sentimen | Usulan |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan)
 
@@ -168,6 +176,24 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, Tahap 1 (uji 3 halaman CNBC Indonesia, berhasil)
+- Dikerjakan: membaca `robots.txt` dan disclaimer, mencatat definisi label untuk berita pukul 19.32, lalu mengambil halaman 1, 175, dan 350 pukul 19.33 dengan jeda 10 detik (izin Ilham). Data penuh belum diambil, isi berita tidak dibuka, dan judul penelitian tidak diubah.
+- File dibuat atau diubah: `src/01_crawling_cnbc.py`, `tests/test_crawling_cnbc.py`, dan `hasil/tabel/uji_coba_cnbc.csv` (baru), `data/uji_coba_cnbc/judul.csv` (baru, tidak masuk git), `data/kamus/kamus_sentimen.csv`, `PANDUAN_LABEL.md`, `CLAUDE.md` bagian 4 dan 6, `requirements.txt` (`requests`, `beautifulsoup4`), `docs/rencana-gdelt.md`, `PROGRES.md`.
+- Hasil cek: ketiga halaman dijawab normal, tanpa penolakan atau verifikasi. Semua tes lulus: 6 CNBC, 7 GDELT, 21 YouTube, 31 X.
+
+| Halaman | Judul | Rentang terbit (WIB) | Di luar topik |
+|---|---|---|---|
+| 1 | 10 | 18 Des 2026 09.05 – 19 Des 2026 08.15 | 2 |
+| 175 | 10 | 30 Mar 2026 12.10 – 31 Mar 2026 16.49 | 2 |
+| 350 | 10 | 24 Mar 2025 16.03 – 25 Mar 2025 12.14 | 2 |
+
+- Judul ganda: 0 dari 30. Judul yang sama persis belum ditemukan, tetapi satu peristiwa sering ditulis beberapa kali.
+- 5 Januari 2026 diperkirakan ada di halaman 215 sampai 231. Artinya sekitar 43–46 judul per minggu, dan 34–37 setelah judul di luar topik dibuang (24 dari 30 sesuai topik). Ini perkiraan dari 3 halaman saja.
+- Tanggal diambil dari URL, karena halaman hanya menampilkan "2 hari yang lalu". Keduanya cocok untuk 30 judul.
+- Masalah kamus: judul tentang beberapa mata uang bisa terbaca keliru. "Rupiah-Yen-Ringgit Melonjak, Won-Yuan Loyo" terbaca negatif karena "loyo", padahal rupiah naik. "Dolar AS Perkasa" menambah skor positif, padahal itu buruk bagi rupiah. Kata "merana" dan "melonjak" belum ada di kamus.
+- Masalah lain: notebook dan `CLAUDE.md` bagian 1, 3, dan 5 masih memakai rancangan tweet. Diubah setelah dosen setuju.
+- Berikutnya: ⛔ menunggu keputusan Ilham.
 
 ### 2026-12-20, Tahap 1 (cek kelayakan GDELT, ditolak)
 - Dikerjakan: mencatat syarat 30% sebagai Disetujui pukul 19.21, membuat skrip cek, lalu menjalankannya pukul 19.22 (izin Ilham: 3 permintaan, 1 percobaan ulang).
@@ -307,4 +333,4 @@ Entri terbaru di atas. Salin format ini:
 - [ ] Adakah aturan dosen tentang mencantumkan penggunaan AI?
 - [ ] Siapa yang bisa menjadi pelabel kedua?
 - [ ] Apakah dosen mengizinkan objeknya berubah menjadi nada pemberitaan media, termasuk perubahan judul?
-- [x] "Rupiah ambruk" tanpa penilaian lain dilabeli apa? Netral (keputusan Ilham, 20 Desember 2026)
+- [x] "Rupiah ambruk" tanpa penilaian lain dilabeli apa? Negatif untuk judul berita (keputusan Ilham, 20 Desember 2026, menggantikan netral)
