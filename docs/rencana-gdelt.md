@@ -1,6 +1,6 @@
 # Rencana sumber baru: judul berita dari GDELT
 
-Status: **Usulan.** Belum ada data yang diambil, belum ada skrip, dan judul penelitian belum diubah. Dokumentasi dicek pada 20 Desember 2026.
+Status: **Usulan, cek kelayakan belum berhasil.** Pada 20 Desember 2026 pukul 19.22 dan 19.23 WIB, permintaan pertama ditolak dua kali karena batas permintaan. Belum ada data yang diambil, dan judul penelitian belum diubah. Dokumentasi dicek pada 20 Desember 2026.
 
 GDELT DOC 2.0 API adalah mesin pencari berita daring dari seluruh dunia. API ini gratis dan tidak memerlukan akun atau key.
 
@@ -10,13 +10,13 @@ GDELT DOC 2.0 API adalah mesin pencari berita daring dari seluruh dunia. API ini
 |---|---|---|
 | Batas arsip | Sejak 1 Januari 2017. Untuk daftar artikel, yang dibaca hanya 3 bulan terakhir **dari rentang yang diminta**, jadi pencarian per minggu tidak terpotong | [Pembaruan Mei 2018][1] |
 | Jumlah hasil | Bawaan 75 artikel per permintaan, maksimal 250 | [Dokumentasi][2] |
-| Jeda permintaan | Dibatasi, tetapi dokumentasi resmi tidak menyebut angkanya. Menurut pengguna, pesan galatnya berbunyi "one every 5 seconds" | [Pos Februari 2022][3], [laporan pengguna][4] |
+| Jeda permintaan | Dokumentasi resmi tidak menyebut angkanya. Pesan penolakan dari GDELT menyebut paling cepat satu permintaan setiap 5 detik | [Pos Februari 2022][3], jawaban API saat cek kelayakan |
 | Syarat sitasi | Bebas dipakai untuk akademik tanpa biaya. Setiap pemakaian wajib menyebut GDELT Project dan menautkan https://www.gdeltproject.org/ | [Terms of Use][5] |
 | Bahasa | Bahasa Indonesia didukung lewat `sourcelang:indonesian` | [Daftar bahasa][6] |
 
 Tiga hal yang belum pasti:
 - **Arsip lama.** Dokumentasi tahun 2017 masih menulis tanggal harus dalam 3 bulan terakhir. [Pustaka Python GDELT][7] juga menyebut data yang lebih lama "not guaranteed". Jika batas itu berlaku, hanya 13 minggu yang tersedia (21 September sampai 20 Desember), jauh dari 50.
-- **Jeda sebenarnya.** Pengukuran pengguna pada Juli 2026 menunjukkan API tetap menolak walaupun jedanya 60 detik, dan mencoba ulang justru memperpanjang penolakan. Penulisnya menjual layanan pesaing, jadi angkanya perlu dibuktikan sendiri.
+- **Jeda sebenarnya.** Pengukuran pengguna pada Juli 2026 menunjukkan API tetap menolak walaupun jedanya 60 detik, dan mencoba ulang justru memperpanjang penolakan. Penulisnya menjual layanan pesaing, tetapi pengalaman kita sejalan: permintaan pertama dari skrip langsung ditolak, dan ditolak lagi setelah jeda 60 detik. ([laporan pengguna][4])
 - **Zona waktu.** Dokumentasi tidak menyebutnya. Contoh hasil berakhiran `Z`, yang berarti UTC.
 
 ## Mengapa percobaanmu menghasilkan `{}`
@@ -35,22 +35,23 @@ Query yang diusulkan: `rupiah dollar sourcelang:indonesian`
 
 Risiko nomor 2 adalah yang terbesar, jadi diuji lebih dulu.
 
-## Rencana uji coba (menunggu izin Ilham)
+## Rencana uji coba
 
-**Langkah 1. Dua permintaan untuk memastikan kelayakan**
+**Langkah 1. Tiga permintaan untuk memastikan kelayakan** (`src/01_cek_gdelt.py`, belum berhasil)
 1. Mode `timelinevolraw`, 5 Januari sampai 20 Desember: jumlah artikel per hari sepanjang tahun, tanpa mengambil judulnya.
 2. Mode `artlist`, 12–18 Januari, maksimal 250: memastikan judul lama masih bisa diambil.
+3. Mode `artlist`, 14–20 Desember, maksimal 250: pembanding dari periode yang pasti masih tersedia.
 
-Jika permintaan 1 menunjukkan ada artikel pada Januari tetapi permintaan 2 kosong, batas 3 bulan berlaku dan jalur ini berhenti.
+Jika permintaan 1 menunjukkan ada artikel pada Januari tetapi permintaan 2 kosong dan permintaan 3 berisi, batas 3 bulan berlaku dan jalur ini berhenti.
 
 **Langkah 2. Uji coba 3 minggu**, sama seperti rencana YouTube: 12–18 Januari, 1–7 Juni, dan 7–13 September. Minggu yang mencapai 250 artikel dipecah per hari.
 
-**Langkah 3. Penilaian**, dengan batas yang ditetapkan sebelum melihat data (Usulan):
+**Langkah 3. Penilaian**, dengan batas yang ditetapkan sebelum melihat data:
 
 | Ukuran | Batas lanjut |
 |---|---|
-| Judul unik yang sesuai topik | Minimal 60 di setiap minggu |
-| Judul yang tidak netral, dari 100 judul acak yang dilabeli Ilham | Minimal 30% |
+| Judul unik yang sesuai topik | Minimal 60 di setiap minggu (Usulan) |
+| Judul yang tidak netral, dari 100 judul acak yang dilabeli Ilham | Minimal 30% (Disetujui) |
 
 Angka 30% adalah batas kerja, bukan standar baku.
 

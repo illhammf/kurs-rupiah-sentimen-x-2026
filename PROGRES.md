@@ -5,8 +5,8 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 ## Status saat ini
 
 - **Tahap aktif:** 1. Uji coba crawling
-- **Langkah berikutnya:** ⛔ Ilham membaca `docs/rencana-gdelt.md`, memutuskan izin untuk 2 permintaan cek kelayakan, lalu menanyakan perubahan objek ke dosen jika datanya tersedia
-- **Hambatan:** Belum ada sumber data yang disetujui. Crawling X dihentikan permanen, dan jalur YouTube ditahan karena aturannya melarang metrik turunan. GDELT mengukur nada pemberitaan, bukan sentimen pengguna, dan ketersediaan data sebelum September belum terbukti
+- **Langkah berikutnya:** ⛔ Ilham memutuskan apakah cek kelayakan GDELT diulang di hari lain, dan mengisi tenggat UAS di bawah
+- **Hambatan:** Belum ada sumber data yang disetujui. Crawling X dihentikan permanen, dan jalur YouTube ditahan karena aturannya melarang metrik turunan. GDELT menolak permintaan pertama dua kali karena batas permintaan, jadi ketersediaan datanya belum diketahui
 - **Tenggat UAS:** BELUM DIISI
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -38,9 +38,11 @@ Komentar YouTube (ditahan, disimpan sebagai dokumentasi):
 
 Judul berita GDELT (Usulan):
 - [x] Dokumentasi resmi dicek dan rencana ditulis (`docs/rencana-gdelt.md`)
-- [ ] ⛔ Izin Ilham untuk 2 permintaan cek kelayakan: jumlah artikel setahun, dan judul 12–18 Januari
+- [x] `src/01_cek_gdelt.py` dan 7 tes tanpa internet
+- [ ] Cek kelayakan dengan 3 permintaan (diizinkan Ilham, tetapi ditolak GDELT 2 kali. 0 data)
+- [ ] ⛔ Izin Ilham untuk mengulang cek kelayakan
 - [ ] ⛔ Izin dosen untuk mengganti objek penelitian
-- [ ] Skrip dan tes tanpa internet
+- [ ] Skrip pengambilan data mingguan dan tesnya
 - [ ] ⛔ Uji coba 3 minggu, lalu kata kunci dan batas minimal per minggu disetujui
 
 ### Tahap 2. Data kurs
@@ -139,7 +141,8 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Jalur YouTube ditahan, skripnya menjadi dokumentasi | Aturan YouTube melarang metrik turunan dan agregasi lintas channel, serta membatasi penyimpanan 30 hari | Disetujui |
 | 2026-12-20 | "Rupiah ambruk" tanpa penilaian lain berlabel netral, dan "ambruk" dihapus dari contoh istilah negatif | Sesuai kamus: kata itu hanya menyatakan arah kurs | Disetujui |
 | 2026-12-20 | Sumber data diganti judul berita berbahasa Indonesia dari GDELT DOC 2.0 API. Judul penelitian belum diubah | Gratis, boleh untuk akademik, cukup dengan sitasi. Objeknya berubah menjadi nada pemberitaan media | Usulan |
-| 2026-12-20 | GDELT diteruskan hanya jika tiap minggu uji punya minimal 60 judul sesuai topik, dan minimal 30% dari 100 judul berlabel tidak netral | Judul berita cenderung hanya menyebut arah kurs. Batas ditetapkan sebelum melihat data | Usulan |
+| 2026-12-20 | GDELT diteruskan hanya jika minimal 30% dari 100 judul acak yang dilabeli Ilham tidak netral | Judul berita cenderung hanya menyebut arah kurs. Dicatat pukul 19.21 WIB, sebelum ada data GDELT yang diambil | Disetujui |
+| 2026-12-20 | GDELT diteruskan hanya jika tiap minggu uji punya minimal 60 judul unik sesuai topik | Sama dengan batas di `CLAUDE.md` bagian 7 | Usulan |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan)
 
@@ -165,6 +168,15 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, Tahap 1 (cek kelayakan GDELT, ditolak)
+- Dikerjakan: mencatat syarat 30% sebagai Disetujui pukul 19.21, membuat skrip cek, lalu menjalankannya pukul 19.22 (izin Ilham: 3 permintaan, 1 percobaan ulang).
+- File dibuat atau diubah: `src/01_cek_gdelt.py` dan `tests/test_cek_gdelt.py` (baru), `docs/rencana-gdelt.md`, `PROGRES.md`.
+- Hasil cek: permintaan 1 (jumlah artikel per hari) ditolak, lalu ditolak lagi setelah 60 detik dengan pesan "Please limit requests to one every 5 seconds". Skrip berhenti. Permintaan 2 dan 3 tidak dikirim. Semua tes lulus: 7 GDELT, 21 YouTube, 31 X.
+- Data: BELUM ADA. Jumlah artikel, jumlah media, judul ganda, judul di luar topik, contoh judul, dan perkiraan penilaian tidak bisa dilaporkan.
+- Masalah: penyebab penolakan tidak diketahui. Skrip baru mengirim satu permintaan saat ditolak, dan percobaan manual Ilham sekitar pukul 19.13 masih dijawab `{}`. Kemungkinannya alamat internet dipakai bersama banyak orang, atau GDELT sedang membatasi semua pengguna.
+- Arti untuk rencana: data penuh perlu 50 sampai 350 permintaan. Jika satu permintaan saja sulit, API ini berisiko tidak cukup untuk 50 minggu, walaupun cek berikutnya berhasil.
+- Berikutnya: ⛔ menunggu keputusan Ilham. Tidak ada percobaan ulang tanpa izin.
 
 ### 2026-12-20, Tahap 1 (YouTube ditahan, rencana GDELT ditulis)
 - Dikerjakan: membaca dokumentasi resmi GDELT dan menulis rencananya. API data GDELT, YouTube, dan X tidak dihubungi. Judul penelitian tidak diubah.
