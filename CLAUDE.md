@@ -55,14 +55,17 @@ Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal
 | Jumlah | Semua judul sesuai topik dipakai, tanpa pengambilan acak. Minimal 20 judul per minggu |
 | Sumber kurs | Kurs referensi JISDOR, Bank Indonesia (bi.go.id), termasuk kurs terakhir sebelum 5 Januari sebagai pembanding minggu 1 |
 
-**Kriteria judul yang dipakai:** membahas rupiah, atau dolar AS terhadap rupiah, dan bukan duplikat. Judul yang hanya tentang IHSG dibuang.
+**Kriteria judul yang dipakai:** membahas rupiah terhadap dolar AS atau kondisi rupiah secara umum, dan bukan duplikat. Yang dibuang: judul yang hanya tentang IHSG, dan judul yang hanya membahas rupiah terhadap mata uang lain seperti SGD, karena variabel X memakai kurs dolar AS.
+
+**Aturan cadangan jika data berita tidak sampai Januari** (ditetapkan sebelum sentimen dihitung): jika terkumpul minimal 30 minggu lengkap, pakai periode itu dan sesuaikan judulnya. Jika kurang dari 30 minggu, analisis harian pada periode yang tersedia.
 
 ## 4. Pengambilan data
 
 - Skrip: `src/01_crawling_cnbc.py --penuh`, memakai `requests` dan BeautifulSoup. Dimulai dari halaman 1 sampai seluruh isi halaman terbit sebelum 5 Januari 2026.
-- Jeda 10 detik antarhalaman. Setiap halaman disimpan ke `data/mentah/cnbc/halaman_NNN.csv`, jadi pengambilan bisa dilanjutkan jika terhenti.
+- Jeda acak 30–45 detik antarhalaman, dan istirahat 10 menit setiap 50 halaman. Setiap halaman disimpan ke `data/mentah/cnbc/halaman_NNN.csv`, jadi pengambilan bisa dilanjutkan jika terhenti.
 - Tanggal terbit diambil dari URL (WIB), karena halaman hanya menampilkan "2 hari yang lalu".
-- Jika ditolak, muncul verifikasi, atau koneksi ditutup oleh server: berhenti dan laporkan. Jangan menyamar sebagai browser, memakai proxy, atau mengakali pembatasan.
+- Jika muncul 403, 429, atau verifikasi: langsung berhenti dan laporkan. Jika koneksi ditutup: tunggu 5 menit, coba satu kali lagi, lalu berhenti jika gagal. Jika koneksi ditutup 3 kali dalam satu malam: berhenti. Jangan menyamar sebagai browser, memakai proxy, mengganti alamat IP, atau mengakali pembatasan.
+- Setelah sampai Januari, halaman 1 dan 2 diambil ulang ke file terpisah (`halaman_001_ulang.csv`) untuk berita terbaru.
 - `robots.txt` situs itu mengizinkan semua halaman untuk program umum. Disclaimer-nya hanya mengizinkan pemakaian pribadi nonkomersial, jadi daftar judul tidak disebarkan dan sumbernya selalu disebut.
 - Jangan mengambil data lagi tanpa izin Ilham pada sesi itu.
 
@@ -135,11 +138,11 @@ Minggu tanpa data kurs (misalnya libur panjang) atau dengan kurang dari 20 judul
 
 ```
 data/mentah/      hasil crawling asli, TIDAK PERNAH diubah
-data/kurs/        data JISDOR
+data/kurs/        data JISDOR. File Excel asli tidak pernah diubah
 data/kamus/       kamus sentimen, satu-satunya isi data/ yang masuk git
 data/bersih/      hasil cleaning, label, sentimen, data mingguan
 notebook/         notebook dosen (referensi) dan notebook analisis
-src/              01_crawling_cnbc.py, 02_cleaning.py, 03_lembar_label.py, 03_sentimen.py, 04_mingguan.py, 05_statistik.py, 06_visualisasi.py
+src/              01_crawling_cnbc.py, 02_kurs_mingguan.py, 02_cleaning.py, 03_lembar_label.py, 03_sentimen.py, 04_mingguan.py, 05_statistik.py, 06_visualisasi.py
 hasil/grafik/     PNG 300 dpi
 hasil/tabel/      CSV
 laporan/          laporan akhir

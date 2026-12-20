@@ -42,6 +42,22 @@ class TesTopik(unittest.TestCase):
                       "Laba Bank Tembus Rp17 Triliun"]:
             self.assertNotEqual(cleaning.alasan_dibuang(judul), "", judul)
 
+    def test_rupiah_terhadap_mata_uang_lain_dibuang(self):
+        for judul in ["Rupiah Menguat terhadap Ringgit", "Rupiah Keok Lawan Dolar Singapura", "Ringgit Tembus Rp4.300, Rekor Lawan Rupiah",
+                      "1 SGD Setara Rp 14.240", "Dolar Singapura Tembus Rp14.000", "Dolar Australia Naik ke Rp11.500", "Kurs Yen ke Rupiah Hari Ini"]:
+            self.assertEqual(cleaning.alasan_dibuang(judul), "hanya rupiah terhadap mata uang lain", judul)
+
+    def test_kondisi_rupiah_secara_umum_tetap_dipakai(self):
+        for judul in ["Rupiah, Yen, dan Ringgit Melemah", "Mata Uang Asia Hari Ini: Won Naik, Rupiah Turun", "Asia Tertekan: Ringgit-Rupiah Turun",
+                      "Rupiah Turun ke Rp17.500/US$, Naik Lawan Ringgit", "Bukan Cuma Lawan Dolar, Rupiah Turun terhadap Yen",
+                      "Pemerintah Pakai Yuan untuk Impor, Rupiah Tertekan", "Yen dan Won Turun, Rupiah ke Rp17.900"]:
+            self.assertEqual(cleaning.alasan_dibuang(judul), "", judul)
+
+    def test_awalan_video(self):
+        for judul in ["Video:Rupiah Naik", "Video: Rupiah Naik", "Video; Rupiah  Naik", "VIDEO : Rupiah Naik"]:
+            self.assertEqual(cleaning.tanpa_awalan(judul), "Rupiah Naik", judul)
+        self.assertEqual(cleaning.tanpa_awalan("Video Call Bikin Rupiah Hemat"), "Video Call Bikin Rupiah Hemat")
+
 
 class TesCleaning(unittest.TestCase):
     def test_jumlah_tiap_langkah(self):

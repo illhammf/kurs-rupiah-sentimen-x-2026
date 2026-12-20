@@ -26,12 +26,26 @@ MIN_JUDUL = 20                   # ditetapkan sebelum sentimen dihitung
 
 # Dolar AS tanpa kata "rupiah" tetap sesuai topik jika dibandingkan dengan rupiah, misalnya "Dolar AS Tembus Rp17.000".
 # Rupiah per dolar selalu belasan ribu, jadi "Rp17 Triliun" tidak ikut terjaring.
-POLA_DOLAR = re.compile(r"\b(dolar|dollar|usd)\b|us\$", re.IGNORECASE)
+DOLAR_LAIN = r"(?:singapura|australia|taiwan|hong ?kong|kanada|brunei|selandia baru)"
+POLA_DOLAR = re.compile(rf"\b(?:dolar|dollar)\b(?! {DOLAR_LAIN})|\busd\b|us\$", re.IGNORECASE)
 POLA_KURS = re.compile(r"\brp\.?\s?1\d[.,]?\d{3}\b(?!\s*(juta|miliar|triliun))|nilai tukar|\bkurs\b", re.IGNORECASE)
+
+# Rupiah terhadap mata uang lain dibuang, karena variabel X memakai kurs dolar AS.
+# "Rupiah, Yen, dan Ringgit Melemah" tetap dipakai, karena membahas kondisi rupiah secara umum.
+MATA_UANG_LAIN = (rf"(?:(?:dolar|dollar) {DOLAR_LAIN}|ringgit|yen|yuan|won|baht|peso|rupee|euro|riyal|dong|poundsterling|pound"
+                  r"|sgd|myr|jpy|cny|eur|aud)")
+HADAPAN = r"(?:terhadap|lawan|melawan|vs\.?|versus|atas|hadapi|di hadapan|ke)"
+POLA_PASANGAN_LAIN = re.compile(
+    rf"rupiah\b.*\b{HADAPAN} {MATA_UANG_LAIN}\b|\b{MATA_UANG_LAIN}\b.*\b{HADAPAN} rupiah"
+    rf"|^(?!.*rupiah).*\b{MATA_UANG_LAIN}\b.*\brp\.? ?\d",   # misalnya "1 SGD Setara Rp 14.240"
+    re.IGNORECASE)
+AWALAN_VIDEO = re.compile(r"^\s*video\s*[:;]\s*", re.IGNORECASE)
 
 
 def alasan_dibuang(judul):
     """Teks kosong berarti judul sesuai topik."""
+    if POLA_PASANGAN_LAIN.search(judul) and not POLA_DOLAR.search(judul):
+        return "hanya rupiah terhadap mata uang lain"
     if re.search(r"rupiah", judul, re.IGNORECASE):
         return ""
     if POLA_DOLAR.search(judul):
@@ -42,7 +56,7 @@ def alasan_dibuang(judul):
 
 
 def tanpa_awalan(judul):
-    return re.sub(r"\s+", " ", re.sub(r"^\s*video\s*:\s*", "", judul, flags=re.IGNORECASE)).strip()
+    return re.sub(r"\s+", " ", AWALAN_VIDEO.sub("", judul)).strip()
 
 
 def bersihkan(mentah):
@@ -61,7 +75,7 @@ def bersihkan(mentah):
 
     bersih = df["judul"].map(tanpa_awalan)
     alur.append({"langkah": 'Hapus awalan "Video:"', "sisa": len(df),
-                 "diubah": int(df["judul"].str.match(r"\s*video\s*:", case=False).sum())})
+                 "diubah": int(df["judul"].map(lambda j: bool(AWALAN_VIDEO.match(j))).sum())})
     df = df.assign(judul=bersih).sort_values("tanggal_terbit", kind="stable")   # yang terbit lebih dulu dipertahankan
     df = saring("Buang judul ganda", df, df["judul"].str.lower().duplicated(), "judul ganda")
     alasan = df["judul"].map(alasan_dibuang)

@@ -8,10 +8,11 @@ Cara pakai (PowerShell, dari folder proyek):
 Yang diambil hanya judul, tanggal terbit, kategori, dan URL. Isi berita tidak dibuka.
 """
 import argparse
+import random
 import re
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -23,10 +24,17 @@ FILE_HASIL = ROOT / "data" / "uji_coba_cnbc" / "judul.csv"
 FOLDER_MENTAH = ROOT / "data" / "mentah" / "cnbc"     # hasil penuh, satu file per halaman
 FILE_TABEL = ROOT / "hasil" / "tabel" / "uji_coba_cnbc.csv"
 ALAMAT = "https://www.cnbcindonesia.com/tag/rupiah"
-JEDA = 10                        # detik antarhalaman, supaya tidak membebani situs
-JEDA_PUTUS = 60
-MAKS_PUTUS = 5                   # lebih sering dari ini bisa berarti situs memang menolak
+JEDA = 10                        # detik antarhalaman untuk --halaman
 MAKS_HALAMAN = 3                 # untuk --halaman, yang hanya dipakai saat uji coba
+
+# Aturan Ilham untuk --penuh (20 Desember 2026), supaya lebih ringan bagi situs
+JEDA_PENUH = (30, 45)            # detik, acak
+ISTIRAHAT_SETIAP = 50            # halaman
+LAMA_ISTIRAHAT = 10 * 60
+JEDA_PUTUS = 5 * 60              # menunggu sebelum satu-satunya percobaan ulang
+MAKS_PUTUS = 3                   # dalam satu malam. Sesering ini bisa berarti situs memang menolak
+SATU_MALAM = timedelta(hours=12)
+HALAMAN_TERBARU = (1, 2)         # diambil ulang di akhir, karena berita baru muncul selama pengambilan
 AWAL_PERIODE = "2026-01-05 00:00:00"
 BATAS_PENGAMAN = 320             # perkiraan akhir di halaman 231, jadi lebih dari ini berarti ada yang salah
 
@@ -38,20 +46,17 @@ POLA_TOPIK = r"rupiah|dolar|dollar|usd|mata uang|kurs"
 
 
 class Ditolak(Exception):
-    """Situs menolak, meminta verifikasi, atau menutup koneksi. Tidak pernah dicoba ulang."""
+    """Situs menjawab dengan penolakan atau verifikasi. Tidak pernah dicoba ulang."""
 
 
 class KoneksiPutus(Ditolak):
-    """Situs tidak terhubung sama sekali, misalnya internet laptop terputus sesaat."""
+    """Koneksi ditutup atau gagal tanpa jawaban. Boleh dicoba ulang satu kali."""
 
 
 def unduh(nomor):
     try:
         jawaban = requests.get(ALAMAT, params={"page": nomor}, timeout=30)
     except requests.RequestException as galat:
-        # "Connection aborted" berarti sudah terhubung, lalu server menutupnya. Bisa jadi itu penolakan
-        if "Connection aborted" in str(galat):
-            raise Ditolak(f"koneksi ditutup oleh server: {str(galat)[:150]}") from None
         raise KoneksiPutus(f"koneksi putus: {str(galat)[:150]}") from None
     if jawaban.status_code != 200:
         raise Ditolak(f"HTTP {jawaban.status_code}")
@@ -113,47 +118,85 @@ def catat_log(nomor, status, jumlah=0, artikel=0):
                    }]).to_csv(file_log, mode="a", index=False, header=baru, encoding="utf-8-sig" if baru else "utf-8")
 
 
+def putus_malam_ini():
+    """Dihitung dari log, jadi menjalankan ulang skrip tidak mengulang hitungannya dari nol."""
+    file_log = FOLDER_MENTAH / "log.csv"
+    if not file_log.exists():
+        return 0
+    log = baca_csv(file_log)
+    baru = pd.to_datetime(log["waktu_jalan"]) > datetime.now() - SATU_MALAM
+    return int((log["status"].str.startswith("koneksi putus") & baru).sum())
+
+
+def unduh_sabar(nomor):
+    """Jika koneksi ditutup: tunggu 5 menit, lalu coba satu kali lagi."""
+    try:
+        return unduh(nomor)
+    except KoneksiPutus as galat:
+        if putus_malam_ini() + 1 >= MAKS_PUTUS:
+            raise
+        catat_log(nomor, str(galat))
+        print(f"Halaman {nomor}: {galat}. Diulang sekali setelah {JEDA_PUTUS // 60} menit.", flush=True)
+        time.sleep(JEDA_PUTUS)
+        return unduh(nomor)
+
+
 def ambil_penuh():
-    """Ambil dari halaman 1 sampai seluruh isi halaman terbit sebelum 5 Januari 2026.
+    """Ambil dari halaman 1 sampai seluruh isi halaman terbit sebelum 5 Januari 2026, lalu ulangi halaman terbaru.
 
     Setiap halaman langsung disimpan. Jika terhenti, jalankan lagi: halaman yang sudah ada dilewati.
     """
     FOLDER_MENTAH.mkdir(parents=True, exist_ok=True)
-    sudah_meminta, jumlah_putus = False, 0
-    for nomor in range(1, BATAS_PENGAMAN + 1):
-        file = FOLDER_MENTAH / f"halaman_{nomor:03d}.csv"
+    if putus_malam_ini() >= MAKS_PUTUS:
+        print(f"Tidak dijalankan: koneksi sudah ditutup {MAKS_PUTUS} kali malam ini.")
+        return False
+    jumlah_diminta = 0
+
+    def ambil_halaman(nomor, akhiran=""):
+        nonlocal jumlah_diminta
+        file = FOLDER_MENTAH / f"halaman_{nomor:03d}{akhiran}.csv"
         if file.exists():
-            df = baca_csv(file)
+            return baca_csv(file)
+        if jumlah_diminta and jumlah_diminta % ISTIRAHAT_SETIAP == 0:
+            print(f"Istirahat {LAMA_ISTIRAHAT // 60} menit.", flush=True)
+            time.sleep(LAMA_ISTIRAHAT)
+        elif jumlah_diminta:
+            time.sleep(random.uniform(*JEDA_PENUH))
+        jumlah_diminta += 1
+        isi = unduh_sabar(nomor)
+        df = pd.DataFrame(baca_halaman(isi, nomor))
+        if df.empty:
+            raise Ditolak("tidak ada judul yang terbaca")
+        df.to_csv(file, index=False, encoding="utf-8-sig")
+        catat_log(nomor, "berhasil", len(df), isi.count(b"<article"))
+        print(f"Halaman {nomor}: {len(df)} judul, {df['tanggal_terbit'].min()} sampai {df['tanggal_terbit'].max()}", flush=True)
+        return df
+
+    url_lama = set()
+    try:
+        for nomor in range(1, BATAS_PENGAMAN + 1):
+            df = ambil_halaman(nomor)
+            url_lama |= set(df["url"])
+            if df["tanggal_terbit"].max() < AWAL_PERIODE:
+                break
         else:
-            if sudah_meminta:
-                time.sleep(JEDA)
-            sudah_meminta = True
-            try:
-                try:
-                    isi = unduh(nomor)
-                except KoneksiPutus as galat:
-                    jumlah_putus += 1
-                    if jumlah_putus > MAKS_PUTUS:
-                        raise
-                    catat_log(nomor, str(galat))
-                    print(f"Halaman {nomor}: {galat}. Diulang sekali setelah {JEDA_PUTUS} detik.", flush=True)
-                    time.sleep(JEDA_PUTUS)
-                    isi = unduh(nomor)
-                df = pd.DataFrame(baca_halaman(isi, nomor))
-                if df.empty:
-                    raise Ditolak("tidak ada judul yang terbaca")
-            except Ditolak as galat:
-                catat_log(nomor, str(galat))
-                print(f"Berhenti di halaman {nomor}: {galat}", flush=True)
-                return False
-            df.to_csv(file, index=False, encoding="utf-8-sig")
-            catat_log(nomor, "berhasil", len(df), isi.count(b"<article"))
-            print(f"Halaman {nomor}: {len(df)} judul, paling lama {df['tanggal_terbit'].min()}", flush=True)
-        if df["tanggal_terbit"].max() < AWAL_PERIODE:
-            print("Selesai: seluruh isi halaman ini lebih lama dari 5 Januari 2026.", flush=True)
-            return True
-    print(f"Berhenti: sudah {BATAS_PENGAMAN} halaman, tetapi 5 Januari belum terlewati.")
-    return False
+            print(f"Berhenti: sudah {BATAS_PENGAMAN} halaman, tetapi 5 Januari belum terlewati.")
+            return False
+        print(f"Halaman {nomor} seluruhnya lebih lama dari 5 Januari 2026. Halaman terbaru diambil ulang.", flush=True)
+        # Disimpan di file terpisah, karena data mentah tidak boleh diubah. URL ganda dibuang saat cleaning
+        url_baru = set()
+        for nomor in HALAMAN_TERBARU:
+            url_baru |= set(ambil_halaman(nomor, "_ulang")["url"])
+    except Ditolak as galat:
+        catat_log(nomor, str(galat))
+        print(f"Berhenti di halaman {nomor}: {galat}", flush=True)
+        if putus_malam_ini() >= MAKS_PUTUS:
+            print(f"Koneksi sudah ditutup {MAKS_PUTUS} kali malam ini. Jangan dilanjutkan malam ini.", flush=True)
+        return False
+    if not url_baru & url_lama:   # tidak bersambung dengan pengambilan sebelumnya
+        print("Perhatian: mungkin ada berita terbaru yang terlewat di antara dua pengambilan.", flush=True)
+    print("Selesai.", flush=True)
+    return True
 
 
 def judul_ganda(df):

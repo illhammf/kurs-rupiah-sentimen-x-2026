@@ -53,9 +53,9 @@ Judul berita CNBC Indonesia (**dipakai**):
 - [x] Pengambilan penuh dan batas minimal 20 judul per minggu disetujui Ilham
 
 ### Tahap 2. Data kurs
-- [ ] Data JISDOR diunduh ke `data/kurs/`, termasuk kurs terakhir sebelum 5 Januari
-- [ ] Tanggal kosong dan hari libur diperiksa
-- [ ] Perubahan kurs mingguan dihitung
+- [x] Data JISDOR diunduh Ilham ke `data/kurs/Informasi Kurs Jisdor.xlsx`, termasuk kurs terakhir sebelum 5 Januari (2 Januari 2026)
+- [x] Tanggal kosong dan hari libur diperiksa: 19 hari kerja tanpa kurs, semuanya libur nasional atau cuti bersama
+- [x] Perubahan kurs mingguan dihitung (`src/02_kurs_mingguan.py`, `hasil/tabel/kurs_mingguan.csv`). Tidak ada minggu tanpa data
 
 ### Tahap 3. Pengambilan penuh CNBC Indonesia
 - [x] Mode `--penuh` dibuat: satu file per halaman, bisa dilanjutkan, 11 tes tanpa internet
@@ -126,7 +126,7 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | 400 tweet dilabeli manual, 250 pengembangan dan 150 uji | Kinerja model perlu dibandingkan dengan penilaian manusia | 400 judul berita disetujui. Pembagian 250 dan 150 masih Usulan |
 | 2026-12-20 | Notebook analisis dibuat terpisah, notebook dosen tidak diubah | Notebook dosen tetap menjadi referensi sesuai `CLAUDE.md` bagian 8 | Usulan |
 | 2026-12-20 | Uji statistik di notebook baru berjalan jika minimal 30 minggu lengkap | Mencegah kesimpulan dari data uji coba. Angka 30 adalah batas kerja | Usulan |
-| 2026-12-20 | Kurs memakai JISDOR | Kurs referensi resmi Bank Indonesia | Usulan |
+| 2026-12-20 | Kurs memakai JISDOR | Kurs referensi resmi Bank Indonesia | Disetujui, datanya diunduh Ilham |
 | 2026-12-20 | Akun media besar dikecualikan di query dengan `-from:`, daftarnya sama untuk semua tanggal | Pada 14 Januari sekitar 36 dari 40 tweet berasal dari media, jadi target 20 tweet pengguna per hari tidak tercapai. Kata kunci tidak berubah. Belum diuji di X | Ditolak, diganti `-filter:links` |
 | 2026-12-20 | Tweet di luar tanggal pencarian dibuang berdasarkan `created_at` | 16 dari 40 tweet hasil pencarian 14 Januari ternyata bertanggal 15 Januari UTC | Disetujui |
 | 2026-12-20 | Query menjadi `rupiah (dolar OR dollar) -filter:links since_time:<awal> until_time:<akhir>` | Ejaan "dollar" ikut terjaring. `-filter:links` mengurangi akun media: 14 Januari dari sekitar 36 dari 40 menjadi 9 dari 15. Risikonya, tweet pengguna yang bertautan ikut hilang | Diganti, lihat baris berikutnya |
@@ -160,6 +160,9 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Sesuai topik = membahas rupiah, atau dolar AS terhadap rupiah. Judul yang hanya tentang IHSG dibuang | Permintaan Ilham | Disetujui |
 | 2026-12-20 | Koneksi yang ditutup server diperlakukan sebagai kemungkinan penolakan: skrip berhenti dan tidak mengulang otomatis | Ilham meminta berhenti jika ditolak, dan pemutusan dari server bisa berarti pembatasan | Mengikuti aturan Ilham |
 | 2026-12-20 | Dua judul halaman uji yang maknanya sudah dibahas tidak boleh masuk 400 sampel label | Jawabannya sudah tertulis di catatan proyek | Usulan |
+| 2026-12-20 | **Aturan cadangan jika data berita tidak sampai Januari:** (a) jika terkumpul minimal 30 minggu lengkap, pakai periode itu dan sesuaikan judulnya. (b) Jika kurang dari 30 minggu, analisis harian pada periode yang tersedia | Permintaan Ilham. Dicatat pukul 20.04 WIB, sebelum pengambilan dilanjutkan dan sebelum sentimen dihitung, supaya periodenya tidak dipilih berdasarkan hasil | Disetujui |
+| 2026-12-20 | Aturan topik diperjelas: yang dipakai adalah rupiah terhadap dolar AS, atau kondisi rupiah secara umum. Judul yang hanya membahas rupiah terhadap mata uang lain, misalnya SGD, dibuang | Variabel X memakai kurs dolar AS. Dicatat pukul 20.04 WIB | Disetujui |
+| 2026-12-20 | Pengambilan dilanjutkan dari halaman 24: jeda acak 30–45 detik, istirahat 10 menit setiap 50 halaman. Koneksi ditutup: tunggu 5 menit, coba sekali lagi, berhenti jika gagal. Ditutup 3 kali dalam satu malam: berhenti walaupun percobaan ulangnya berhasil. 403, 429, atau verifikasi: langsung berhenti | Syarat dari Ilham, supaya lebih ringan bagi situs | Disetujui |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan)
 

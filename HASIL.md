@@ -27,6 +27,14 @@ BELUM ADA. Diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah di
 | Minggu dengan kurang dari 20 judul | BELUM ADA | |
 | Minggu yang dianalisis (dari 50) | BELUM ADA | |
 
+| Data kurs JISDOR | Nilai | Sumber |
+|---|---|---|
+| Rentang tanggal | 29 Desember 2025 sampai 18 Desember 2026 | `data/kurs/Informasi Kurs Jisdor.xlsx` |
+| Jumlah hari kurs | 236 | `data/kurs/jisdor.csv` |
+| Hari kerja tanpa kurs | 19, semuanya libur nasional atau cuti bersama | Dicocokkan dengan [SKB 3 Menteri 2026](https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2026) |
+| Pembanding minggu 1 | Rp16.725 (2 Januari 2026) | `hasil/tabel/kurs_mingguan.csv` |
+| Minggu dengan perubahan kurs (dari 50) | 50, tidak ada yang kosong | `hasil/tabel/kurs_mingguan.csv` |
+
 ## 2. Model sentimen
 
 | Model | Macro-F1 pengembangan | Sumber |
