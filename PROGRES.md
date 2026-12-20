@@ -5,8 +5,8 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 ## Status saat ini
 
 - **Tahap aktif:** 1. Uji coba crawling
-- **Langkah berikutnya:** ⛔ Ilham memulihkan akun X yang terkunci, lalu memutuskan pilihan di `docs/rencana-api.md`
-- **Hambatan:** X mengunci sementara akun crawling pada 20 Desember 17.07 (kode 326). Jalur Tweet Harvest dihentikan. Jangan menjalankan `--minggu` atau `--tanggal`
+- **Langkah berikutnya:** ⛔ Ilham meminta izin dosen untuk memakai komentar YouTube, lalu mengizinkan uji coba 3 minggu (`docs/rencana-youtube.md`)
+- **Hambatan:** Crawling X dihentikan permanen, jadi belum ada sumber data yang disetujui. Aturan biasa YouTube melarang metrik turunan seperti skor sentimen, kecuali lewat YouTube Researcher Program
 - **Tenggat UAS:** BELUM DIISI
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -29,9 +29,16 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 - [x] Tweet Harvest 2.7.1 berjalan di Node v24 (jika gagal, coba Node v22 seperti notebook dosen). Berhasil di X untuk 3 tanggal, dengan dua file penyesuaian di `src/`
 - [x] Uji coba untuk 14 Januari, 4 Juni, dan 9 September (ketiganya `berhasil` dengan query baru)
 - [x] Dihitung: jumlah tweet, rentang jam, proporsi berita, dan tab yang dipakai (`hasil/tabel/uji_coba_crawling.csv` dan `uji_coba_tinjauan.csv`)
-- [ ] Uji coba per minggu (12–18 Januari `berhasil`. 7–13 September terhenti karena akun dikunci, hanya 20 tweet dari hari Minggu)
-- [ ] Pilihan jam A, B, dan C dibandingkan (lihat bagian Keputusan)
-- [ ] ⛔ Query, limit, dan pembagian jam disetujui
+- [ ] ~~Uji coba per minggu di X~~ Dihentikan (12–18 Januari `berhasil`. 7–13 September terhenti karena akun dikunci, hanya 20 tweet dari hari Minggu)
+- [ ] ~~Pilihan jam A, B, dan C dibandingkan~~ Dihentikan bersama crawling X
+
+Sumber pengganti, komentar YouTube:
+- [x] Rencana (`docs/rencana-youtube.md`), `src/01_crawling_youtube.py`, dan 21 tes tanpa internet
+- [ ] ⛔ Izin dosen untuk mengganti sumber data
+- [ ] Pendaftaran YouTube Researcher Program diputuskan
+- [ ] `YOUTUBE_API_KEY` diisi Ilham di `.env`
+- [ ] ⛔ Uji coba 3 minggu diizinkan Ilham: 12–18 Januari, 1–7 Juni, 7–13 September
+- [ ] ⛔ Kata kunci, batas komentar, dan batas minimal per minggu disetujui
 
 ### Tahap 2. Data kurs
 - [ ] Data JISDOR diunduh ke `data/kurs/`, termasuk kurs terakhir sebelum 5 Januari
@@ -113,14 +120,21 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Query menjadi `rupiah (dolar OR dollar) -filter:links since_time:<awal> until_time:<akhir>` | Ejaan "dollar" ikut terjaring. `-filter:links` mengurangi akun media: 14 Januari dari sekitar 36 dari 40 menjadi 9 dari 15. Risikonya, tweet pengguna yang bertautan ikut hilang | Diganti, lihat baris berikutnya |
 | 2026-12-20 | Satu hari = 00.00 WIB sampai sebelum 00.00 WIB berikutnya, ditulis dalam detik Unix | `since:` dan `until:` meloloskan tweet hari lain. Dengan detik Unix, 0 dari 66 tweet berada di luar tanggal. Hari WIB juga cocok dengan tanggal kurs | Disetujui |
 | 2026-12-20 | Kata kunci diperluas menjadi `(rupiah OR kurs) (dolar OR dollar OR usd) -filter:links` | Hari sepi hanya menghasilkan 3–4 tweet pengguna sesuai topik | Disetujui dan sudah diuji |
-| 2026-12-20 | Kata "kurs" dibuang lagi, "usd" dipertahankan | "Kurs" juga dipakai dalam bahasa Polandia, Jerman, dan Turki: 29 dari 100 tweet minggu Januari berbahasa asing. Tanpa "kurs", 35 dari 100 tweet tersaring dan hanya 2 dari 27 tweet pengguna sesuai topik yang hilang. Sebaliknya, 11 dari 27 hanya terjaring lewat "usd" | Usulan |
-| 2026-12-20 | Crawling bertahap: 1 pencarian per minggu. Jika limit tercapai, minggu itu dipecah per hari | Menghemat jumlah pencarian. Jika disetujui, Sabtu dan Minggu ikut terambil, jadi `CLAUDE.md` bagian 3 perlu diubah | Usulan |
-| 2026-12-20 | Batas minimal tweet per minggu ditetapkan setelah uji per minggu, sebelum sentimen dihitung | Supaya batasnya tidak dipilih berdasarkan hasil. Belum bisa ditetapkan, karena minggu September tidak lengkap | Usulan |
+| 2026-12-20 | Kata "kurs" dibuang lagi, "usd" dipertahankan | "Kurs" juga dipakai dalam bahasa Polandia, Jerman, dan Turki: 29 dari 100 tweet minggu Januari berbahasa asing. Tanpa "kurs", 35 dari 100 tweet tersaring dan hanya 2 dari 27 tweet pengguna sesuai topik yang hilang. Sebaliknya, 11 dari 27 hanya terjaring lewat "usd" | Tidak berlaku lagi, crawling X dihentikan |
+| 2026-12-20 | Crawling bertahap: 1 pencarian per minggu. Jika limit tercapai, minggu itu dipecah per hari | Menghemat jumlah pencarian. Jika disetujui, Sabtu dan Minggu ikut terambil, jadi `CLAUDE.md` bagian 3 perlu diubah | Tidak berlaku lagi, crawling X dihentikan |
+| 2026-12-20 | Batas minimal tweet per minggu ditetapkan setelah uji per minggu, sebelum sentimen dihitung | Supaya batasnya tidak dipilih berdasarkan hasil. Belum bisa ditetapkan, karena minggu September tidak lengkap | Usulan, berlaku juga untuk YouTube |
 | 2026-12-20 | `PANDUAN_LABEL.md` menjadi acuan label, dan kamus sentimen menjadi model pembanding keempat | Permintaan Ilham. Arah kurs berlabel netral supaya sentimen tidak mengulang variabel X | Disetujui |
 | 2026-12-20 | Jalur Tweet Harvest dihentikan | Akun dikunci. Sesuai instruksi Ilham: jika akun dibatasi, berhenti dan siapkan rencana API | Disetujui |
-| 2026-12-20 | Tweet diambil lewat API resmi X | Lihat `docs/rencana-api.md`. Perkiraan maksimal $35 untuk 7.000 tweet | Usulan |
+| 2026-12-20 | Tweet diambil lewat API resmi X | Lihat `docs/rencana-api.md`. Perkiraan maksimal $35 untuk 7.000 tweet | Ditolak, berbayar |
+| 2026-12-20 | Crawling X dihentikan permanen, tanpa API berbayar dan tanpa berganti akun. Skrip dan hasilnya disimpan sebagai dokumentasi | Keputusan Ilham setelah akun dikunci | Disetujui |
+| 2026-12-20 | Sumber data diganti komentar YouTube lewat YouTube Data API v3 | Gratis, resmi, dan bisa mengambil komentar sejak Januari. Judul dan `CLAUDE.md` ikut berubah jika diizinkan | Usulan, menunggu izin dosen |
+| 2026-12-20 | Minggu ditentukan dari tanggal komentar (WIB), maksimal 30 komentar per video dan 100 per minggu, kata kunci "rupiah dolar" | Komentar bisa ditulis lama setelah video terbit. Batas per video mencegah satu video menguasai satu minggu | Disetujui, belum diuji |
+| 2026-12-20 | Video yang terbit 7 hari sebelumnya ikut dicari, maksimal 25 video per minggu, dan komentar diambil acak (`random_state=42`) | Supaya hari Senin tidak hanya berisi komentar video baru, dan komentar tidak menumpuk di akhir minggu | Usulan |
+| 2026-12-20 | Mendaftar ke YouTube Researcher Program sebelum pengambilan data penuh | Aturan biasa melarang metrik turunan dan membatasi penyimpanan 30 hari. Program itu mengizinkan metrik turunan dan menerima mahasiswa | Usulan |
+| 2026-12-20 | Kamus: 14 varian "dolar as" dan "dollar as" ditambah, 26 istilah "kejatuhan kurs bernada keras" berbobot 0, dan `penguat` tidak mengubah skor | Arah kurs tidak boleh terhitung sebagai sentimen. Perubahan dibuat sebelum ada data berlabel | Disetujui |
+| 2026-12-20 | Dua contoh panduan yang berasal dari data uji coba dikeluarkan dari 400 sampel | Jawabannya sudah tertulis di panduan | Disetujui |
 
-### Pilihan pembagian jam (Usulan, menunggu data uji coba)
+### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan)
 
 | Pilihan | Cara | Jumlah pencarian | Kelebihan | Kekurangan |
 |---|---|---|---|---|
@@ -144,6 +158,15 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, Tahap 1 (crawling X dihentikan, skrip YouTube disiapkan)
+- Dikerjakan: rencana dan skrip komentar YouTube, perubahan kamus dan panduan, serta aturan saran commit. YouTube Data API belum pernah dihubungi, X tidak dibuka, dan sentimen belum dihitung.
+- File dibuat: `docs/rencana-youtube.md`, `src/01_crawling_youtube.py`, `tests/test_crawling_youtube.py`.
+- File diubah: `data/kamus/kamus_sentimen.csv`, `PANDUAN_LABEL.md`, `CLAUDE.md` (bagian 2, 4, dan 6), `docs/rencana-api.md` (ditandai ditolak), `PROGRES.md`. Skrip dan data X tidak diubah.
+- Hasil cek: 21 tes YouTube dan 31 tes X lulus. 12 kerusakan yang sengaja dibuat di salinan skrip semuanya tertangkap tes. Permintaan HTTP dicoba ke server lokal: berhasil, key salah, server sibuk, dan internet mati.
+- Perubahan kamus: dari 527 menjadi 541 istilah, tanpa duplikat. 14 istilah baru berpola "dolar as" atau "dollar as" + ambruk, anjlok, jeblok, melemah, menguat, naik, turun (netral, bobot 0). 26 istilah berubah dari -2 menjadi 0, kelasnya tetap `negatif`. "Daya beli anjlok" tetap -1, karena termasuk keluhan beban hidup.
+- Masalah: (1) aturan YouTube tentang metrik turunan dan penyimpanan 30 hari, lihat `docs/rencana-youtube.md`. (2) `PANDUAN_LABEL.md` masih memakai "ambruk" sebagai contoh istilah negatif, sedangkan di kamus bobotnya kini 0. (3) Notebook masih memakai alur X. (4) Tanpa API asli, isi jawaban YouTube yang sebenarnya belum terbukti sama dengan tiruan.
+- Berikutnya: ⛔ menunggu izin dosen dan keputusan Ilham.
 
 ### 2026-12-20, Tahap 1 (uji per minggu, lalu akun dikunci)
 - Dikerjakan: menambah mode per minggu dan kata kunci baru, memindahkan hasil lama, lalu 2 pencarian di X (izin Ilham, limit 100). Kamus dan panduan label dibaca dan dimasukkan ke `CLAUDE.md` bagian 6. Sentimen belum dihitung.
@@ -256,3 +279,5 @@ Entri terbaru di atas. Salin format ini:
 - [ ] Apakah dosen punya kode analisis sentimen terpisah?
 - [ ] Adakah aturan dosen tentang mencantumkan penggunaan AI?
 - [ ] Siapa yang bisa menjadi pelabel kedua?
+- [ ] Apakah dosen mengizinkan komentar YouTube sebagai pengganti tweet, termasuk perubahan judul?
+- [ ] Apakah "Rupiah ambruk" tanpa keluhan lain dilabeli netral atau negatif?

@@ -128,6 +128,13 @@ di level,netral,arah kurs (bukan sentimen),0,frasa
 di posisi,netral,arah kurs (bukan sentimen),0,frasa
 dolar ambruk,netral,arah kurs (bukan sentimen),0,frasa
 dolar anjlok,netral,arah kurs (bukan sentimen),0,frasa
+dolar as ambruk,netral,arah kurs (bukan sentimen),0,frasa
+dolar as anjlok,netral,arah kurs (bukan sentimen),0,frasa
+dolar as jeblok,netral,arah kurs (bukan sentimen),0,frasa
+dolar as melemah,netral,arah kurs (bukan sentimen),0,frasa
+dolar as menguat,netral,arah kurs (bukan sentimen),0,frasa
+dolar as naik,netral,arah kurs (bukan sentimen),0,frasa
+dolar as turun,netral,arah kurs (bukan sentimen),0,frasa
 dolar jeblok,netral,arah kurs (bukan sentimen),0,frasa
 dolar melemah,netral,arah kurs (bukan sentimen),0,frasa
 dolar menguat,netral,arah kurs (bukan sentimen),0,frasa
@@ -135,6 +142,13 @@ dolar naik,netral,arah kurs (bukan sentimen),0,frasa
 dolar turun,netral,arah kurs (bukan sentimen),0,frasa
 dollar ambruk,netral,arah kurs (bukan sentimen),0,frasa
 dollar anjlok,netral,arah kurs (bukan sentimen),0,frasa
+dollar as ambruk,netral,arah kurs (bukan sentimen),0,frasa
+dollar as anjlok,netral,arah kurs (bukan sentimen),0,frasa
+dollar as jeblok,netral,arah kurs (bukan sentimen),0,frasa
+dollar as melemah,netral,arah kurs (bukan sentimen),0,frasa
+dollar as menguat,netral,arah kurs (bukan sentimen),0,frasa
+dollar as naik,netral,arah kurs (bukan sentimen),0,frasa
+dollar as turun,netral,arah kurs (bukan sentimen),0,frasa
 dollar jeblok,netral,arah kurs (bukan sentimen),0,frasa
 dollar melemah,netral,arah kurs (bukan sentimen),0,frasa
 dollar menguat,netral,arah kurs (bukan sentimen),0,frasa
@@ -267,32 +281,32 @@ utang numpuk,negatif,dampak ekonomi buruk,-1,frasa
 😱,negatif,emoji,-1,emoji
 🤬,negatif,emoji,-1,emoji
 🤮,negatif,emoji,-1,emoji
-ambruk,negatif,kejatuhan kurs bernada keras,-2,kata
-ambyar,negatif,kejatuhan kurs bernada keras,-2,kata
-anjlok,negatif,kejatuhan kurs bernada keras,-2,kata
-babak belur,negatif,kejatuhan kurs bernada keras,-2,frasa
-ga ada harganya,negatif,kejatuhan kurs bernada keras,-2,frasa
-gak ada harganya,negatif,kejatuhan kurs bernada keras,-2,frasa
-hancur,negatif,kejatuhan kurs bernada keras,-2,kata
-hancur lebur,negatif,kejatuhan kurs bernada keras,-2,frasa
-jadi sampah,negatif,kejatuhan kurs bernada keras,-2,frasa
-jatuh bebas,negatif,kejatuhan kurs bernada keras,-2,frasa
-jeblok,negatif,kejatuhan kurs bernada keras,-2,kata
-kayak kertas,negatif,kejatuhan kurs bernada keras,-2,frasa
-keok,negatif,kejatuhan kurs bernada keras,-2,kata
-lemes,negatif,kejatuhan kurs bernada keras,-2,kata
-lesu,negatif,kejatuhan kurs bernada keras,-2,kata
-longsor,negatif,kejatuhan kurs bernada keras,-2,kata
-loyo,negatif,kejatuhan kurs bernada keras,-2,kata
-nyungsep,negatif,kejatuhan kurs bernada keras,-2,kata
-remuk,negatif,kejatuhan kurs bernada keras,-2,kata
-rontok,negatif,kejatuhan kurs bernada keras,-2,kata
-tak berharga,negatif,kejatuhan kurs bernada keras,-2,frasa
-terjun bebas,negatif,kejatuhan kurs bernada keras,-2,frasa
-terjun payung,negatif,kejatuhan kurs bernada keras,-2,frasa
-terpuruk,negatif,kejatuhan kurs bernada keras,-2,kata
-tidak berdaya,negatif,kejatuhan kurs bernada keras,-2,frasa
-tumbang,negatif,kejatuhan kurs bernada keras,-2,kata
+ambruk,negatif,kejatuhan kurs bernada keras,0,kata
+ambyar,negatif,kejatuhan kurs bernada keras,0,kata
+anjlok,negatif,kejatuhan kurs bernada keras,0,kata
+babak belur,negatif,kejatuhan kurs bernada keras,0,frasa
+ga ada harganya,negatif,kejatuhan kurs bernada keras,0,frasa
+gak ada harganya,negatif,kejatuhan kurs bernada keras,0,frasa
+hancur,negatif,kejatuhan kurs bernada keras,0,kata
+hancur lebur,negatif,kejatuhan kurs bernada keras,0,frasa
+jadi sampah,negatif,kejatuhan kurs bernada keras,0,frasa
+jatuh bebas,negatif,kejatuhan kurs bernada keras,0,frasa
+jeblok,negatif,kejatuhan kurs bernada keras,0,kata
+kayak kertas,negatif,kejatuhan kurs bernada keras,0,frasa
+keok,negatif,kejatuhan kurs bernada keras,0,kata
+lemes,negatif,kejatuhan kurs bernada keras,0,kata
+lesu,negatif,kejatuhan kurs bernada keras,0,kata
+longsor,negatif,kejatuhan kurs bernada keras,0,kata
+loyo,negatif,kejatuhan kurs bernada keras,0,kata
+nyungsep,negatif,kejatuhan kurs bernada keras,0,kata
+remuk,negatif,kejatuhan kurs bernada keras,0,kata
+rontok,negatif,kejatuhan kurs bernada keras,0,kata
+tak berharga,negatif,kejatuhan kurs bernada keras,0,frasa
+terjun bebas,negatif,kejatuhan kurs bernada keras,0,frasa
+terjun payung,negatif,kejatuhan kurs bernada keras,0,frasa
+terpuruk,negatif,kejatuhan kurs bernada keras,0,kata
+tidak berdaya,negatif,kejatuhan kurs bernada keras,0,frasa
+tumbang,negatif,kejatuhan kurs bernada keras,0,kata
 ancaman,negatif,kekhawatiran,-1,kata
 bahaya,negatif,kekhawatiran,-1,kata
 berbahaya,negatif,kekhawatiran,-1,kata

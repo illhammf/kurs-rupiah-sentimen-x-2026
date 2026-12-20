@@ -37,6 +37,7 @@ Pekerjaan yang tidak mendukung salah satu baris di atas berada di luar lingkup. 
 2. Jika ada angka atau temuan baru, catat di `HASIL.md` beserta file sumbernya.
 3. Jika rancangan berubah, catat alasannya di tabel Keputusan pada `PROGRES.md`.
 4. Jelaskan ke Ilham dalam bahasa Indonesia: apa yang dikerjakan, artinya, dan langkah berikutnya.
+5. Beri saran commit: daftar file yang perlu dimasukkan dan pesan commit berbahasa Indonesia. Jangan commit sendiri.
 
 Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal atau baru sebagian, tulis apa adanya.
 
@@ -56,6 +57,8 @@ Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal
 **Kriteria tweet yang dipakai:** berbahasa Indonesia, membahas kurs rupiah terhadap dolar AS, ditulis pengguna (bukan akun media atau bot), bukan promosi, dan bukan duplikat.
 
 ## 4. Crawling
+
+**Crawling X dihentikan permanen pada 20 Desember 2026.** Bagian ini, skrip, dan hasil X disimpan sebagai dokumentasi. Jangan menjalankannya lagi, jangan berganti akun, dan jangan memakai API berbayar. Usulan penggantinya adalah komentar YouTube (`docs/rencana-youtube.md`), menunggu izin dosen.
 
 - Query dasar: `(rupiah OR kurs) (dolar OR dollar OR usd) -filter:links since_time:<awal> until_time:<akhir>`, dengan waktu dalam detik Unix.
 - Skrip bisa mencari per minggu (`--minggu`, limit 100) atau per hari (`--tanggal`, limit 40). Pilihan untuk crawling penuh masih berstatus Usulan di `PROGRES.md`.
@@ -116,7 +119,7 @@ Sarkasme dilabeli menurut maksudnya. "Mantap, dolar naik lagi" = negatif. Nilai 
 
 **Acuan label:** `PANDUAN_LABEL.md`, dipakai Ilham dan pelabel kedua. Jika tafsirnya berbeda dengan bagian ini, panduan itu yang berlaku. Aturan terpentingnya: arah kurs saja ("rupiah melemah") berlabel netral, supaya sentimen tidak sekadar mengulang variabel X.
 
-**Pelabelan manual:** 400 tweet acak yang tersebar di semua minggu. Dilakukan Ilham, **bukan Claude Code**. Lembar label tidak boleh menampilkan tanggal, kurs, atau prediksi model. Sebisa mungkin 100 di antaranya dilabeli orang kedua untuk menghitung Cohen's kappa.
+**Pelabelan manual:** 400 tweet acak yang tersebar di semua minggu. Dilakukan Ilham, **bukan Claude Code**. Lembar label tidak boleh menampilkan tanggal, kurs, atau prediksi model. Sebisa mungkin 100 di antaranya dilabeli orang kedua untuk menghitung Cohen's kappa. Dua contoh di `PANDUAN_LABEL.md` yang berasal dari data uji coba ("19 juta lapangan kerja" dan "mendekati 17 ribu rupiah") tidak boleh masuk sampel.
 
 **Pemilihan model**
 1. Bagi data berlabel menjadi 250 pengembangan dan 150 uji, dengan stratifikasi label.

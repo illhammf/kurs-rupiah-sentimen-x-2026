@@ -46,6 +46,8 @@ Alasannya: variabel X penelitian ini adalah perubahan kurs. Jika "melemah" otoma
 | Lumayan, gajiku dolar, jadi cuan | netral | Keuntungan pribadi, bukan sikap terhadap rupiah |
 | Rupiah nggak buruk kok dibanding mata uang lain | positif | Negasi membalik makna |
 
+Contoh "19 juta lapangan kerja" dan "mendekati 17 ribu rupiah" di tabel ini berasal dari data uji coba. Keduanya **tidak boleh masuk 400 sampel pelabelan**, karena jawabannya sudah tertulis di sini.
+
 ## Larangan saat melabeli
 
 - Jangan melihat tanggal, kurs, prediksi model, atau skor kamus.
@@ -59,5 +61,7 @@ Kamus adalah **model pembanding dan alat penjelasan**, bukan pengganti label man
 - Cocokkan istilah terpanjang lebih dulu, supaya "ga becus" tidak terbaca sebagai "ga" saja.
 - Kelas `negasi` membalik bobot jika muncul maksimal 2 kata sebelum istilah.
 - Jumlah bobot di atas 0 berarti positif, di bawah 0 berarti negatif, dan 0 berarti netral.
+- Kelas `penguat` ("banget", "makin", "sangat") tidak mengubah skor.
+- Kategori "kejatuhan kurs bernada keras" ("anjlok", "ambruk", "rontok") berbobot 0, karena kata itu terutama menyatakan arah kurs. Penilaian penulis dibaca dari istilah lain di kalimat yang sama.
 - Istilah kelas `ambigu` tidak diberi bobot. Tandai tweetnya untuk diperiksa.
 - Kamus boleh ditambah hanya dari 250 data pengembangan, **tidak boleh** dari 150 data uji. Catat setiap perubahan di `PROGRES.md`.

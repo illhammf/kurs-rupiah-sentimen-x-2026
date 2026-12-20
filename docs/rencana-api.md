@@ -1,6 +1,6 @@
 # Rencana pengambilan tweet lewat API
 
-Status: **Usulan**, belum ada yang didaftarkan, dibeli, atau dijalankan. Harga dan ketentuan dicek pada 20 Desember 2026.
+Status: **Ditolak** Ilham pada 20 Desember 2026 karena berbayar. Disimpan sebagai dokumentasi, dan tidak ada yang didaftarkan, dibeli, atau dijalankan. Penggantinya ada di `docs/rencana-youtube.md`. Harga dan ketentuan dicek pada 20 Desember 2026.
 
 ## Mengapa berpindah
 
