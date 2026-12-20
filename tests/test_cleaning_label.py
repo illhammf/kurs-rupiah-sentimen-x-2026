@@ -33,13 +33,14 @@ def berita(judul, waktu="2026-01-05 09:00:00", nomor=None):
 class TesTopik(unittest.TestCase):
     def test_sesuai_topik(self):
         for judul in ["Rupiah Melemah ke Rp18.395", "IHSG & Rupiah Kompak Menguat", "Dolar AS Tembus Rp17.000",
-                      "Dolar Dibuka Naik ke Rp16.575", "USD Nyaris Rp 18.000", "Nilai Tukar RI Tertekan Dolar AS"]:
+                      "Dolar Dibuka Naik ke Rp16.575", "USD Nyaris Rp 18.000", "Nilai Tukar RI Tertekan Dolar AS",
+                      "Dolar Bisa Tembus Rp21.000", "Dolar Cuma Rp6.550 di Era Lama"]:
             self.assertEqual(cleaning.alasan_dibuang(judul), "", judul)
 
     def test_di_luar_topik(self):
         for judul in ["IHSG Bangkit & Melesat Lebih Dari 2%", "Harga Emas Naik Saat Dolar AS Melemah",
                       "Trump Ngamuk! Ada Soal BBM?", "Won dan Yen Ambruk di Hadapan Dolar AS",
-                      "Laba Bank Tembus Rp17 Triliun"]:
+                      "Laba Bank Tembus Rp17 Triliun", "Dolar Naik, Emas Jadi Rp2.500.000", "Dolar Naik, Utang Rp1.200 Triliun"]:
             self.assertNotEqual(cleaning.alasan_dibuang(judul), "", judul)
 
     def test_rupiah_terhadap_mata_uang_lain_dibuang(self):
@@ -50,8 +51,18 @@ class TesTopik(unittest.TestCase):
     def test_kondisi_rupiah_secara_umum_tetap_dipakai(self):
         for judul in ["Rupiah, Yen, dan Ringgit Melemah", "Mata Uang Asia Hari Ini: Won Naik, Rupiah Turun", "Asia Tertekan: Ringgit-Rupiah Turun",
                       "Rupiah Turun ke Rp17.500/US$, Naik Lawan Ringgit", "Bukan Cuma Lawan Dolar, Rupiah Turun terhadap Yen",
-                      "Pemerintah Pakai Yuan untuk Impor, Rupiah Tertekan", "Yen dan Won Turun, Rupiah ke Rp17.900"]:
+                      "Pemerintah Pakai Yuan untuk Impor, Rupiah Tertekan", "Yen dan Won Turun, Rupiah ke Rp17.900",
+                      "Perjanjian Dagang Ditandatangani, Rupiah Naik", "Menteri Tanda Tangan Perjanjian, Rupiah Naik", "Rekor Baru Dicetak, Rupiah Turun"]:
             self.assertEqual(cleaning.alasan_dibuang(judul), "", judul)
+
+    def test_uang_fisik_dibuang(self):
+        for judul in ["Rupiah Bertanda Tangan Menteri Baru Tetap Sah", "Rupiah Baru Dicetak, Kolektor Mau?", "Polisi Sita Rupiah Palsu"]:
+            self.assertEqual(cleaning.alasan_dibuang(judul), "tentang uang fisik, bukan kurs", judul)
+
+    def test_keputusan_manual_dicatat_dengan_alasannya(self):
+        nomor = next(iter(cleaning.KEPUTUSAN_MANUAL))
+        bersih, dibuang, _ = cleaning.bersihkan(pd.DataFrame([berita("Rupiah A", nomor=nomor), berita("Rupiah B", nomor="1")]))
+        self.assertEqual((list(bersih["id_berita"]), list(dibuang["alasan"])), (["1"], [cleaning.KEPUTUSAN_MANUAL[nomor]]))
 
     def test_awalan_video(self):
         for judul in ["Video:Rupiah Naik", "Video: Rupiah Naik", "Video; Rupiah  Naik", "VIDEO : Rupiah Naik"]:

@@ -25,10 +25,10 @@ JUMLAH_MINGGU = 50
 MIN_JUDUL = 20                   # ditetapkan sebelum sentimen dihitung
 
 # Dolar AS tanpa kata "rupiah" tetap sesuai topik jika dibandingkan dengan rupiah, misalnya "Dolar AS Tembus Rp17.000".
-# Rupiah per dolar selalu belasan ribu, jadi "Rp17 Triliun" tidak ikut terjaring.
+# Yang dicari Rp diikuti angka ribuan, jadi "Rp17 Triliun" dan "Rp2.500.000" tidak ikut terjaring.
 DOLAR_LAIN = r"(?:singapura|australia|taiwan|hong ?kong|kanada|brunei|selandia baru)"
 POLA_DOLAR = re.compile(rf"\b(?:dolar|dollar)\b(?! {DOLAR_LAIN})|\busd\b|us\$", re.IGNORECASE)
-POLA_KURS = re.compile(r"\brp\.?\s?1\d[.,]?\d{3}\b(?!\s*(juta|miliar|triliun))|nilai tukar|\bkurs\b", re.IGNORECASE)
+POLA_KURS = re.compile(r"\brp\.?\s?\d{1,2}[.,]?\d{3}\b(?![.,]\d|\s*(?:juta|miliar|triliun))|nilai tukar|\bkurs\b", re.IGNORECASE)
 
 # Rupiah terhadap mata uang lain dibuang, karena variabel X memakai kurs dolar AS.
 # "Rupiah, Yen, dan Ringgit Melemah" tetap dipakai, karena membahas kondisi rupiah secara umum.
@@ -39,6 +39,12 @@ POLA_PASANGAN_LAIN = re.compile(
     rf"rupiah\b.*\b{HADAPAN} {MATA_UANG_LAIN}\b|\b{MATA_UANG_LAIN}\b.*\b{HADAPAN} rupiah"
     rf"|^(?!.*rupiah).*\b{MATA_UANG_LAIN}\b.*\brp\.? ?\d",   # misalnya "1 SGD Setara Rp 14.240"
     re.IGNORECASE)
+POLA_UANG_FISIK = re.compile(r"rupiah (?:ber)?tanda ?tangan|rupiah(?: baru)? dicetak|rupiah palsu|uang (?:palsu|kertas|logam)", re.IGNORECASE)
+# Judul yang sudah dibaca satu per satu dan tidak bisa ditangkap pola di atas
+KEPUTUSAN_MANUAL = {
+    "763692": "hanya rupiah terhadap mata uang lain",   # transaksi rupiah-dolar Singapura
+    "795026": "hanya rupiah terhadap mata uang lain",   # dolar Singapura terhadap rupiah
+}
 AWALAN_VIDEO = re.compile(r"^\s*video\s*[:;]\s*", re.IGNORECASE)
 
 
@@ -46,6 +52,8 @@ def alasan_dibuang(judul):
     """Teks kosong berarti judul sesuai topik."""
     if POLA_PASANGAN_LAIN.search(judul) and not POLA_DOLAR.search(judul):
         return "hanya rupiah terhadap mata uang lain"
+    if POLA_UANG_FISIK.search(judul):
+        return "tentang uang fisik, bukan kurs"
     if re.search(r"rupiah", judul, re.IGNORECASE):
         return ""
     if POLA_DOLAR.search(judul):
@@ -78,7 +86,7 @@ def bersihkan(mentah):
                  "diubah": int(df["judul"].map(lambda j: bool(AWALAN_VIDEO.match(j))).sum())})
     df = df.assign(judul=bersih).sort_values("tanggal_terbit", kind="stable")   # yang terbit lebih dulu dipertahankan
     df = saring("Buang judul ganda", df, df["judul"].str.lower().duplicated(), "judul ganda")
-    alasan = df["judul"].map(alasan_dibuang)
+    alasan = df["id_berita"].map(KEPUTUSAN_MANUAL).fillna(df["judul"].map(alasan_dibuang))
     df = saring("Buang di luar topik", df, alasan != "", alasan)
 
     alur = pd.DataFrame(alur)

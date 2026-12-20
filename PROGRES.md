@@ -8,9 +8,9 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 ## Status saat ini
 
-- **Tahap aktif:** 3. Pengambilan penuh CNBC Indonesia (23 halaman tersimpan, perkiraan akhir di halaman 215 sampai 231)
-- **Langkah berikutnya:** ⛔ Ilham memutuskan apakah pengambilan dilanjutkan dari halaman 24, dengan jeda berapa, dan apa yang dilakukan jika server menutup koneksi lagi. Setelah data lengkap: cleaning, lalu lembar label
-- **Hambatan:** server CNBC Indonesia menutup koneksi di halaman 24, dan penyebabnya belum diketahui. Data baru mencakup 12 November sampai 19 Desember 2026. Jalur X, YouTube, dan GDELT tidak dipakai lagi
+- **Tahap aktif:** 3. Pengambilan penuh CNBC Indonesia (72 halaman tersimpan, perkiraan akhir di halaman 215 sampai 231)
+- **Langkah berikutnya:** ⛔ Ilham memutuskan apakah pengambilan dilanjutkan dari halaman 73 pada malam lain, atau memakai aturan cadangan (analisis harian). Cleaning resmi dan lembar label menunggu keputusan itu
+- **Hambatan:** koneksi ditutup server 3 kali dalam satu malam (halaman 24, 65, dan 73), jadi pengambilan berhenti sesuai syarat Ilham. Data mencakup 19 Agustus sampai 19 Desember 2026, yaitu 17 minggu (34 sampai 50), di bawah syarat 30 minggu
 - **Tenggat UAS:** BELUM DIISI
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -59,7 +59,8 @@ Judul berita CNBC Indonesia (**dipakai**):
 
 ### Tahap 3. Pengambilan penuh CNBC Indonesia
 - [x] Mode `--penuh` dibuat: satu file per halaman, bisa dilanjutkan, 11 tes tanpa internet
-- [ ] Semua halaman sampai sebelum 5 Januari 2026 diambil. Selesai: 23 halaman, terhenti di halaman 24
+- [ ] Semua halaman sampai sebelum 5 Januari 2026 diambil. Selesai: 72 halaman, terhenti di halaman 73
+- [ ] Halaman 1 dan 2 diambil ulang untuk berita terbaru sampai 20 Desember
 - [ ] ⛔ Kelengkapan data diperiksa
 
 ### Tahap 4. Cleaning
@@ -163,6 +164,7 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | **Aturan cadangan jika data berita tidak sampai Januari:** (a) jika terkumpul minimal 30 minggu lengkap, pakai periode itu dan sesuaikan judulnya. (b) Jika kurang dari 30 minggu, analisis harian pada periode yang tersedia | Permintaan Ilham. Dicatat pukul 20.04 WIB, sebelum pengambilan dilanjutkan dan sebelum sentimen dihitung, supaya periodenya tidak dipilih berdasarkan hasil | Disetujui |
 | 2026-12-20 | Aturan topik diperjelas: yang dipakai adalah rupiah terhadap dolar AS, atau kondisi rupiah secara umum. Judul yang hanya membahas rupiah terhadap mata uang lain, misalnya SGD, dibuang | Variabel X memakai kurs dolar AS. Dicatat pukul 20.04 WIB | Disetujui |
 | 2026-12-20 | Pengambilan dilanjutkan dari halaman 24: jeda acak 30–45 detik, istirahat 10 menit setiap 50 halaman. Koneksi ditutup: tunggu 5 menit, coba sekali lagi, berhenti jika gagal. Ditutup 3 kali dalam satu malam: berhenti walaupun percobaan ulangnya berhasil. 403, 429, atau verifikasi: langsung berhenti | Syarat dari Ilham, supaya lebih ringan bagi situs | Disetujui |
+| 2026-12-20 | Aturan topik dilengkapi setelah membaca judul yang sudah terkumpul: (1) dolar AS dengan angka Rp berapa pun tetap dipakai, misalnya "Dolar Bisa Tembus Rp21.000". (2) Judul tentang uang fisik dibuang. (3) Dua judul rupiah-dolar Singapura dibuang lewat daftar manual di `src/02_cleaning.py` | Menerapkan aturan topik Ilham. Dibuat dari isi topiknya saja, sebelum sentimen dihitung | Perlu ditinjau Ilham |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan)
 
@@ -188,6 +190,33 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, Tahap 2 dan 3 (kurs mingguan selesai, pengambilan berita berhenti di halaman 73)
+- Dikerjakan: mencatat aturan cadangan pukul 20.04, memasukkan syarat Ilham ke skrip, lalu melanjutkan pengambilan pukul 20.05 dari halaman 24. Data JISDOR diperiksa dan perubahan kurs mingguan dihitung. Aturan topik diperbarui. Sentimen dan korelasi tidak dihitung.
+- File dibuat: `src/02_kurs_mingguan.py`, `tests/test_kurs.py`, `hasil/tabel/kurs_mingguan.csv`, `data/kurs/jisdor.csv` (tidak masuk git), dan halaman 24 sampai 72 di `data/mentah/cnbc/` (tidak masuk git).
+- File diubah: `src/01_crawling_cnbc.py`, `src/02_cleaning.py`, `tests/test_crawling_cnbc.py`, `tests/test_cleaning_label.py`, notebook analisis, `CLAUDE.md`, `HASIL.md`, `PROGRES.md`.
+- Hasil cek: 89 tes lulus (31 X, 21 YouTube, 7 GDELT, 13 CNBC, 12 cleaning dan label, 5 kurs). Run All notebook tanpa error.
+- Kurs: 236 hari, 29 Desember 2025 sampai 18 Desember 2026, tanpa tanggal ganda. 19 hari kerja kosong semuanya cocok dengan SKB 3 Menteri 2026. Perubahan 50 minggu sama dengan perhitungan ulang yang terpisah. File Excel asli tidak berubah (sidik jari SHA-256 sama).
+- Berita: koneksi ditutup di halaman 65 (20.32, berhasil diulang setelah 5 menit) dan halaman 73 (20.42). Bersama halaman 24, itu tiga kali dalam satu malam, jadi skrip berhenti sendiri. Tidak ada 403, 429, atau verifikasi. Penyebabnya belum diketahui, dan pembatasan dari situs tetap mungkin.
+- Data sementara, dihitung di memori dan belum ditulis ke `hasil/`:
+
+| Langkah | Sisa judul |
+|---|---|
+| Judul mentah (72 halaman, 0 judul gagal terbaca) | 720 |
+| Buang URL ganda | 720 |
+| Buang di luar periode | 720 |
+| Hapus awalan "Video:" (240 judul) | 720 |
+| Buang judul ganda | 719 |
+| Buang di luar topik (183 judul) | 536 |
+
+| Minggu | 34 | 35 | 36 | 37 | 38 | 39 | 40 | 41 | 42 | 43 | 44 | 45 | 46 | 47 | 48 | 49 | 50 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Judul | 31 | 26 | **16** | 20 | 39 | 46 | 26 | 31 | 22 | 32 | 32 | 36 | 34 | 34 | 35 | 29 | 35 |
+
+- Dari minggu 34 sampai 50, hanya minggu 36 (7–13 September) yang di bawah 20 judul. Minggu 33 baru terambil sebagian (11 judul), dan minggu 29 baru 1 judul. Berita 19 Desember siang sampai 20 Desember belum diambil.
+- Masalah: urutan halaman tidak selalu menurut tanggal. Halaman 63 memuat satu berita 23 Juli di antara berita September, jadi kelengkapan satu minggu baru pasti setelah beberapa halaman berikutnya terambil.
+- Tidak dibuat: `label_ilham.xlsx` dan `label_pelabel2.xlsx`, karena periodenya belum pasti dan sampel harus tersebar di semua minggu.
+- Berikutnya: ⛔ menunggu keputusan Ilham.
 
 ### 2026-12-20, Tahap 3 (judul dikunci, pengambilan penuh terhenti di halaman 24)
 - Dikerjakan: mengunci judul dan objek di semua dokumen dan notebook, mencatat batas 20 judul pukul 19.42 sebelum data diambil, lalu menjalankan pengambilan penuh dengan jeda 10 detik (izin Ilham). Skrip cleaning dan lembar label dibuat dan dites. Sentimen dan korelasi tidak dihitung.
