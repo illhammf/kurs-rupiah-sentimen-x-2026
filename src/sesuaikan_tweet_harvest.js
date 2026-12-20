@@ -113,15 +113,20 @@ function sesuaikanHalaman(halaman) {
   // Halaman hasil bisa datang saat Tweet Harvest sedang jeda. Semuanya diantrekan sesuai
   // urutan datang, supaya tidak ada tweet yang terlewat.
   const antrean = [];
+  const terlihat = new Set();
   let giliran = Promise.resolve();
   halaman.on("response", (respons) => {
     giliran = giliran.then(async () => {
       const lama = await bacaPencarian(respons);
       if (!lama) return;
+      // Di akhir hasil, X mengirim ulang halaman yang sama. Tweet yang sudah ada dibuang, supaya
+      // limit dihitung dari tweet unik. Respons lengkapnya tetap ada di Mentah-*.json.
+      const isi = lama.data.search_by_raw_query.search_timeline.timeline.instructions[0];
+      isi.entries = isi.entries.filter(({ entryId }) => !terlihat.has(entryId) && terlihat.add(entryId));
       // Halaman kosong tidak diteruskan, karena Tweet Harvest akan menulis baris kosong ke CSV.
-      // Tandanya dipakai 01_crawling.py untuk membedakan hari sepi dari kegagalan.
-      if (!lama.data.search_by_raw_query.search_timeline.timeline.instructions[0].entries.length) {
-        if (!tidakDikenal) console.log("Pencarian dijawab X tanpa tweet");
+      // Tandanya dipakai 01_crawling.py untuk membedakan pencarian tanpa hasil dari kegagalan.
+      if (!isi.entries.length) {
+        if (!terlihat.size && !tidakDikenal) console.log("Pencarian dijawab X tanpa tweet");
         return;
       }
       antrean.push({ url: () => respons.url(), json: async () => lama, text: async () => JSON.stringify(lama) });

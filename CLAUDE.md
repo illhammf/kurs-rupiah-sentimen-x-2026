@@ -57,7 +57,8 @@ Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal
 
 ## 4. Crawling
 
-- Query dasar: `rupiah (dolar OR dollar) -filter:links since_time:<awal> until_time:<akhir>`, dengan waktu dalam detik Unix.
+- Query dasar: `(rupiah OR kurs) (dolar OR dollar OR usd) -filter:links since_time:<awal> until_time:<akhir>`, dengan waktu dalam detik Unix.
+- Skrip bisa mencari per minggu (`--minggu`, limit 100) atau per hari (`--tanggal`, limit 40). Pilihan untuk crawling penuh masih berstatus Usulan di `PROGRES.md`.
 - **Jangan pakai `since:` dan `until:`.** Pada uji coba 14 Januari, 16 dari 40 tweet ternyata bertanggal hari berikutnya.
 - **Jangan tambahkan `lang:id`.** Digabung dengan tanggal, hasilnya pernah kosong. Saring bahasa lewat kolom `lang` saat cleaning.
 - **Pertahankan `-filter:links`.** Tujuannya mengurangi akun media, yang tweetnya sering bertautan. Tweet bergambar tetap muncul (32 dari 66 tweet uji coba), tetapi tweet pengguna yang bertautan ikut hilang. Jangan memakai daftar `-from:` di query.
@@ -66,7 +67,7 @@ Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal
 
 Contoh bentuk perintah:
 ```
-npx -y tweet-harvest@2.7.1 -o "tweet_2026-06-04" -s "rupiah (dolar OR dollar) -filter:links since_time:1780506000 until_time:1780592400" --tab LATEST -l 40 --token <dari .env>
+npx -y tweet-harvest@2.7.1 -o "tweet_minggu_2026-01-12" -s "(rupiah OR kurs) (dolar OR dollar OR usd) -filter:links since_time:1768150800 until_time:1768755600" --tab LATEST -l 100 --token <dari .env>
 ```
 
 **Perilaku Tweet Harvest yang harus ditangani**
@@ -76,7 +77,7 @@ npx -y tweet-harvest@2.7.1 -o "tweet_2026-06-04" -s "rupiah (dolar OR dollar) -f
 - Jumlah tweet bisa melebihi limit karena disimpan per halaman.
 - Baca semua kolom ID sebagai teks, jangan sebagai angka.
 
-**Zona waktu:** satu hari pencarian = 00.00 WIB sampai sebelum 00.00 WIB hari berikutnya. Contoh 14 Januari: `since_time:1768323600 until_time:1768410000`. Tetap periksa `created_at` dan buang tweet di luar rentang itu saat data dibaca, tanpa mengubah file di `data/mentah/`. Tentukan minggu berdasarkan tanggal pencarian, dan simpan juga `created_at` dalam WIB.
+**Zona waktu:** satu hari pencarian = 00.00 WIB sampai sebelum 00.00 WIB hari berikutnya. Contoh 14 Januari: `since_time:1768323600 until_time:1768410000`. Satu minggu pencarian = Senin 00.00 WIB sampai sebelum Senin berikutnya 00.00 WIB. Tetap periksa `created_at` dan buang tweet di luar rentang itu saat data dibaca, tanpa mengubah file di `data/mentah/`. Tentukan minggu berdasarkan tanggal pencarian, dan simpan juga `created_at` dalam WIB.
 
 **Risiko bias jam:** tab LATEST mengambil tweet paling akhir. Pada hari ramai, 40 tweet bisa berasal dari satu atau dua jam saja. Pada uji coba, ukur rentang jamnya. Jika kurang dari 6 jam, usulkan pembagian jendela waktu dengan `since_time:` dan `until_time:`.
 
@@ -108,16 +109,20 @@ Jangan memakai teks hasil stemming untuk model sentimen tanpa membandingkannya d
 | Label | Definisi |
 |---|---|
 | Positif | Optimis, mendukung, atau mengapresiasi kondisi rupiah |
-| Netral | Informasi atau pertanyaan tanpa penilaian |
+| Netral | Informasi, pertanyaan, atau arah kurs tanpa penilaian |
 | Negatif | Khawatir, mengeluh, marah, atau mengkritik kondisi rupiah |
 
 Sarkasme dilabeli menurut maksudnya. "Mantap, dolar naik lagi" = negatif. Nilai sikap terhadap **kondisi rupiah**, bukan dukungan terhadap tokoh atau partai.
+
+**Acuan label:** `PANDUAN_LABEL.md`, dipakai Ilham dan pelabel kedua. Jika tafsirnya berbeda dengan bagian ini, panduan itu yang berlaku. Aturan terpentingnya: arah kurs saja ("rupiah melemah") berlabel netral, supaya sentimen tidak sekadar mengulang variabel X.
 
 **Pelabelan manual:** 400 tweet acak yang tersebar di semua minggu. Dilakukan Ilham, **bukan Claude Code**. Lembar label tidak boleh menampilkan tanggal, kurs, atau prediksi model. Sebisa mungkin 100 di antaranya dilabeli orang kedua untuk menghitung Cohen's kappa.
 
 **Pemilihan model**
 1. Bagi data berlabel menjadi 250 pengembangan dan 150 uji, dengan stratifikasi label.
-2. Bandingkan Naive Bayes + TF-IDF, SVM + TF-IDF, dan satu model sentimen bahasa Indonesia siap pakai. Verifikasi nama, label, dan lisensi model itu di halaman resminya.
+2. Bandingkan empat model: Naive Bayes + TF-IDF, SVM + TF-IDF, satu model sentimen bahasa Indonesia siap pakai, dan model kamus. Verifikasi nama, label, dan lisensi model siap pakai di halaman resminya.
+   - Model kamus memakai `data/kamus/kamus_sentimen.csv`, dengan cara hitung di `PANDUAN_LABEL.md`. Perannya pembanding dan alat penjelasan, bukan pengganti label manusia.
+   - Istilah kamus hanya boleh ditambah dari 250 data pengembangan, tidak dari 150 data uji. Catat setiap perubahan di `PROGRES.md`.
 3. Pilih berdasarkan macro-F1 pada data pengembangan (cross-validation untuk NB dan SVM).
 4. Pakai data uji **satu kali** untuk melaporkan akurasi, macro-F1, dan confusion matrix model terpilih.
 5. Jika macro-F1 uji di bawah 0,60, berhenti dan diskusikan. Angka 0,60 adalah batas kerja proyek ini, bukan standar baku.
@@ -156,6 +161,7 @@ Minggu tanpa data kurs (misalnya libur panjang) atau dengan kurang dari 60 tweet
 ```
 data/mentah/      hasil crawling asli, TIDAK PERNAH diubah
 data/kurs/        data JISDOR
+data/kamus/       kamus sentimen, satu-satunya isi data/ yang masuk git
 data/bersih/      hasil cleaning, label, sentimen, data mingguan
 notebook/         notebook dosen (referensi) dan notebook analisis
 src/              01_crawling.py, 02_cleaning.py, 03_sentimen.py, 04_mingguan.py, 05_statistik.py, 06_visualisasi.py

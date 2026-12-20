@@ -5,8 +5,8 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 ## Status saat ini
 
 - **Tahap aktif:** 1. Uji coba crawling
-- **Langkah berikutnya:** ⛔ Ilham memeriksa `data/bersih/uji_coba_tinjauan.csv`, lalu memutuskan cara menambah tweet pada hari sepi
-- **Hambatan:** crawling sudah berjalan, tetapi pada hari sepi tweet pengguna yang sesuai topik hanya 3–4 per hari, jauh di bawah target 20
+- **Langkah berikutnya:** ⛔ Ilham memulihkan akun X yang terkunci, lalu memutuskan pilihan di `docs/rencana-api.md`
+- **Hambatan:** X mengunci sementara akun crawling pada 20 Desember 17.07 (kode 326). Jalur Tweet Harvest dihentikan. Jangan menjalankan `--minggu` atau `--tanggal`
 - **Tenggat UAS:** BELUM DIISI
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -29,6 +29,7 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 - [x] Tweet Harvest 2.7.1 berjalan di Node v24 (jika gagal, coba Node v22 seperti notebook dosen). Berhasil di X untuk 3 tanggal, dengan dua file penyesuaian di `src/`
 - [x] Uji coba untuk 14 Januari, 4 Juni, dan 9 September (ketiganya `berhasil` dengan query baru)
 - [x] Dihitung: jumlah tweet, rentang jam, proporsi berita, dan tab yang dipakai (`hasil/tabel/uji_coba_crawling.csv` dan `uji_coba_tinjauan.csv`)
+- [ ] Uji coba per minggu (12–18 Januari `berhasil`. 7–13 September terhenti karena akun dikunci, hanya 20 tweet dari hari Minggu)
 - [ ] Pilihan jam A, B, dan C dibandingkan (lihat bagian Keputusan)
 - [ ] ⛔ Query, limit, dan pembagian jam disetujui
 
@@ -53,7 +54,7 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 - [ ] Lembar label 400 tweet dibuat
 - [ ] Ilham selesai melabeli 400 tweet
 - [ ] Orang kedua melabeli 100 tweet, Cohen's kappa dihitung
-- [ ] Tiga model dibandingkan pada data pengembangan
+- [ ] Empat model (termasuk kamus) dibandingkan pada data pengembangan
 - [ ] Model terpilih diuji satu kali pada data uji
 - [ ] ⛔ Model disetujui, lalu seluruh tweet diberi label
 
@@ -109,8 +110,15 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Kurs memakai JISDOR | Kurs referensi resmi Bank Indonesia | Usulan |
 | 2026-12-20 | Akun media besar dikecualikan di query dengan `-from:`, daftarnya sama untuk semua tanggal | Pada 14 Januari sekitar 36 dari 40 tweet berasal dari media, jadi target 20 tweet pengguna per hari tidak tercapai. Kata kunci tidak berubah. Belum diuji di X | Ditolak, diganti `-filter:links` |
 | 2026-12-20 | Tweet di luar tanggal pencarian dibuang berdasarkan `created_at` | 16 dari 40 tweet hasil pencarian 14 Januari ternyata bertanggal 15 Januari UTC | Disetujui |
-| 2026-12-20 | Query menjadi `rupiah (dolar OR dollar) -filter:links since_time:<awal> until_time:<akhir>` | Ejaan "dollar" ikut terjaring. `-filter:links` mengurangi akun media: 14 Januari dari sekitar 36 dari 40 menjadi 9 dari 15. Risikonya, tweet pengguna yang bertautan ikut hilang | Disetujui |
+| 2026-12-20 | Query menjadi `rupiah (dolar OR dollar) -filter:links since_time:<awal> until_time:<akhir>` | Ejaan "dollar" ikut terjaring. `-filter:links` mengurangi akun media: 14 Januari dari sekitar 36 dari 40 menjadi 9 dari 15. Risikonya, tweet pengguna yang bertautan ikut hilang | Diganti, lihat baris berikutnya |
 | 2026-12-20 | Satu hari = 00.00 WIB sampai sebelum 00.00 WIB berikutnya, ditulis dalam detik Unix | `since:` dan `until:` meloloskan tweet hari lain. Dengan detik Unix, 0 dari 66 tweet berada di luar tanggal. Hari WIB juga cocok dengan tanggal kurs | Disetujui |
+| 2026-12-20 | Kata kunci diperluas menjadi `(rupiah OR kurs) (dolar OR dollar OR usd) -filter:links` | Hari sepi hanya menghasilkan 3–4 tweet pengguna sesuai topik | Disetujui dan sudah diuji |
+| 2026-12-20 | Kata "kurs" dibuang lagi, "usd" dipertahankan | "Kurs" juga dipakai dalam bahasa Polandia, Jerman, dan Turki: 29 dari 100 tweet minggu Januari berbahasa asing. Tanpa "kurs", 35 dari 100 tweet tersaring dan hanya 2 dari 27 tweet pengguna sesuai topik yang hilang. Sebaliknya, 11 dari 27 hanya terjaring lewat "usd" | Usulan |
+| 2026-12-20 | Crawling bertahap: 1 pencarian per minggu. Jika limit tercapai, minggu itu dipecah per hari | Menghemat jumlah pencarian. Jika disetujui, Sabtu dan Minggu ikut terambil, jadi `CLAUDE.md` bagian 3 perlu diubah | Usulan |
+| 2026-12-20 | Batas minimal tweet per minggu ditetapkan setelah uji per minggu, sebelum sentimen dihitung | Supaya batasnya tidak dipilih berdasarkan hasil. Belum bisa ditetapkan, karena minggu September tidak lengkap | Usulan |
+| 2026-12-20 | `PANDUAN_LABEL.md` menjadi acuan label, dan kamus sentimen menjadi model pembanding keempat | Permintaan Ilham. Arah kurs berlabel netral supaya sentimen tidak mengulang variabel X | Disetujui |
+| 2026-12-20 | Jalur Tweet Harvest dihentikan | Akun dikunci. Sesuai instruksi Ilham: jika akun dibatasi, berhenti dan siapkan rencana API | Disetujui |
+| 2026-12-20 | Tweet diambil lewat API resmi X | Lihat `docs/rencana-api.md`. Perkiraan maksimal $35 untuk 7.000 tweet | Usulan |
 
 ### Pilihan pembagian jam (Usulan, menunggu data uji coba)
 
@@ -136,6 +144,27 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, Tahap 1 (uji per minggu, lalu akun dikunci)
+- Dikerjakan: menambah mode per minggu dan kata kunci baru, memindahkan hasil lama, lalu 2 pencarian di X (izin Ilham, limit 100). Kamus dan panduan label dibaca dan dimasukkan ke `CLAUDE.md` bagian 6. Sentimen belum dihitung.
+- File dibuat atau diubah: `src/01_crawling.py` (`--minggu`), `src/sesuaikan_tweet_harvest.js` (tweet berulang dibuang), tes dan server lokal, notebook, `CLAUDE.md`, `HASIL.md` (baris kamus), `.gitignore` (`data/kamus/` tidak lagi diabaikan), `docs/rencana-api.md` (baru), `PROGRES.md`. Hasil lama dipindah ke `data/uji_coba_harian/` (5 file, isinya sama). Baru: `data/mentah/tweet_minggu_2026-01-12.csv`, `data/bersih/uji_coba_tinjauan_mingguan.csv`, dan tiga tabel di `hasil/tabel/`.
+- Hasil cek: 31 tes dan 14 skenario server lokal lulus, Run All notebook tanpa error. Query diterima X utuh, tab Latest, 0 tweet di luar rentang.
+
+| Minggu | Tweet unik | Pengguna sesuai topik | Ragu | Akun media | Lembaga atau promosi | Bahasa asing | Di luar topik | Limit 100 tercapai |
+|---|---|---|---|---|---|---|---|---|
+| 12–18 Januari | 100 | **27** | 19 | 10 | 5 | 29 | 10 | Ya |
+| 7–13 September (tidak lengkap) | 20 | **3** | 3 | 0 | 1 | 10 | 3 | Tidak, terhenti |
+
+| 12–18 Januari | Sen | Sel | Rab | Kam | Jum | Sab | Min |
+|---|---|---|---|---|---|---|---|
+| Semua tweet | 0 | 2 | 8 | 30 | 16 | 25 | 19 |
+| Pengguna sesuai topik | 0 | 0 | 2 | 11 | 3 | 5 | 6 |
+
+- Pengelompokan dibuat Claude Code dan belum dicek Ilham (kolom `koreksi_ilham`).
+- Akun dikunci: setelah 20 tweet pertama minggu September, X menjawab "this account is temporarily locked". Skrip berhenti sendiri, dan log mencatatnya sebagai `gagal` karena X mengirim pesan itu dengan status HTTP 200. Akun ini dipakai untuk 7 pencarian dalam sekitar 77 menit. Penyebab pastinya tidak diketahui, tetapi pola otomatis itu kemungkinan besar memicunya. Data September tidak dimasukkan ke `data/mentah/`.
+- Catatan kamus (527 istilah, tanpa duplikat, belum diubah): (1) "dolar AS anjlok" akan terbaca negatif, karena kamus hanya memuat "dolar anjlok". (2) Kata gaya judul berita seperti "anjlok", "loyo", dan "keok" berbobot -2, jadi skor kamus sebagian masih mengulang arah kurs. (3) Aturan untuk kelas `penguat` belum ada di panduan.
+- Catatan panduan: dua contohnya berasal dari tweet uji coba ("19 juta lapangan kerja" dan "mendekati 17 ribu rupiah"). Keluarkan keduanya dari 400 sampel pelabelan, karena jawabannya sudah tertulis.
+- Berikutnya: ⛔ menunggu keputusan Ilham.
 
 ### 2026-12-20, Tahap 1 (query baru, uji coba tiga tanggal berhasil)
 - Dikerjakan: mengganti query dan batas hari ke WIB, menambah penyaring tanggal, lalu 3 pencarian di X (izin Ilham, limit 40, browser ditampilkan). Crawling penuh belum dimulai.

@@ -1,5 +1,6 @@
 .env
-data/
+data/*
+!data/kamus/
 .venv/
 .github/modernize/
 tweets-data/

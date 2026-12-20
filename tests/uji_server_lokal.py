@@ -18,7 +18,8 @@ from pathlib import Path
 
 SINI = Path(__file__).resolve().parent
 SERVER = SINI / "server_lokal"
-QUERY = "rupiah (dolar OR dollar) -filter:links since_time:1768323600 until_time:1768410000"
+QUERY = "(rupiah OR kurs) (dolar OR dollar OR usd) -filter:links since_time:1768323600 until_time:1768410000"
+QUERY_MINGGU = "(rupiah OR kurs) (dolar OR dollar OR usd) -filter:links since_time:1768150800 until_time:1768755600"
 
 # nama: (skenario server, memakai penyesuaian, status yang diharapkan)
 KASUS = {
@@ -29,12 +30,16 @@ KASUS = {
     "bentuk_2026": ("bentuk_2026", True, "berhasil"),
     "sedikit": ("sedikit", True, "berhasil"),
     "kosong": ("kosong", True, "kosong"),
+    "minggu_sepi": ("minggu_sepi", True, "berhasil"),
+    "minggu_ramai": ("minggu_ramai", True, "berhasil"),
     "bentuk_geser": ("bentuk_geser", True, "berhasil"),
     "bentuk_asing": ("bentuk_asing", True, "gagal"),
     "ditolak": ("ditolak", True, "login_gagal"),
     "dibatasi": ("dibatasi", True, "rate_limit"),
     "tolak_awal": ("tolak_awal", True, "berhasil"),
 }
+# Skenario yang jumlah tweetnya harus tepat, sekaligus harus selesai sebelum batas 5 menit
+JUMLAH_TEPAT = {"sedikit": 7, "kosong": 0, "minggu_sepi": 47, "minggu_ramai": 100}
 
 
 def jalankan(nama, sertifikat, akar):
@@ -60,7 +65,8 @@ def jalankan(nama, sertifikat, akar):
             raise SystemExit("Browser tidak terarah ke server lokal: " + arah.stdout + arah.stderr)
         token = "palsu" * 8
         mulai = time.time()
-        status, jumlah, output = crawling.crawl_tanggal(date(2026, 1, 14), token)
+        status, jumlah, output = crawling.crawl_tanggal(
+            *((date(2026, 1, 12), token, 7) if nama.startswith("minggu") else (date(2026, 1, 14), token)))
         durasi = round(time.time() - mulai)
     finally:
         server.kill()
@@ -120,14 +126,15 @@ def main(pilihan):
             gagal += 1
             continue
         # Dengan perbaikan, setiap query yang diterima server harus utuh
-        query_benar = set(hasil["query"]) == {QUERY} if perbaikan else hasil["query"] == []
+        query_benar = set(hasil["query"]) == {QUERY_MINGGU if nama.startswith("minggu") else QUERY} if perbaikan else hasil["query"] == []
         # Setiap pencarian yang dijawab harus punya salinan mentah, tanpa token
         mentah_benar = hasil["mentah"] >= 1 and hasil["mentah_berisi_data"] if perbaikan else hasil["mentah"] == 0
         lulus = hasil["status"] == harapan and query_benar and mentah_benar and not hasil["token_bocor"]
         if nama == "bentuk_2026":
             lulus = lulus and isi_2026_benar(hasil["tweet"])
-        if nama in ("sedikit", "kosong"):   # harus selesai sendiri, jauh sebelum batas 5 menit
-            lulus = lulus and hasil["jumlah"] == (7 if nama == "sedikit" else 0) and hasil["durasi"] < 240
+        if nama in JUMLAH_TEPAT:
+            unik = len({t["id_str"] for t in hasil["tweet"]})
+            lulus = lulus and hasil["jumlah"] == unik == JUMLAH_TEPAT[nama] and hasil["durasi"] < 240
         gagal += not lulus
         print(f"{'LULUS' if lulus else 'GAGAL'}  {nama}: status={hasil['status']}, tweet={hasil['jumlah']}, {hasil['durasi']} detik, "
               f"query diterima server={sorted(set(hasil['query'])) or 'tidak ada'}, file mentah={hasil['mentah']}, screenshot={hasil['screenshot']}, token bocor={hasil['token_bocor']}")

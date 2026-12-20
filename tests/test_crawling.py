@@ -29,7 +29,9 @@ spek.loader.exec_module(crawling)
 
 TOKEN = "abc123" * 7   # token palsu
 HARI = date(2026, 1, 14)
-QUERY = "rupiah (dolar OR dollar) -filter:links since_time:1768323600 until_time:1768410000"
+QUERY = "(rupiah OR kurs) (dolar OR dollar OR usd) -filter:links since_time:1768323600 until_time:1768410000"
+SENIN = date(2026, 1, 12)
+QUERY_MINGGU = "(rupiah OR kurs) (dolar OR dollar OR usd) -filter:links since_time:1768150800 until_time:1768755600"
 
 NPX_TIRUAN = r'''
 import json, os, pathlib, subprocess, sys, time
@@ -73,10 +75,23 @@ elif mode == "timeout":
 class TesLogika(unittest.TestCase):
     def test_query_satu_hari_penuh_wib(self):
         self.assertEqual(crawling.buat_query(HARI), QUERY)
-        for tanggal in [*crawling.TANGGAL_UJI, date(2026, 1, 31), date(2026, 12, 20)]:
+        for tanggal in [date(2026, 6, 4), date(2026, 1, 31), date(2026, 12, 20)]:
             awal, akhir = [int(bagian.split(":")[1]) for bagian in crawling.buat_query(tanggal).split()[-2:]]
             self.assertEqual(akhir - awal, 24 * 3600)
             self.assertEqual(pd.Timestamp(awal, unit="s", tz="Asia/Jakarta"), pd.Timestamp(tanggal, tz="Asia/Jakarta"))
+
+    def test_query_satu_minggu_wib(self):
+        self.assertEqual(crawling.MINGGU_UJI, [SENIN, date(2026, 9, 7)])
+        self.assertEqual(crawling.buat_query(SENIN, 7), QUERY_MINGGU)
+        self.assertTrue(crawling.buat_query(date(2026, 9, 7), 7).endswith("since_time:1788714000 until_time:1789318800"))
+
+    def test_ringkas_mingguan_menghitung_sebaran_per_hari(self):
+        df = pd.DataFrame({"id_str": list("abcd"), "lang": ["in"] * 4, "username": ["budi"] * 4, "full_text": ["a"] * 4,
+                           "created_at": ["2026-01-11T17:00:00.000Z", "2026-01-12T16:59:59.000Z",   # Senin WIB
+                                          "2026-01-18T16:59:59.000Z", "2026-01-18T17:00:00.000Z"]})  # Minggu, lalu di luar
+        hasil = crawling.ringkas(df, SENIN, 7)
+        self.assertEqual((hasil["jumlah_tweet"], hasil["di_luar_tanggal"], hasil["limit_tercapai"]), (3, 1, "tidak"))
+        self.assertEqual([hasil[h] for h in crawling.NAMA_HARI], [2, 0, 0, 0, 0, 0, 1])
 
     def test_tweet_di_luar_tanggal_dibuang(self):
         df = pd.DataFrame({"id_str": ["sebelum", "awal", "akhir", "besok"], "created_at": [
@@ -88,7 +103,7 @@ class TesLogika(unittest.TestCase):
         self.assertEqual(crawling.VERSI_HARVEST, "2.7.1")
         self.assertEqual(crawling.BATAS_DETIK, 300)
         self.assertEqual(crawling.MAKS_TANGGAL, 25)
-        self.assertEqual(crawling.LIMIT, 40)
+        self.assertEqual(crawling.LIMIT, {1: 40, 7: 100})
 
     def test_semua_status(self):
         kasus = [
@@ -129,9 +144,9 @@ class TesLogika(unittest.TestCase):
         hasil = crawling.ringkas(df, date(2026, 6, 5))
         # X bisa mengirim halaman yang sama berkali-kali, jadi yang dihitung tweet unik, bukan baris
         self.assertEqual((hasil["baris_file"], hasil["tweet_mentah"], hasil["di_luar_tanggal"]), (4, 3, 1))
-        with mock.patch.object(crawling, "LIMIT", 4):
+        with mock.patch.dict(crawling.LIMIT, {1: 4}):
             self.assertEqual(crawling.ringkas(df, date(2026, 6, 5))["limit_tercapai"], "tidak")
-        with mock.patch.object(crawling, "LIMIT", 3):
+        with mock.patch.dict(crawling.LIMIT, {1: 3}):
             self.assertEqual(crawling.ringkas(df, date(2026, 6, 5))["limit_tercapai"], "ya")
         kosong = crawling.ringkas(df, date(2026, 6, 9))
         self.assertEqual((kosong["tweet_mentah"], kosong["di_luar_tanggal"], kosong["jumlah_tweet"]), (3, 3, 0))
@@ -242,6 +257,24 @@ class TesDenganNpxTiruan(unittest.TestCase):
                                "-s", QUERY,
                                "--tab", "LATEST", "-l", "40", "--token", TOKEN])
 
+    def test_crawling_mingguan(self):
+        import json
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(crawling.main(["--minggu", "2026-01-12"]), 0)
+            self.assertEqual(crawling.main(["--minggu", "2026-01-12"]), 0)   # kedua kalinya dilewati
+        semua = self.catatan.read_text().splitlines()
+        self.assertEqual(len(semua), 1)
+        self.assertEqual(json.loads(semua[0])[2:10], ["-o", "tweet_minggu_2026-01-12", "-s", QUERY_MINGGU, "--tab", "LATEST", "-l", "100"])
+        self.assertTrue((self.mentah / "tweet_minggu_2026-01-12.csv").exists())
+        baris = self.log().iloc[-1]
+        self.assertEqual((baris["tanggal"], baris["query"], baris["limit"]), ("minggu_2026-01-12", QUERY_MINGGU, "100"))
+
+    def test_minggu_harus_dimulai_senin(self):
+        with contextlib.redirect_stderr(io.StringIO()) as layar, self.assertRaises(SystemExit):
+            crawling.main(["--minggu", "2026-01-14"])
+        self.assertIn("Senin", layar.getvalue())
+        self.assertFalse(self.catatan.exists())
+
     def test_token_tidak_bocor(self):
         for mode in ["berhasil", "login_gagal", "gagal"]:
             _, layar = self.batch(mode, HARI)
@@ -333,15 +366,15 @@ class TesDenganNpxTiruan(unittest.TestCase):
         pd.DataFrame({
             "id_str": ["1", "2"], "lang": ["in", "in"], "username": ["detikcom", "budi"], "full_text": ["a", "b"],
             "created_at": ["2026-01-13T17:00:00.000Z", "2026-01-13T23:30:00.000Z"],
-        }).to_csv(self.mentah / "tweet_2026-01-14.csv", index=False)
+        }).to_csv(self.mentah / "tweet_minggu_2026-01-12.csv", index=False)
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(crawling.main(["--ringkas"]), 0)
             akun = self.root / "bersih" / "uji_coba_akun.csv"
             akun.write_text("sudah diisi Ilham")
             crawling.main(["--ringkas"])
         self.assertEqual(akun.read_text(), "sudah diisi Ilham")
-        tabel = pd.read_csv(self.root / "tabel" / "uji_coba_crawling.csv", encoding="utf-8-sig")
-        self.assertEqual((tabel["tanggal"][0], tabel["tab"][0], tabel["rentang_jam"][0]), ("2026-01-14", "LATEST", 6.5))
+        tabel = pd.read_csv(self.root / "tabel" / "uji_coba_mingguan.csv", encoding="utf-8-sig")
+        self.assertEqual((tabel["tanggal"][0], tabel["tab"][0], tabel["rentang_jam"][0]), ("minggu_2026-01-12", "LATEST", 6.5))
 
 
 class TesNotebook(unittest.TestCase):

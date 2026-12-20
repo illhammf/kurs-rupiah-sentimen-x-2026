@@ -28,6 +28,7 @@ BELUM ADA. Diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah di
 | Naive Bayes + TF-IDF | BELUM ADA | |
 | SVM + TF-IDF | BELUM ADA | |
 | Model siap pakai (nama: BELUM ADA) | BELUM ADA | |
+| Kamus sentimen | BELUM ADA | |
 
 | Model terpilih pada data uji | Nilai | Sumber |
 |---|---|---|

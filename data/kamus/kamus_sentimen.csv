@@ -1,0 +1,528 @@
+﻿istilah,kelas,kategori,bobot,jenis
+bagus,positif,apresiasi,1,kata
+baik,positif,apresiasi,1,kata
+bangga,positif,apresiasi,1,kata
+berhasil,positif,apresiasi,1,kata
+hebat,positif,apresiasi,1,kata
+jempol,positif,apresiasi,1,kata
+kasih apresiasi,positif,apresiasi,1,frasa
+keren,positif,apresiasi,1,kata
+kerja bagus,positif,apresiasi,1,frasa
+kerja nyata,positif,apresiasi,1,frasa
+luar biasa,positif,apresiasi,1,frasa
+makasih,positif,apresiasi,1,kata
+mantap,positif,apresiasi,1,kata
+mantul,positif,apresiasi,1,kata
+membanggakan,positif,apresiasi,1,kata
+memuaskan,positif,apresiasi,1,kata
+oke banget,positif,apresiasi,1,frasa
+patut diapresiasi,positif,apresiasi,1,frasa
+puas,positif,apresiasi,1,kata
+salut,positif,apresiasi,1,kata
+sukses,positif,apresiasi,1,kata
+terbaik,positif,apresiasi,1,kata
+terima kasih,positif,apresiasi,1,frasa
+top,positif,apresiasi,1,kata
+ayo rupiah,positif,dukungan,1,frasa
+bangga rupiah,positif,dukungan,1,frasa
+cinta rupiah,positif,dukungan,1,frasa
+dukung,positif,dukungan,1,kata
+kebijakan tepat,positif,dukungan,1,frasa
+keputusan tepat,positif,dukungan,1,frasa
+langkah tepat,positif,dukungan,1,frasa
+maju terus,positif,dukungan,1,frasa
+mendukung,positif,dukungan,1,kata
+semangat rupiah,positif,dukungan,1,frasa
+setuju,positif,dukungan,1,kata
+sudah benar,positif,dukungan,1,frasa
+❤️,positif,emoji,1,emoji
+🎉,positif,emoji,1,emoji
+👍,positif,emoji,1,emoji
+👏,positif,emoji,1,emoji
+💪,positif,emoji,1,emoji
+😁,positif,emoji,1,emoji
+😄,positif,emoji,1,emoji
+😊,positif,emoji,1,emoji
+😍,positif,emoji,1,emoji
+🙌,positif,emoji,1,emoji
+🤲,positif,emoji,1,emoji
+🥳,positif,emoji,1,emoji
+akhirnya pulih,positif,kelegaan dan syukur,1,frasa
+akhirnya turun juga dolarnya,positif,kelegaan dan syukur,1,frasa
+alhamdulillah,positif,kelegaan dan syukur,1,kata
+asik,positif,kelegaan dan syukur,1,kata
+asyik,positif,kelegaan dan syukur,1,kata
+bahagia,positif,kelegaan dan syukur,1,kata
+bersyukur,positif,kelegaan dan syukur,1,kata
+gembira,positif,kelegaan dan syukur,1,kata
+happy,positif,kelegaan dan syukur,1,kata
+hore,positif,kelegaan dan syukur,1,kata
+lega,positif,kelegaan dan syukur,1,kata
+senang,positif,kelegaan dan syukur,1,kata
+seneng,positif,kelegaan dan syukur,1,kata
+syukur,positif,kelegaan dan syukur,1,kata
+syukurlah,positif,kelegaan dan syukur,1,kata
+berkah,positif,manfaat,1,kata
+harga turun,positif,manfaat,1,frasa
+jadi murah,positif,manfaat,1,frasa
+lebih terjangkau,positif,manfaat,1,frasa
+makin murah,positif,manfaat,1,frasa
+ada harapan,positif,optimisme,1,frasa
+angin segar,positif,optimisme,1,frasa
+bangkit,positif,optimisme,1,kata
+berita baik,positif,optimisme,1,frasa
+cerah,positif,optimisme,1,kata
+ga perlu panik,positif,optimisme,1,frasa
+gak perlu khawatir,positif,optimisme,1,frasa
+gak perlu panik,positif,optimisme,1,frasa
+gausah panik,positif,optimisme,1,frasa
+harapan baru,positif,optimisme,1,frasa
+jangan khawatir,positif,optimisme,1,frasa
+jangan panik,positif,optimisme,1,frasa
+kabar baik,positif,optimisme,1,frasa
+kabar gembira,positif,optimisme,1,frasa
+menjanjikan,positif,optimisme,1,kata
+nggak usah panik,positif,optimisme,1,frasa
+optimis,positif,optimisme,1,kata
+optimistis,positif,optimisme,1,kata
+pasti bangkit,positif,optimisme,1,frasa
+pasti pulih,positif,optimisme,1,frasa
+percaya diri,positif,optimisme,1,frasa
+prospek cerah,positif,optimisme,1,frasa
+sinyal positif,positif,optimisme,1,frasa
+tanda positif,positif,optimisme,1,frasa
+tetap tenang,positif,optimisme,1,frasa
+tidak perlu khawatir,positif,optimisme,1,frasa
+tidak perlu panik,positif,optimisme,1,frasa
+yakin membaik,positif,optimisme,1,frasa
+yakin pulih,positif,optimisme,1,frasa
+aman terkendali,positif,penilaian kondisi baik,1,frasa
+berjaya,positif,penilaian kondisi baik,1,kata
+ekonomi kuat,positif,penilaian kondisi baik,1,frasa
+ekonomi sehat,positif,penilaian kondisi baik,1,frasa
+fundamental kuat,positif,penilaian kondisi baik,1,frasa
+gagah,positif,penilaian kondisi baik,1,kata
+kinclong,positif,penilaian kondisi baik,1,kata
+kokoh,positif,penilaian kondisi baik,1,kata
+kondusif,positif,penilaian kondisi baik,1,kata
+makin baik,positif,penilaian kondisi baik,1,frasa
+masih aman,positif,penilaian kondisi baik,1,frasa
+membaik,positif,penilaian kondisi baik,1,kata
+moncer,positif,penilaian kondisi baik,1,kata
+pemulihan,positif,penilaian kondisi baik,1,kata
+perkasa,positif,penilaian kondisi baik,1,kata
+pulih,positif,penilaian kondisi baik,1,kata
+rupiah perkasa,positif,penilaian kondisi baik,1,frasa
+semakin baik,positif,penilaian kondisi baik,1,frasa
+solid,positif,penilaian kondisi baik,1,kata
+tahan banting,positif,penilaian kondisi baik,1,frasa
+tangguh,positif,penilaian kondisi baik,1,kata
+terkendali,positif,penilaian kondisi baik,1,kata
+tetap aman,positif,penilaian kondisi baik,1,frasa
+apresiasi rupiah,netral,arah kurs (bukan sentimen),0,frasa
+bergerak,netral,arah kurs (bukan sentimen),0,kata
+bergerak tipis,netral,arah kurs (bukan sentimen),0,frasa
+depresiasi,netral,arah kurs (bukan sentimen),0,kata
+di kisaran,netral,arah kurs (bukan sentimen),0,frasa
+di level,netral,arah kurs (bukan sentimen),0,frasa
+di posisi,netral,arah kurs (bukan sentimen),0,frasa
+dolar ambruk,netral,arah kurs (bukan sentimen),0,frasa
+dolar anjlok,netral,arah kurs (bukan sentimen),0,frasa
+dolar jeblok,netral,arah kurs (bukan sentimen),0,frasa
+dolar melemah,netral,arah kurs (bukan sentimen),0,frasa
+dolar menguat,netral,arah kurs (bukan sentimen),0,frasa
+dolar naik,netral,arah kurs (bukan sentimen),0,frasa
+dolar turun,netral,arah kurs (bukan sentimen),0,frasa
+dollar ambruk,netral,arah kurs (bukan sentimen),0,frasa
+dollar anjlok,netral,arah kurs (bukan sentimen),0,frasa
+dollar jeblok,netral,arah kurs (bukan sentimen),0,frasa
+dollar melemah,netral,arah kurs (bukan sentimen),0,frasa
+dollar menguat,netral,arah kurs (bukan sentimen),0,frasa
+dollar naik,netral,arah kurs (bukan sentimen),0,frasa
+dollar turun,netral,arah kurs (bukan sentimen),0,frasa
+melemah,netral,arah kurs (bukan sentimen),0,kata
+mendekati,netral,arah kurs (bukan sentimen),0,kata
+menguat,netral,arah kurs (bukan sentimen),0,kata
+menyentuh,netral,arah kurs (bukan sentimen),0,kata
+naik,netral,arah kurs (bukan sentimen),0,kata
+rekor,netral,arah kurs (bukan sentimen),0,kata
+rupiah melemah,netral,arah kurs (bukan sentimen),0,frasa
+rupiah menguat,netral,arah kurs (bukan sentimen),0,frasa
+rupiah meroket,netral,arah kurs (bukan sentimen),0,frasa
+rupiah naik,netral,arah kurs (bukan sentimen),0,frasa
+rupiah stabil,netral,arah kurs (bukan sentimen),0,frasa
+rupiah stagnan,netral,arah kurs (bukan sentimen),0,frasa
+rupiah turun,netral,arah kurs (bukan sentimen),0,frasa
+stabil,netral,arah kurs (bukan sentimen),0,kata
+stagnan,netral,arah kurs (bukan sentimen),0,kata
+tembus,netral,arah kurs (bukan sentimen),0,kata
+terapresiasi,netral,arah kurs (bukan sentimen),0,kata
+terdepresiasi,netral,arah kurs (bukan sentimen),0,kata
+turun,netral,arah kurs (bukan sentimen),0,kata
+bank indonesia,netral,informasi pasar,0,frasa
+basis poin,netral,informasi pasar,0,frasa
+bi rate,netral,informasi pasar,0,frasa
+cadangan devisa,netral,informasi pasar,0,frasa
+data inflasi,netral,informasi pasar,0,frasa
+dibuka,netral,informasi pasar,0,kata
+ditutup,netral,informasi pasar,0,kata
+intervensi,netral,informasi pasar,0,kata
+kurs,netral,informasi pasar,0,kata
+kurs beli,netral,informasi pasar,0,frasa
+kurs hari ini,netral,informasi pasar,0,frasa
+kurs jisdor,netral,informasi pasar,0,frasa
+kurs jual,netral,informasi pasar,0,frasa
+kurs tengah,netral,informasi pasar,0,frasa
+neraca dagang,netral,informasi pasar,0,frasa
+nilai tukar,netral,informasi pasar,0,frasa
+pasar spot,netral,informasi pasar,0,frasa
+pembukaan,netral,informasi pasar,0,kata
+penutupan,netral,informasi pasar,0,kata
+per dolar as,netral,informasi pasar,0,frasa
+per dollar,netral,informasi pasar,0,frasa
+perdagangan,netral,informasi pasar,0,kata
+persen,netral,informasi pasar,0,kata
+poin,netral,informasi pasar,0,kata
+suku bunga,netral,informasi pasar,0,frasa
+the fed,netral,informasi pasar,0,frasa
+update kurs,netral,informasi pasar,0,frasa
+usd idr,netral,informasi pasar,0,frasa
+usdidr,netral,informasi pasar,0,kata
+ada yang tahu,netral,pertanyaan,0,frasa
+ada yang tau,netral,pertanyaan,0,frasa
+apakah,netral,pertanyaan,0,kata
+bagaimana cara,netral,pertanyaan,0,frasa
+berapa,netral,pertanyaan,0,kata
+berapa ya,netral,pertanyaan,0,frasa
+gimana caranya,netral,pertanyaan,0,frasa
+izin bertanya,netral,pertanyaan,0,frasa
+kapan,netral,pertanyaan,0,kata
+kenapa ya,netral,pertanyaan,0,frasa
+kok bisa,netral,pertanyaan,0,frasa
+maksudnya apa,netral,pertanyaan,0,frasa
+mau tanya,netral,pertanyaan,0,frasa
+nanya dong,netral,pertanyaan,0,frasa
+tolong jelaskan,netral,pertanyaan,0,frasa
+analis,netral,sumber dan laporan,0,kata
+berdasarkan data,netral,sumber dan laporan,0,frasa
+dikutip,netral,sumber dan laporan,0,kata
+dilansir,netral,sumber dan laporan,0,kata
+dilaporkan,netral,sumber dan laporan,0,kata
+diperkirakan,netral,sumber dan laporan,0,kata
+diprediksi,netral,sumber dan laporan,0,kata
+diproyeksikan,netral,sumber dan laporan,0,kata
+ekonom,netral,sumber dan laporan,0,kata
+mengacu,netral,sumber dan laporan,0,kata
+menurut,netral,sumber dan laporan,0,kata
+prediksi,netral,sumber dan laporan,0,kata
+proyeksi,netral,sumber dan laporan,0,kata
+tercatat,netral,sumber dan laporan,0,kata
+beli dolar di mana,netral,transaksi dan konversi,0,frasa
+kalau dirupiahkan,netral,transaksi dan konversi,0,frasa
+konversi,netral,transaksi dan konversi,0,kata
+money changer,netral,transaksi dan konversi,0,frasa
+nabung dolar,netral,transaksi dan konversi,0,frasa
+nukar dolar,netral,transaksi dan konversi,0,frasa
+nuker dolar,netral,transaksi dan konversi,0,frasa
+sekitar rp,netral,transaksi dan konversi,0,frasa
+setara dengan,netral,transaksi dan konversi,0,frasa
+tabungan dolar,netral,transaksi dan konversi,0,frasa
+tukar dolar,netral,transaksi dan konversi,0,frasa
+tukar dollar,netral,transaksi dan konversi,0,frasa
+tuker dolar,netral,transaksi dan konversi,0,frasa
+asing kabur,negatif,dampak ekonomi buruk,-1,frasa
+bangkrut,negatif,dampak ekonomi buruk,-1,kata
+dipecat,negatif,dampak ekonomi buruk,-1,kata
+gulung tikar,negatif,dampak ekonomi buruk,-1,frasa
+hutang membengkak,negatif,dampak ekonomi buruk,-1,frasa
+inflasi meroket,negatif,dampak ekonomi buruk,-1,frasa
+investor kabur,negatif,dampak ekonomi buruk,-1,frasa
+kayak 98,negatif,dampak ekonomi buruk,-1,frasa
+kerugian,negatif,dampak ekonomi buruk,-1,kata
+kolaps,negatif,dampak ekonomi buruk,-1,kata
+krisis,negatif,dampak ekonomi buruk,-1,kata
+krismon,negatif,dampak ekonomi buruk,-1,kata
+meroket,negatif,dampak ekonomi buruk,-1,kata
+merugi,negatif,dampak ekonomi buruk,-1,kata
+modal kabur,negatif,dampak ekonomi buruk,-1,frasa
+pengangguran,negatif,dampak ekonomi buruk,-1,kata
+phk,negatif,dampak ekonomi buruk,-1,kata
+resesi,negatif,dampak ekonomi buruk,-1,kata
+rugi,negatif,dampak ekonomi buruk,-1,kata
+seperti 1998,negatif,dampak ekonomi buruk,-1,frasa
+terulang 98,negatif,dampak ekonomi buruk,-1,frasa
+utang membengkak,negatif,dampak ekonomi buruk,-1,frasa
+utang numpuk,negatif,dampak ekonomi buruk,-1,frasa
+👎,negatif,emoji,-1,emoji
+💔,negatif,emoji,-1,emoji
+😞,negatif,emoji,-1,emoji
+😡,negatif,emoji,-1,emoji
+😢,negatif,emoji,-1,emoji
+😤,negatif,emoji,-1,emoji
+😨,negatif,emoji,-1,emoji
+😩,negatif,emoji,-1,emoji
+😫,negatif,emoji,-1,emoji
+😭,negatif,emoji,-1,emoji
+😰,negatif,emoji,-1,emoji
+😱,negatif,emoji,-1,emoji
+🤬,negatif,emoji,-1,emoji
+🤮,negatif,emoji,-1,emoji
+ambruk,negatif,kejatuhan kurs bernada keras,-2,kata
+ambyar,negatif,kejatuhan kurs bernada keras,-2,kata
+anjlok,negatif,kejatuhan kurs bernada keras,-2,kata
+babak belur,negatif,kejatuhan kurs bernada keras,-2,frasa
+ga ada harganya,negatif,kejatuhan kurs bernada keras,-2,frasa
+gak ada harganya,negatif,kejatuhan kurs bernada keras,-2,frasa
+hancur,negatif,kejatuhan kurs bernada keras,-2,kata
+hancur lebur,negatif,kejatuhan kurs bernada keras,-2,frasa
+jadi sampah,negatif,kejatuhan kurs bernada keras,-2,frasa
+jatuh bebas,negatif,kejatuhan kurs bernada keras,-2,frasa
+jeblok,negatif,kejatuhan kurs bernada keras,-2,kata
+kayak kertas,negatif,kejatuhan kurs bernada keras,-2,frasa
+keok,negatif,kejatuhan kurs bernada keras,-2,kata
+lemes,negatif,kejatuhan kurs bernada keras,-2,kata
+lesu,negatif,kejatuhan kurs bernada keras,-2,kata
+longsor,negatif,kejatuhan kurs bernada keras,-2,kata
+loyo,negatif,kejatuhan kurs bernada keras,-2,kata
+nyungsep,negatif,kejatuhan kurs bernada keras,-2,kata
+remuk,negatif,kejatuhan kurs bernada keras,-2,kata
+rontok,negatif,kejatuhan kurs bernada keras,-2,kata
+tak berharga,negatif,kejatuhan kurs bernada keras,-2,frasa
+terjun bebas,negatif,kejatuhan kurs bernada keras,-2,frasa
+terjun payung,negatif,kejatuhan kurs bernada keras,-2,frasa
+terpuruk,negatif,kejatuhan kurs bernada keras,-2,kata
+tidak berdaya,negatif,kejatuhan kurs bernada keras,-2,frasa
+tumbang,negatif,kejatuhan kurs bernada keras,-2,kata
+ancaman,negatif,kekhawatiran,-1,kata
+bahaya,negatif,kekhawatiran,-1,kata
+berbahaya,negatif,kekhawatiran,-1,kata
+bikin takut,negatif,kekhawatiran,-1,frasa
+cemas,negatif,kekhawatiran,-1,kata
+deg degan,negatif,kekhawatiran,-1,frasa
+degdegan,negatif,kekhawatiran,-1,kata
+gak ada harapan,negatif,kekhawatiran,-1,frasa
+gelap,negatif,kekhawatiran,-1,kata
+gelisah,negatif,kekhawatiran,-1,kata
+gimana nasib,negatif,kekhawatiran,-1,frasa
+khawatir,negatif,kekhawatiran,-1,kata
+kuatir,negatif,kekhawatiran,-1,kata
+masa depan suram,negatif,kekhawatiran,-1,frasa
+mau jadi apa,negatif,kekhawatiran,-1,frasa
+mengkhawatirkan,negatif,kekhawatiran,-1,kata
+ngeri,negatif,kekhawatiran,-1,kata
+panik,negatif,kekhawatiran,-1,kata
+pesimis,negatif,kekhawatiran,-1,kata
+putus asa,negatif,kekhawatiran,-1,frasa
+resah,negatif,kekhawatiran,-1,kata
+risau,negatif,kekhawatiran,-1,kata
+seram,negatif,kekhawatiran,-1,kata
+serem,negatif,kekhawatiran,-1,kata
+suram,negatif,kekhawatiran,-1,kata
+takut,negatif,kekhawatiran,-1,kata
+terancam,negatif,kekhawatiran,-1,kata
+tidak ada harapan,negatif,kekhawatiran,-1,frasa
+was was,negatif,kekhawatiran,-1,frasa
+waspada,negatif,kekhawatiran,-1,kata
+waswas,negatif,kekhawatiran,-1,kata
+berat banget,negatif,keluhan beban hidup,-1,frasa
+biaya hidup naik,negatif,keluhan beban hidup,-1,frasa
+bokek,negatif,keluhan beban hidup,-1,kata
+boncos,negatif,keluhan beban hidup,-1,kata
+daya beli anjlok,negatif,keluhan beban hidup,-1,frasa
+daya beli turun,negatif,keluhan beban hidup,-1,frasa
+dompet nangis,negatif,keluhan beban hidup,-1,frasa
+ga kebeli,negatif,keluhan beban hidup,-1,frasa
+gaji ga naik,negatif,keluhan beban hidup,-1,frasa
+gaji gak naik,negatif,keluhan beban hidup,-1,frasa
+gaji segitu segitu aja,negatif,keluhan beban hidup,-1,frasa
+gak kebeli,negatif,keluhan beban hidup,-1,frasa
+harga naik,negatif,keluhan beban hidup,-1,frasa
+harga pada naik,negatif,keluhan beban hidup,-1,frasa
+hidup susah,negatif,keluhan beban hidup,-1,frasa
+jadi mahal,negatif,keluhan beban hidup,-1,frasa
+jadi miskin,negatif,keluhan beban hidup,-1,frasa
+kantong jebol,negatif,keluhan beban hidup,-1,frasa
+kecekik,negatif,keluhan beban hidup,-1,kata
+kemahalan,negatif,keluhan beban hidup,-1,kata
+mahal banget,negatif,keluhan beban hidup,-1,frasa
+makin berat,negatif,keluhan beban hidup,-1,frasa
+makin mahal,negatif,keluhan beban hidup,-1,frasa
+makin miskin,negatif,keluhan beban hidup,-1,frasa
+makin sulit,negatif,keluhan beban hidup,-1,frasa
+makin susah,negatif,keluhan beban hidup,-1,frasa
+melarat,negatif,keluhan beban hidup,-1,kata
+mencekik,negatif,keluhan beban hidup,-1,kata
+menderita,negatif,keluhan beban hidup,-1,kata
+miskin,negatif,keluhan beban hidup,-1,kata
+nggak kebeli,negatif,keluhan beban hidup,-1,frasa
+nombok,negatif,keluhan beban hidup,-1,kata
+pas pasan,negatif,keluhan beban hidup,-1,frasa
+semua naik,negatif,keluhan beban hidup,-1,frasa
+sengsara,negatif,keluhan beban hidup,-1,kata
+serba mahal,negatif,keluhan beban hidup,-1,frasa
+sulit,negatif,keluhan beban hidup,-1,kata
+susah,negatif,keluhan beban hidup,-1,kata
+tambah mahal,negatif,keluhan beban hidup,-1,frasa
+tambah susah,negatif,keluhan beban hidup,-1,frasa
+tekor,negatif,keluhan beban hidup,-1,kata
+terbebani,negatif,keluhan beban hidup,-1,kata
+tercekik,negatif,keluhan beban hidup,-1,kata
+tidak terbeli,negatif,keluhan beban hidup,-1,frasa
+benci,negatif,kemarahan,-2,kata
+cape,negatif,kemarahan,-2,kata
+capek,negatif,kemarahan,-2,kata
+emosi,negatif,kemarahan,-2,kata
+ga masuk akal,negatif,kemarahan,-2,frasa
+gak masuk akal,negatif,kemarahan,-2,frasa
+gedeg,negatif,kemarahan,-2,kata
+gedek,negatif,kemarahan,-2,kata
+geram,negatif,kemarahan,-2,kata
+jengkel,negatif,kemarahan,-2,kata
+kesal,negatif,kemarahan,-2,kata
+kesel,negatif,kemarahan,-2,kata
+keterlaluan,negatif,kemarahan,-2,kata
+kurang ajar,negatif,kemarahan,-2,frasa
+lelah,negatif,kemarahan,-2,kata
+marah,negatif,kemarahan,-2,kata
+muak,negatif,kemarahan,-2,kata
+murka,negatif,kemarahan,-2,kata
+sebel,negatif,kemarahan,-2,kata
+tidak masuk akal,negatif,kemarahan,-2,frasa
+ironis,negatif,kesedihan dan kecewa,-1,kata
+kasian,negatif,kesedihan dan kecewa,-1,kata
+kasihan,negatif,kesedihan dan kecewa,-1,kata
+kecewa,negatif,kesedihan dan kecewa,-1,kata
+malu,negatif,kesedihan dan kecewa,-1,kata
+malu maluin,negatif,kesedihan dan kecewa,-1,frasa
+memalukan,negatif,kesedihan dan kecewa,-1,kata
+memprihatinkan,negatif,kesedihan dan kecewa,-1,kata
+menangis,negatif,kesedihan dan kecewa,-1,kata
+mengecewakan,negatif,kesedihan dan kecewa,-1,kata
+menyedihkan,negatif,kesedihan dan kecewa,-1,kata
+miris,negatif,kesedihan dan kecewa,-1,kata
+nangis,negatif,kesedihan dan kecewa,-1,kata
+nasib rakyat,negatif,kesedihan dan kecewa,-1,frasa
+ngenes,negatif,kesedihan dan kecewa,-1,kata
+nyesek,negatif,kesedihan dan kecewa,-1,kata
+prihatin,negatif,kesedihan dan kecewa,-1,kata
+sakit hati,negatif,kesedihan dan kecewa,-1,frasa
+sedih,negatif,kesedihan dan kecewa,-1,kata
+tragis,negatif,kesedihan dan kecewa,-1,kata
+amburadul,negatif,kritik,-2,kata
+ampas,negatif,kritik,-2,kata
+bego,negatif,kritik,-2,kata
+berantakan,negatif,kritik,-2,kata
+bobrok,negatif,kritik,-2,kata
+bodoh,negatif,kritik,-2,kata
+bohong,negatif,kritik,-2,kata
+buruk,negatif,kritik,-2,kata
+cari kambing hitam,negatif,kritik,-2,frasa
+dzalim,negatif,kritik,-2,kata
+ga becus,negatif,kritik,-2,frasa
+gagal,negatif,kritik,-2,kata
+gak becus,negatif,kritik,-2,frasa
+gak kompeten,negatif,kritik,-2,frasa
+gak peka,negatif,kritik,-2,frasa
+goblok,negatif,kritik,-2,kata
+inkompeten,negatif,kritik,-2,kata
+janji manis,negatif,kritik,-2,frasa
+janji palsu,negatif,kritik,-2,frasa
+jelek,negatif,kritik,-2,kata
+kacau,negatif,kritik,-2,kata
+kacau balau,negatif,kritik,-2,frasa
+korup,negatif,kritik,-2,kata
+korupsi,negatif,kritik,-2,kata
+ngaco,negatif,kritik,-2,kata
+ngawur,negatif,kritik,-2,kata
+nir empati,negatif,kritik,-2,frasa
+omdo,negatif,kritik,-2,kata
+omong kosong,negatif,kritik,-2,frasa
+parah,negatif,kritik,-2,kata
+parah banget,negatif,kritik,-2,frasa
+payah,negatif,kritik,-2,kata
+pembohong,negatif,kritik,-2,kata
+pencitraan,negatif,kritik,-2,kata
+rakyat dikorbankan,negatif,kritik,-2,frasa
+rakyat jadi korban,negatif,kritik,-2,frasa
+rusak,negatif,kritik,-2,kata
+salah kebijakan,negatif,kritik,-2,frasa
+salah urus,negatif,kritik,-2,frasa
+tidak becus,negatif,kritik,-2,frasa
+tidak kompeten,negatif,kritik,-2,frasa
+tidak peka,negatif,kritik,-2,frasa
+tolol,negatif,kritik,-2,kata
+tutup mata,negatif,kritik,-2,frasa
+zalim,negatif,kritik,-2,kata
+belum,negasi,pembalik makna,0,kata
+bukan,negasi,pembalik makna,0,kata
+engga,negasi,pembalik makna,0,kata
+enggak,negasi,pembalik makna,0,kata
+ga,negasi,pembalik makna,0,kata
+gak,negasi,pembalik makna,0,kata
+gk,negasi,pembalik makna,0,kata
+jangan,negasi,pembalik makna,0,kata
+kurang,negasi,pembalik makna,0,kata
+ngga,negasi,pembalik makna,0,kata
+nggak,negasi,pembalik makna,0,kata
+tak,negasi,pembalik makna,0,kata
+tanpa,negasi,pembalik makna,0,kata
+tidak,negasi,pembalik makna,0,kata
+amat,penguat,penguat,0,kata
+banget,penguat,penguat,0,kata
+benar benar,penguat,penguat,0,frasa
+bener bener,penguat,penguat,0,frasa
+bgt,penguat,penguat,0,kata
+makin,penguat,penguat,0,kata
+paling,penguat,penguat,0,kata
+parah sih,penguat,penguat,0,frasa
+sangat,penguat,penguat,0,kata
+sekali,penguat,penguat,0,kata
+semakin,penguat,penguat,0,kata
+sumpah,penguat,penguat,0,kata
+super,penguat,penguat,0,kata
+tambah,penguat,penguat,0,kata
+terlalu,penguat,penguat,0,kata
+anjay,ambigu,periksa manual,0,kata
+anjir,ambigu,periksa manual,0,kata
+apresiasi,ambigu,periksa manual,0,kata
+bagus ya,ambigu,periksa manual,0,frasa
+bangga ya,ambigu,periksa manual,0,frasa
+beruntung,ambigu,periksa manual,0,kata
+buset,ambigu,periksa manual,0,kata
+cuan,ambigu,periksa manual,0,kata
+gila,ambigu,periksa manual,0,kata
+gokil,ambigu,periksa manual,0,kata
+haha,ambigu,periksa manual,0,kata
+hahaha,ambigu,periksa manual,0,kata
+hebat bener,ambigu,periksa manual,0,frasa
+hehe,ambigu,periksa manual,0,kata
+katanya,ambigu,periksa manual,0,kata
+keren ya,ambigu,periksa manual,0,frasa
+lol,ambigu,periksa manual,0,kata
+luar biasa ya,ambigu,periksa manual,0,frasa
+makasih ya pak,ambigu,periksa manual,0,frasa
+mantap bener,ambigu,periksa manual,0,frasa
+menguntungkan,ambigu,periksa manual,0,kata
+moga,ambigu,periksa manual,0,kata
+mudah mudahan,ambigu,periksa manual,0,frasa
+rezeki,ambigu,periksa manual,0,kata
+selamat ya,ambigu,periksa manual,0,frasa
+semoga,ambigu,periksa manual,0,kata
+terima kasih ya pak,ambigu,periksa manual,0,frasa
+untung,ambigu,periksa manual,0,kata
+untung banget,ambigu,periksa manual,0,frasa
+waduh,ambigu,periksa manual,0,kata
+wkwk,ambigu,periksa manual,0,kata
+wkwkwk,ambigu,periksa manual,0,kata
+wow,ambigu,periksa manual,0,kata
+📈,ambigu,periksa manual,0,emoji
+📉,ambigu,periksa manual,0,emoji
+🔥,ambigu,periksa manual,0,emoji
+😂,ambigu,periksa manual,0,emoji
+😅,ambigu,periksa manual,0,emoji
+🙂,ambigu,periksa manual,0,emoji
+🙃,ambigu,periksa manual,0,emoji
+🙏,ambigu,periksa manual,0,emoji
+🚀,ambigu,periksa manual,0,emoji
+🤡,ambigu,periksa manual,0,emoji
+🤣,ambigu,periksa manual,0,emoji

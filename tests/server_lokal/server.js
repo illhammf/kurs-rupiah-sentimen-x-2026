@@ -7,6 +7,8 @@
 //   bentuk_2026  struktur asli X per 20 Desember 2026, hanya 2 halaman dan datang berdekatan
 //   sedikit      7 tweet di halaman pertama, halaman berikutnya kosong
 //   kosong       dijawab 200, tetapi tidak ada tweet sama sekali
+//   minggu_sepi  47 tweet unik dalam satu minggu, lalu halaman yang sama terkirim berulang
+//   minggu_ramai setiap halaman berisi 20 tweet baru, jadi limit 100 tercapai
 //   putar_ulang  memutar ulang file Mentah-*.json (awalan file di argumen ketiga)
 //   bentuk_geser tweet sama, tetapi letaknya di respons berpindah
 //   bentuk_asing isi tweet memakai nama kolom yang tidak dikenal
@@ -43,7 +45,7 @@ function cari() {
   history.pushState({}, "", "/search?q=" + encodeURIComponent(q) + "&f=live"); modal.remove();
   ambil(q);
   if (["bentuk_2026", "putar_ulang"].includes(skenario)) setTimeout(() => ambil(q), 600);
-  else if (!["ditolak", "dibatasi"].includes(skenario)) { const t = setInterval(() => halamanKe < 4 ? ambil(q) : clearInterval(t), 2500); }
+  else if (!["ditolak", "dibatasi"].includes(skenario)) { const t = setInterval(() => halamanKe < (skenario.startsWith("minggu") ? 8 : 4) ? ambil(q) : clearInterval(t), 2500); }
 }
 // Meniru React: sebelum aktif, isian tidak tersimpan dan tidak ada tombol yang bekerja
 setTimeout(() => {
@@ -70,7 +72,7 @@ function tweet2026(i) {
     tweet_results: { rest_id: id, result: { __typename: "Tweet", rest_id: id,
       core: { user_results: { result: { rest_id: "77", core: { screen_name: `akun${i}`, name: "Nama" }, location: { location: "Bandung" } } } },
       counts: { favorite_count: 5, quote_count: 1, reply_count: 2, retweet_count: 3 },
-      details: { created_at_ms: Date.UTC(2026, 0, 14, 10), full_text: i === 1 ? "Teks panjang leng…" : `Contoh rupiah dolar ${i}` },
+      details: { created_at_ms: skenario.startsWith("minggu") ? Date.UTC(2026, 0, 18, 10) - i * 3600e3 : Date.UTC(2026, 0, 14, 10), full_text: i === 1 ? "Teks panjang leng…" : `Contoh rupiah dolar ${i}` },
       legacy: { conversation_id_str: id, lang: "in", entities: {} },
       media_entities2: i === 2 ? [{ media_url_https: "https://pbs.twimg.com/a.jpg" }] : [],
       ...(i === 1 && { note_tweet: panjang }),
@@ -80,7 +82,8 @@ function tweet2026(i) {
 }
 function jawaban(ke) {
   if (skenario === "putar_ulang") return JSON.parse(fs.readFileSync(`${awalanMentah}_${ke + 1}.json`, "utf8")).data;
-  const jumlah = { bentuk_2026: 20, sedikit: ke === 0 ? 7 : 0, kosong: 0 }[skenario];
+  if (skenario === "minggu_sepi") ke %= 4;   // X asli juga mengulang halaman pertama saat digulir lagi
+  const jumlah = { bentuk_2026: 20, sedikit: ke === 0 ? 7 : 0, kosong: 0, minggu_sepi: [20, 20, 7, 0][ke], minggu_ramai: 20 }[skenario];
   if (jumlah !== undefined) return { data: { search_by_raw_query: { search_timeline: { timeline: { instructions: [
     { __typename: "TimelineAddEntries", entries: [...Array.from({ length: jumlah }, (_, i) => tweet2026(ke * 20 + i)),
       { entry_id: "cursor-bottom", content: { __typename: "TimelineTimelineCursor", value: "x" } }] }] } } } } };
