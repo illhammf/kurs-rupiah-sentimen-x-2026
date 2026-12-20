@@ -5,8 +5,8 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 ## Status saat ini
 
 - **Tahap aktif:** 0. Persiapan
-- **Langkah berikutnya:** pasang library tambahan, buat `.env`, lalu mulai Tahap 1
-- **Hambatan:** tidak ada
+- **Langkah berikutnya:** Ilham mengisi token di `.env` dan meninjau rencana Tahap 1 (`docs/superpowers/plans/2026-12-20-tahap-1-uji-coba-crawling.md`)
+- **Hambatan:** `X_AUTH_TOKEN` di `.env` masih kosong
 - **Tenggat UAS:** BELUM DIISI
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -20,9 +20,9 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 - [x] `.venv` dibuat dan library dasar terpasang
 - [x] Node.js tersedia (v24.21.0)
 - [x] Query diuji manual di X untuk 14 Januari, 4 Juni, dan 9 September: ada hasil
-- [ ] Library tambahan terpasang (`scikit-learn`, `python-dotenv`), `requirements.txt` dibuat
-- [ ] `.env` berisi `X_AUTH_TOKEN`, dan `.env` sudah masuk `.gitignore`
-- [ ] Notebook dosen dipindah ke `notebook/`
+- [ ] Library tambahan terpasang (`scikit-learn`, `python-dotenv`), `requirements.txt` dibuat (library sudah terpasang, `requirements.txt` belum ada)
+- [ ] `.env` berisi `X_AUTH_TOKEN`, dan `.env` sudah masuk `.gitignore` (`.gitignore` sudah benar, token masih kosong)
+- [x] Notebook dosen dipindah ke `notebook/`
 
 ### Tahap 1. Uji coba crawling
 - [ ] `src/01_crawling.py` dibuat
@@ -117,6 +117,13 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, Tahap 0 (pengecekan) dan rencana Tahap 1
+- Dikerjakan: pengecekan sisa Tahap 0, pembacaan kode sumber Tweet Harvest 2.7.1, penyusunan rencana Tahap 1. Crawling belum dijalankan.
+- File dibuat atau diubah: `docs/superpowers/plans/2026-12-20-tahap-1-uji-coba-crawling.md`, `PROGRES.md`.
+- Hasil cek: `scikit-learn` 1.10.0 dan `python-dotenv` 1.2.4 terpasang; notebook dosen sudah di `notebook/`; `.env` diabaikan git dan tidak pernah di-commit.
+- Masalah: `X_AUTH_TOKEN` kosong, `requirements.txt` belum ada. Saat rate limit, Tweet Harvest terus mencoba lagi, jadi skrip harus menghentikannya.
+- Berikutnya: Ilham mengisi token dan menyetujui rencana, lalu tutup Tahap 0 dan mulai Tahap 1.
 
 ### 2026-12-20, Tahap 0
 - Dikerjakan: penetapan judul dan rancangan, pembuatan folder dan `.venv`, pemasangan library dasar, pemeriksaan notebook dosen.
