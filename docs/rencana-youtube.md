@@ -1,6 +1,6 @@
 # Rencana sumber baru: komentar YouTube
 
-Status: **Usulan, menunggu izin dosen.** Skrip sudah siap, tetapi YouTube belum pernah dihubungi. Ketentuan dicek di halaman resmi pada 20 Desember 2026.
+Status: **Ditahan** Ilham pada 20 Desember 2026 karena aturan YouTube di bawah. Rencana dan skripnya disimpan sebagai dokumentasi, dan uji coba tidak dijalankan. YouTube Data API belum pernah dihubungi. Usulan berikutnya ada di `docs/rencana-gdelt.md`. Ketentuan dicek di halaman resmi pada 20 Desember 2026.
 
 ## Mengapa berpindah
 

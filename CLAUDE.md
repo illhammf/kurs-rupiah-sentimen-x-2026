@@ -58,7 +58,7 @@ Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal
 
 ## 4. Crawling
 
-**Crawling X dihentikan permanen pada 20 Desember 2026.** Bagian ini, skrip, dan hasil X disimpan sebagai dokumentasi. Jangan menjalankannya lagi, jangan berganti akun, dan jangan memakai API berbayar. Usulan penggantinya adalah komentar YouTube (`docs/rencana-youtube.md`), menunggu izin dosen.
+**Crawling X dihentikan permanen pada 20 Desember 2026.** Bagian ini, skrip, dan hasil X disimpan sebagai dokumentasi. Jangan menjalankannya lagi, jangan berganti akun, dan jangan memakai API berbayar. Jalur YouTube juga ditahan karena aturan YouTube, jadi jangan menjalankan `src/01_crawling_youtube.py`. Usulan yang sedang dibahas adalah judul berita GDELT (`docs/rencana-gdelt.md`).
 
 - Query dasar: `(rupiah OR kurs) (dolar OR dollar OR usd) -filter:links since_time:<awal> until_time:<akhir>`, dengan waktu dalam detik Unix.
 - Skrip bisa mencari per minggu (`--minggu`, limit 100) atau per hari (`--tanggal`, limit 40). Pilihan untuk crawling penuh masih berstatus Usulan di `PROGRES.md`.

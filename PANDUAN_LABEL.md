@@ -23,6 +23,7 @@ Alasannya: variabel X penelitian ini adalah perubahan kurs. Jika "melemah" otoma
 | Tweet | Label | Alasan |
 |---|---|---|
 | Rupiah melemah ke 16.880 hari ini | netral | Hanya fakta |
+| Rupiah ambruk | netral | Kata keras, tetapi tetap hanya arah kurs |
 | Rupiah melemah lagi, makin susah hidup | negatif | Ada keluhan |
 | Rupiah menguat ke 17.900 | netral | Hanya fakta |
 | Alhamdulillah rupiah menguat, semoga terus membaik | positif | Ada rasa syukur |
@@ -33,7 +34,7 @@ Alasannya: variabel X penelitian ini adalah perubahan kurs. Jika "melemah" otoma
 |---|---|---|
 | Positif | Optimis, lega, bangga, mengapresiasi | optimis, alhamdulillah, lega, bangga, membaik, jangan panik |
 | Netral | Informasi, pertanyaan, transaksi, arah kurs | kurs hari ini, ditutup, menurut, berapa, tukar dolar, menguat, melemah |
-| Negatif | Khawatir, mengeluh, marah, mengkritik | khawatir, makin susah, serba mahal, muak, gagal, ambruk, krisis |
+| Negatif | Khawatir, mengeluh, marah, mengkritik | khawatir, makin susah, serba mahal, muak, gagal, krisis |
 
 ## Kasus sulit
 

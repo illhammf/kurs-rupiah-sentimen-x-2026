@@ -5,8 +5,8 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 ## Status saat ini
 
 - **Tahap aktif:** 1. Uji coba crawling
-- **Langkah berikutnya:** ⛔ Ilham meminta izin dosen untuk memakai komentar YouTube, lalu mengizinkan uji coba 3 minggu (`docs/rencana-youtube.md`)
-- **Hambatan:** Crawling X dihentikan permanen, jadi belum ada sumber data yang disetujui. Aturan biasa YouTube melarang metrik turunan seperti skor sentimen, kecuali lewat YouTube Researcher Program
+- **Langkah berikutnya:** ⛔ Ilham membaca `docs/rencana-gdelt.md`, memutuskan izin untuk 2 permintaan cek kelayakan, lalu menanyakan perubahan objek ke dosen jika datanya tersedia
+- **Hambatan:** Belum ada sumber data yang disetujui. Crawling X dihentikan permanen, dan jalur YouTube ditahan karena aturannya melarang metrik turunan. GDELT mengukur nada pemberitaan, bukan sentimen pengguna, dan ketersediaan data sebelum September belum terbukti
 - **Tenggat UAS:** BELUM DIISI
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -32,13 +32,16 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 - [ ] ~~Uji coba per minggu di X~~ Dihentikan (12–18 Januari `berhasil`. 7–13 September terhenti karena akun dikunci, hanya 20 tweet dari hari Minggu)
 - [ ] ~~Pilihan jam A, B, dan C dibandingkan~~ Dihentikan bersama crawling X
 
-Sumber pengganti, komentar YouTube:
+Komentar YouTube (ditahan, disimpan sebagai dokumentasi):
 - [x] Rencana (`docs/rencana-youtube.md`), `src/01_crawling_youtube.py`, dan 21 tes tanpa internet
-- [ ] ⛔ Izin dosen untuk mengganti sumber data
-- [ ] Pendaftaran YouTube Researcher Program diputuskan
-- [ ] `YOUTUBE_API_KEY` diisi Ilham di `.env`
-- [ ] ⛔ Uji coba 3 minggu diizinkan Ilham: 12–18 Januari, 1–7 Juni, 7–13 September
-- [ ] ⛔ Kata kunci, batas komentar, dan batas minimal per minggu disetujui
+- [ ] ~~Uji coba 3 minggu~~ Ditahan, jangan dijalankan
+
+Judul berita GDELT (Usulan):
+- [x] Dokumentasi resmi dicek dan rencana ditulis (`docs/rencana-gdelt.md`)
+- [ ] ⛔ Izin Ilham untuk 2 permintaan cek kelayakan: jumlah artikel setahun, dan judul 12–18 Januari
+- [ ] ⛔ Izin dosen untuk mengganti objek penelitian
+- [ ] Skrip dan tes tanpa internet
+- [ ] ⛔ Uji coba 3 minggu, lalu kata kunci dan batas minimal per minggu disetujui
 
 ### Tahap 2. Data kurs
 - [ ] Data JISDOR diunduh ke `data/kurs/`, termasuk kurs terakhir sebelum 5 Januari
@@ -122,17 +125,21 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Kata kunci diperluas menjadi `(rupiah OR kurs) (dolar OR dollar OR usd) -filter:links` | Hari sepi hanya menghasilkan 3–4 tweet pengguna sesuai topik | Disetujui dan sudah diuji |
 | 2026-12-20 | Kata "kurs" dibuang lagi, "usd" dipertahankan | "Kurs" juga dipakai dalam bahasa Polandia, Jerman, dan Turki: 29 dari 100 tweet minggu Januari berbahasa asing. Tanpa "kurs", 35 dari 100 tweet tersaring dan hanya 2 dari 27 tweet pengguna sesuai topik yang hilang. Sebaliknya, 11 dari 27 hanya terjaring lewat "usd" | Tidak berlaku lagi, crawling X dihentikan |
 | 2026-12-20 | Crawling bertahap: 1 pencarian per minggu. Jika limit tercapai, minggu itu dipecah per hari | Menghemat jumlah pencarian. Jika disetujui, Sabtu dan Minggu ikut terambil, jadi `CLAUDE.md` bagian 3 perlu diubah | Tidak berlaku lagi, crawling X dihentikan |
-| 2026-12-20 | Batas minimal tweet per minggu ditetapkan setelah uji per minggu, sebelum sentimen dihitung | Supaya batasnya tidak dipilih berdasarkan hasil. Belum bisa ditetapkan, karena minggu September tidak lengkap | Usulan, berlaku juga untuk YouTube |
+| 2026-12-20 | Batas minimal tweet per minggu ditetapkan setelah uji per minggu, sebelum sentimen dihitung | Supaya batasnya tidak dipilih berdasarkan hasil. Belum bisa ditetapkan, karena minggu September tidak lengkap | Usulan, berlaku juga untuk sumber pengganti |
 | 2026-12-20 | `PANDUAN_LABEL.md` menjadi acuan label, dan kamus sentimen menjadi model pembanding keempat | Permintaan Ilham. Arah kurs berlabel netral supaya sentimen tidak mengulang variabel X | Disetujui |
 | 2026-12-20 | Jalur Tweet Harvest dihentikan | Akun dikunci. Sesuai instruksi Ilham: jika akun dibatasi, berhenti dan siapkan rencana API | Disetujui |
 | 2026-12-20 | Tweet diambil lewat API resmi X | Lihat `docs/rencana-api.md`. Perkiraan maksimal $35 untuk 7.000 tweet | Ditolak, berbayar |
 | 2026-12-20 | Crawling X dihentikan permanen, tanpa API berbayar dan tanpa berganti akun. Skrip dan hasilnya disimpan sebagai dokumentasi | Keputusan Ilham setelah akun dikunci | Disetujui |
-| 2026-12-20 | Sumber data diganti komentar YouTube lewat YouTube Data API v3 | Gratis, resmi, dan bisa mengambil komentar sejak Januari. Judul dan `CLAUDE.md` ikut berubah jika diizinkan | Usulan, menunggu izin dosen |
-| 2026-12-20 | Minggu ditentukan dari tanggal komentar (WIB), maksimal 30 komentar per video dan 100 per minggu, kata kunci "rupiah dolar" | Komentar bisa ditulis lama setelah video terbit. Batas per video mencegah satu video menguasai satu minggu | Disetujui, belum diuji |
-| 2026-12-20 | Video yang terbit 7 hari sebelumnya ikut dicari, maksimal 25 video per minggu, dan komentar diambil acak (`random_state=42`) | Supaya hari Senin tidak hanya berisi komentar video baru, dan komentar tidak menumpuk di akhir minggu | Usulan |
-| 2026-12-20 | Mendaftar ke YouTube Researcher Program sebelum pengambilan data penuh | Aturan biasa melarang metrik turunan dan membatasi penyimpanan 30 hari. Program itu mengizinkan metrik turunan dan menerima mahasiswa | Usulan |
+| 2026-12-20 | Sumber data diganti komentar YouTube lewat YouTube Data API v3 | Gratis, resmi, dan bisa mengambil komentar sejak Januari. Judul dan `CLAUDE.md` ikut berubah jika diizinkan | Ditahan karena aturan YouTube, lihat baris di bawah |
+| 2026-12-20 | Minggu ditentukan dari tanggal komentar (WIB), maksimal 30 komentar per video dan 100 per minggu, kata kunci "rupiah dolar" | Komentar bisa ditulis lama setelah video terbit. Batas per video mencegah satu video menguasai satu minggu | Ditahan bersama jalur YouTube |
+| 2026-12-20 | Video yang terbit 7 hari sebelumnya ikut dicari, maksimal 25 video per minggu, dan komentar diambil acak (`random_state=42`) | Supaya hari Senin tidak hanya berisi komentar video baru, dan komentar tidak menumpuk di akhir minggu | Ditahan bersama jalur YouTube |
+| 2026-12-20 | Mendaftar ke YouTube Researcher Program sebelum pengambilan data penuh | Aturan biasa melarang metrik turunan dan membatasi penyimpanan 30 hari. Program itu mengizinkan metrik turunan dan menerima mahasiswa | Ditahan bersama jalur YouTube |
 | 2026-12-20 | Kamus: 14 varian "dolar as" dan "dollar as" ditambah, 26 istilah "kejatuhan kurs bernada keras" berbobot 0, dan `penguat` tidak mengubah skor | Arah kurs tidak boleh terhitung sebagai sentimen. Perubahan dibuat sebelum ada data berlabel | Disetujui |
 | 2026-12-20 | Dua contoh panduan yang berasal dari data uji coba dikeluarkan dari 400 sampel | Jawabannya sudah tertulis di panduan | Disetujui |
+| 2026-12-20 | Jalur YouTube ditahan, skripnya menjadi dokumentasi | Aturan YouTube melarang metrik turunan dan agregasi lintas channel, serta membatasi penyimpanan 30 hari | Disetujui |
+| 2026-12-20 | "Rupiah ambruk" tanpa penilaian lain berlabel netral, dan "ambruk" dihapus dari contoh istilah negatif | Sesuai kamus: kata itu hanya menyatakan arah kurs | Disetujui |
+| 2026-12-20 | Sumber data diganti judul berita berbahasa Indonesia dari GDELT DOC 2.0 API. Judul penelitian belum diubah | Gratis, boleh untuk akademik, cukup dengan sitasi. Objeknya berubah menjadi nada pemberitaan media | Usulan |
+| 2026-12-20 | GDELT diteruskan hanya jika tiap minggu uji punya minimal 60 judul sesuai topik, dan minimal 30% dari 100 judul berlabel tidak netral | Judul berita cenderung hanya menyebut arah kurs. Batas ditetapkan sebelum melihat data | Usulan |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan)
 
@@ -158,6 +165,14 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, Tahap 1 (YouTube ditahan, rencana GDELT ditulis)
+- Dikerjakan: membaca dokumentasi resmi GDELT dan menulis rencananya. API data GDELT, YouTube, dan X tidak dihubungi. Judul penelitian tidak diubah.
+- File dibuat atau diubah: `docs/rencana-gdelt.md` (baru), `PANDUAN_LABEL.md` ("ambruk" dihapus dari contoh negatif, "Rupiah ambruk" ditambah sebagai contoh netral), `docs/rencana-youtube.md` dan `CLAUDE.md` bagian 4 (status ditahan), `PROGRES.md`.
+- Hasil cek: arsip sejak 1 Januari 2017, maksimal 250 artikel per permintaan, wajib menyebut dan menautkan GDELT Project. Permintaan dibatasi, tetapi angkanya tidak tertulis di dokumentasi resmi.
+- Temuan: API mencari di terjemahan bahasa Inggris. Jadi kata "dolar" pada percobaan manual Ilham kemungkinan besar menjadi penyebab hasil `{}`. Ini belum dibuktikan.
+- Masalah: (1) sumber berbeda pendapat apakah artikel lebih dari 3 bulan masih bisa diambil. Jika tidak, hanya 13 minggu yang tersedia. (2) Judul berita kemungkinan didominasi netral. (3) Pengguna lain melaporkan penolakan 429 yang sulit diatasi.
+- Berikutnya: ⛔ menunggu keputusan Ilham.
 
 ### 2026-12-20, Tahap 1 (crawling X dihentikan, skrip YouTube disiapkan)
 - Dikerjakan: rencana dan skrip komentar YouTube, perubahan kamus dan panduan, serta aturan saran commit. YouTube Data API belum pernah dihubungi, X tidak dibuka, dan sentimen belum dihitung.
@@ -279,5 +294,5 @@ Entri terbaru di atas. Salin format ini:
 - [ ] Apakah dosen punya kode analisis sentimen terpisah?
 - [ ] Adakah aturan dosen tentang mencantumkan penggunaan AI?
 - [ ] Siapa yang bisa menjadi pelabel kedua?
-- [ ] Apakah dosen mengizinkan komentar YouTube sebagai pengganti tweet, termasuk perubahan judul?
-- [ ] Apakah "Rupiah ambruk" tanpa keluhan lain dilabeli netral atau negatif?
+- [ ] Apakah dosen mengizinkan objeknya berubah menjadi nada pemberitaan media, termasuk perubahan judul?
+- [x] "Rupiah ambruk" tanpa penilaian lain dilabeli apa? Netral (keputusan Ilham, 20 Desember 2026)
