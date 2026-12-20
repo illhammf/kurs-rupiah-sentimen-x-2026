@@ -3,3 +3,4 @@ data/
 .venv/
 .github/modernize/
 tweets-data/
+__pycache__/

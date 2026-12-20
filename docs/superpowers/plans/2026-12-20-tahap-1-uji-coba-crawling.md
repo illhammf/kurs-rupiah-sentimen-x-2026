@@ -1,6 +1,6 @@
 # Rencana Tahap 1: Uji Coba Crawling
 
-> **Untuk Claude Code:** kerjakan per tugas dengan skill superpowers:executing-plans. Status: MENUNGGU PERSETUJUAN ILHAM.
+> **Untuk Claude Code:** kerjakan per tugas dengan skill superpowers:executing-plans. Status: Tugas 1 sampai 4 selesai kecuali pengisian token. Tugas 5 menunggu izin Ilham.
 
 **Tujuan:** membuktikan Tweet Harvest berjalan di laptop ini, lalu mengukur apakah query, limit 40, dan tab LATEST layak dipakai untuk 250 tanggal.
 
@@ -59,8 +59,8 @@ Dibaca dari paket npm, belum dijalankan.
 ### Tugas 1: Menutup Tahap 0
 
 - [ ] Ilham mengisi `X_AUTH_TOKEN=` di `.env` sendiri. Token tidak dikirim lewat chat.
-- [ ] Claude membuat `requirements.txt` berisi versi terpasang: pandas, numpy, scipy, statsmodels, scikit-learn, matplotlib, seaborn, wordcloud, Sastrawi, python-dotenv, ipykernel.
-- [ ] Cek: `.\.venv\Scripts\python.exe -m pip install --dry-run -r requirements.txt` hanya menampilkan "already satisfied".
+- [x] Claude membuat `requirements.txt` berisi versi terpasang: pandas, numpy, scipy, statsmodels, scikit-learn, matplotlib, seaborn, wordcloud, Sastrawi, python-dotenv, ipykernel.
+- [x] Cek: `.\.venv\Scripts\python.exe -m pip install --dry-run -r requirements.txt` hanya menampilkan "already satisfied".
 - [ ] Cek: token terisi (hanya benar/salah yang ditampilkan) dan `git check-ignore .env` mengembalikan `.env`.
 
 ### Tugas 2: Logika skrip dan tesnya
@@ -71,18 +71,18 @@ Fungsi crawling sudah ada dan sudah diuji dengan alat tiruan di `notebook/analis
 - `buat_query(tanggal: date) -> str`
 - `tentukan_status(output: str, jumlah_baris: int, habis_waktu: bool) -> str`
 - `baca_csv(path: Path) -> pd.DataFrame` (semua kolom teks)
-- `sudah_ada(tanggal: date, folder: Path) -> bool` (True jika ada file biasa atau `_TOP`, atau log mencatat `kosong`)
+- `sudah_ada(tanggal: date, folder: Path) -> bool` (True jika ada file biasa atau `_TOP`. Tanggal `kosong` boleh diulang, sesuai Tahap 3)
 - `ringkas(df: pd.DataFrame) -> dict`
 
-Status dan urutan pemeriksaannya: `rate_limit`, `login_gagal`, `habis_waktu`, `pindah_top`, `berhasil`, `kosong`, `gagal`. Hanya `berhasil`, `pindah_top`, dan `kosong` yang boleh lanjut ke tanggal berikutnya. Status lain menghentikan sesi.
+Status dan urutan pemeriksaannya: `rate_limit`, `login_gagal`, `timeout`, `pindah_top`, `berhasil`, `kosong`, `gagal`. Hanya `berhasil`, `pindah_top`, dan `kosong` yang boleh lanjut ke tanggal berikutnya. Status lain menghentikan sesi.
 
-- [ ] Tulis tes lebih dulu. Skrip dimuat dengan `importlib` karena namanya diawali angka.
+- [x] Tulis tes lebih dulu. Skrip dimuat dengan `importlib` karena namanya diawali angka.
 
 ```python
 buat_query(date(2026, 1, 31)) == "rupiah dolar since:2026-01-31 until:2026-02-01"
 tentukan_status("exceeded the Twitter rate limit", 20, False) == "rate_limit"
 tentukan_status("Invalid twitter auth token", 0, False) == "login_gagal"
-tentukan_status("", 5, True) == "habis_waktu"
+tentukan_status("", 5, True) == "timeout"
 tentukan_status('trying "TOP" tab... Got 12 tweets, done scrolling...', 12, False) == "pindah_top"
 tentukan_status("Got 40 tweets, done scrolling...", 40, False) == "berhasil"
 tentukan_status('trying "TOP" tab... No tweets found', 0, False) == "kosong"
@@ -90,35 +90,35 @@ tentukan_status("No tweets found for the search criteria", 0, False) == "gagal"
 tentukan_status("TimeoutError", 0, False) == "gagal"
 # id_str "2011234567890123457" tetap sama setelah baca_csv
 # ringkas(): 2026-06-04T17:00:00Z dan 2026-06-04T23:30:00Z -> rentang_jam 6.5, jam akhir WIB 2026-06-05 06:30
-# sudah_ada(): True untuk file biasa, file _TOP, dan log "kosong"; False untuk log "rate_limit"
+# sudah_ada(): True untuk file biasa dan file _TOP
 ```
 
-- [ ] Jalankan `.\.venv\Scripts\python.exe -m unittest discover tests`: harus gagal karena fungsi belum ada.
-- [ ] Tulis fungsinya, jalankan lagi: semua harus lulus.
+- [x] Jalankan `.\.venv\Scripts\python.exe -m unittest discover tests`: harus gagal karena fungsi belum ada.
+- [x] Tulis fungsinya, jalankan lagi: semua harus lulus.
 
 ### Tugas 3: Menjalankan Tweet Harvest dari Python
 
 **Antarmuka:**
-- `jalankan_harvest(tanggal, limit, token) -> tuple[str, bool]` mengembalikan output dan tanda habis waktu
-- `crawl_tanggal(tanggal, limit, token) -> str` mengembalikan status
-- Perintah: `--tanggal 2026-01-14 ...`, `--limit 40`, `--cek`, `--ringkas`
+- `jalankan_harvest(tanggal, token) -> tuple[str, bool]` mengembalikan output dan tanda habis waktu
+- `crawl_tanggal(tanggal, token)` mengembalikan status, jumlah, dan output
+- Perintah: `--tanggal 2026-01-14 ...`, `--cek`, `--ringkas`. Limit tetap 40 di skrip supaya sama untuk semua tanggal
 
 Ketentuan:
 - Output dibaca baris demi baris. Saat muncul rate limit atau lewat 300 detik, hanya proses yang dibuka skrip ini beserta turunannya yang dihentikan.
 - Token disensor dari output sebelum ditampilkan.
 - File dipindah dari `tweets-data/` ke `data/mentah/` hanya jika status `berhasil` atau `pindah_top`.
-- Kolom log: `waktu_jalan, tanggal, query, limit, status, tab, jumlah_tweet, file`.
+- Kolom log: `waktu_jalan, tanggal, query, limit, status, tab, jumlah_tweet, file, durasi_detik`.
 - `--cek` menampilkan query dan tanggal yang akan dijalankan tanpa membuka X. Lebih dari 25 tanggal ditolak.
 
-- [ ] Tambah tes: daftar 26 tanggal ditolak, dan token tidak muncul di output yang sudah disensor.
-- [ ] Jalankan semua tes: harus lulus.
-- [ ] Jalankan `--cek` untuk 3 tanggal: tampil 3 query yang benar, tanpa crawling.
+- [x] Tambah tes: daftar 26 tanggal ditolak, dan token tidak muncul di output yang sudah disensor.
+- [x] Jalankan semua tes: harus lulus.
+- [x] Jalankan `--cek` untuk 3 tanggal: tampil 3 query yang benar, tanpa crawling.
 
 ### Tugas 4: Memastikan alat terpasang, tanpa membuka X
 
-- [ ] Jalankan `npx -y tweet-harvest@2.7.1 --version`. Harus tampil `2.7.1`. Langkah ini mengunduh alat dan Chromium.
-- [ ] Jika Chromium tidak ikut terpasang, jalankan `npx -y playwright@1.41.1 install chromium`.
-- [ ] Jika gagal karena Node v24, laporkan ke Ilham dan usulkan Node v22. Jangan mengganti versi Node tanpa izin.
+- [x] Jalankan `npx -y tweet-harvest@2.7.1 --version`. Harus tampil `2.7.1`. Langkah ini mengunduh alat dan Chromium.
+- [x] Jika Chromium tidak ikut terpasang, jalankan `npx -y playwright@1.41.1 install chromium`.
+- [x] Jika gagal karena Node v24, laporkan ke Ilham dan usulkan Node v22. Jangan mengganti versi Node tanpa izin.
 
 ### Tugas 5: ⛔ Uji coba crawling, hanya setelah Ilham mengizinkan
 
@@ -135,7 +135,7 @@ Ketentuan:
 | Hasil ukur | Usulan |
 |---|---|
 | Rentang minimal 6 jam di semua tanggal dan perkiraan tweet bersih minimal 20 | Pakai rancangan sekarang |
-| Rentang kurang dari 6 jam | Bagi hari menjadi 4 jendela 6 jam dengan `since_time:` dan `until_time:`. Jumlah pencarian naik dari 250 menjadi 1.000 |
+| Rentang kurang dari 6 jam | Bandingkan pilihan A, B, dan C di `PROGRES.md`. Jangan langsung memakai 4 jendela per hari |
 | Perkiraan tweet bersih kurang dari 20 | Naikkan limit |
 | Tab pindah ke TOP | Bahas dulu, jangan dicampur dengan LATEST |
 

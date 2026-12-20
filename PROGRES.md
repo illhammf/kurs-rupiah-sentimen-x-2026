@@ -4,8 +4,8 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 ## Status saat ini
 
-- **Tahap aktif:** 0. Persiapan
-- **Langkah berikutnya:** Ilham mengisi token di `.env` dan meninjau rencana Tahap 1 (`docs/superpowers/plans/2026-12-20-tahap-1-uji-coba-crawling.md`)
+- **Tahap aktif:** 1. Uji coba crawling (sisa Tahap 0: token di `.env`)
+- **Langkah berikutnya:** Ilham mengisi token di `.env`, lalu mengizinkan uji coba crawling 14 Januari
 - **Hambatan:** `X_AUTH_TOKEN` di `.env` masih kosong
 - **Tenggat UAS:** BELUM DIISI
 - **Tanggal presentasi:** BELUM DIISI
@@ -20,15 +20,16 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 - [x] `.venv` dibuat dan library dasar terpasang
 - [x] Node.js tersedia (v24.21.0)
 - [x] Query diuji manual di X untuk 14 Januari, 4 Juni, dan 9 September: ada hasil
-- [ ] Library tambahan terpasang (`scikit-learn`, `python-dotenv`), `requirements.txt` dibuat (library sudah terpasang, `requirements.txt` belum ada)
+- [x] Library tambahan terpasang (`scikit-learn`, `python-dotenv`), `requirements.txt` dibuat
 - [ ] `.env` berisi `X_AUTH_TOKEN`, dan `.env` sudah masuk `.gitignore` (`.gitignore` sudah benar, token masih kosong)
 - [x] Notebook dosen dipindah ke `notebook/`
 
 ### Tahap 1. Uji coba crawling
-- [ ] `src/01_crawling.py` dibuat
-- [ ] Tweet Harvest 2.7.1 berjalan di Node v24 (jika gagal, coba Node v22 seperti notebook dosen)
+- [x] `src/01_crawling.py` dibuat, 19 tes tanpa internet lulus (`tests/test_crawling.py`)
+- [ ] Tweet Harvest 2.7.1 berjalan di Node v24 (jika gagal, coba Node v22 seperti notebook dosen). Sudah terpasang, dan Chromium bisa dibuka dengan halaman lokal. Crawling nyata belum dicoba
 - [ ] Uji coba untuk 14 Januari, 4 Juni, dan 9 September
 - [ ] Dihitung: jumlah tweet, rentang jam, proporsi berita, dan tab yang dipakai
+- [ ] Pilihan jam A, B, dan C dibandingkan (lihat bagian Keputusan)
 - [ ] ⛔ Query, limit, dan pembagian jam disetujui
 
 ### Tahap 2. Data kurs
@@ -107,6 +108,17 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Uji statistik di notebook baru berjalan jika minimal 30 minggu lengkap | Mencegah kesimpulan dari data uji coba. Angka 30 adalah batas kerja | Usulan |
 | 2026-12-20 | Kurs memakai JISDOR | Kurs referensi resmi Bank Indonesia | Usulan |
 
+### Pilihan pembagian jam (Usulan, menunggu data uji coba)
+
+| Pilihan | Cara | Jumlah pencarian | Kelebihan | Kekurangan |
+|---|---|---|---|---|
+| A | 1 pencarian per hari, seperti rencana awal | 250 | Paling sederhana | Tweet bisa menumpuk di dini hari sampai pagi WIB |
+| B | 1 pencarian per hari, jendela jam bergilir menurut hari. Contoh: Senin pagi, Selasa siang, Rabu sore, Kamis malam, Jumat pagi. Polanya sama setiap minggu | 250 | Satu minggu mencakup beberapa waktu tanpa menambah pencarian | Pengaruh hari dan jam tercampur. Jika satu hari gagal, satu jendela hilang dari minggu itu |
+| C | 2 jendela per hari | 500 | Setiap hari punya dua waktu berbeda | Pencarian dua kali lipat, risiko rate limit lebih besar |
+
+- Yang dibandingkan: rentang jam, jumlah tweet bersih, dan durasi per pencarian (kolom `durasi_detik` di `log_crawling.csv`).
+- Uji coba A (3 pencarian) belum cukup untuk menilai B dan C. Jika A terbukti menumpuk, diperlukan pencarian tambahan dengan `since_time:` dan `until_time:` pada tanggal yang sama. Skrip belum mendukungnya, dan pelaksanaannya menunggu izin Ilham.
+
 ## Log kerja
 
 Entri terbaru di atas. Salin format ini:
@@ -119,6 +131,13 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, Tahap 1 (Tugas 1 sampai 4 dari rencana)
+- Dikerjakan: `requirements.txt`, skrip crawling dan tesnya, pemasangan Tweet Harvest 2.7.1 dan Chromium, notebook dibuat mengimpor skrip. X tidak dibuka.
+- File dibuat atau diubah: `requirements.txt`, `src/01_crawling.py`, `tests/test_crawling.py`, `notebook/analisis_kurs_sentimen_2026.ipynb`, `.gitignore` (tambah `__pycache__/`), rencana Tahap 1, `PROGRES.md`.
+- Hasil cek: 19 tes lulus, mencakup semua status dengan output tiruan. Chromium 121 asli berjalan di Node v24.21.0 dengan halaman lokal, dan seluruh prosesnya berhasil dihentikan skrip. Notebook: 17 sel kode tanpa error.
+- Masalah: token masih kosong. Crawling nyata belum pernah dicoba, jadi pesan Tweet Harvest yang sebenarnya mungkin berbeda dari tiruan.
+- Berikutnya: ⛔ Ilham mengisi token dan mengizinkan uji coba 14 Januari.
 
 ### 2026-12-20, notebook analisis (permintaan Ilham)
 - Dikerjakan: membuat notebook analisis sesuai judul, mengikuti alur notebook dosen, dengan tiga query uji coba dari Ilham. Crawling belum dijalankan.
