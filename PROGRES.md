@@ -103,6 +103,8 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Unit mingguan, 5 Januari–20 Desember, n = 50 | Persentase lebih stabil daripada harian | Usulan |
 | 2026-12-20 | Skor sentimen = % positif − % negatif | Tiga persentase saling bergantung | Usulan |
 | 2026-12-20 | 400 tweet dilabeli manual, 250 pengembangan dan 150 uji | Kinerja model perlu dibandingkan dengan penilaian manusia | Usulan |
+| 2026-12-20 | Notebook analisis dibuat terpisah, notebook dosen tidak diubah | Notebook dosen tetap menjadi referensi sesuai `CLAUDE.md` bagian 8 | Usulan |
+| 2026-12-20 | Uji statistik di notebook baru berjalan jika minimal 30 minggu lengkap | Mencegah kesimpulan dari data uji coba. Angka 30 adalah batas kerja | Usulan |
 | 2026-12-20 | Kurs memakai JISDOR | Kurs referensi resmi Bank Indonesia | Usulan |
 
 ## Log kerja
@@ -117,6 +119,13 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, notebook analisis (permintaan Ilham)
+- Dikerjakan: membuat notebook analisis sesuai judul, mengikuti alur notebook dosen, dengan tiga query uji coba dari Ilham. Crawling belum dijalankan.
+- File dibuat atau diubah: `notebook/analisis_kurs_sentimen_2026.ipynb`, `PROGRES.md`, rencana Tahap 1.
+- Hasil cek: 18 sel kode berjalan tanpa error di folder proyek. Delapan skenario notebook dengan data buatan dan uji fungsi crawling dengan Tweet Harvest tiruan lulus. Data buatan hanya ada di folder sementara, tidak masuk proyek.
+- Masalah: Tweet Harvest asli belum dicoba. Semua bagian data masih `BELUM ADA`. Korelasi pelengkap dan uji kepekaan belum ada di notebook, dikerjakan di Tahap 7.
+- Berikutnya: Ilham mengisi token dan menyetujui langkah 1 sampai 3 rencana Tahap 1.
 
 ### 2026-12-20, Tahap 0 (pengecekan) dan rencana Tahap 1
 - Dikerjakan: pengecekan sisa Tahap 0, pembacaan kode sumber Tweet Harvest 2.7.1, penyusunan rencana Tahap 1. Crawling belum dijalankan.

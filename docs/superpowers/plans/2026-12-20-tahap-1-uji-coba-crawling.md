@@ -28,6 +28,7 @@ Dibaca dari paket npm, belum dijalankan.
 | Saat rate limit, alat menunggu 60 detik lalu mencoba lagi tanpa batas | Melanggar aturan "berhenti dan laporkan" | Baca output langsung, hentikan proses begitu ada tulisan rate limit |
 | Token salah atau galat crawling tetap berakhir dengan exit code 0 | Kegagalan tampak seperti sukses | Status ditentukan dari output dan isi file |
 | LATEST kosong, alat pindah ke TOP dan menulis ke file yang sama | Data tidak sebanding | Deteksi `trying "TOP" tab`, simpan dengan akhiran `_TOP` |
+| "No tweets found" juga muncul saat halaman macet atau diblokir | Hari gagal tampak seperti hari sepi | Status `kosong` hanya jika alat juga mencoba pindah ke tab TOP |
 | `created_at` ditulis dalam UTC | Jam bisa salah dibaca | Konversi ke WIB saat meringkas |
 | Teks diambil dari `legacy.full_text` | Tweet panjang mungkin terpotong | Hitung teks yang berakhir dengan `…` |
 
@@ -64,6 +65,8 @@ Dibaca dari paket npm, belum dijalankan.
 
 ### Tugas 2: Logika skrip dan tesnya
 
+Fungsi crawling sudah ada dan sudah diuji dengan alat tiruan di `notebook/analisis_kurs_sentimen_2026.ipynb` bagian 2B. Pindahkan ke skrip, lalu notebook mengimpornya supaya hanya ada satu versi.
+
 **Antarmuka di `src/01_crawling.py`:**
 - `buat_query(tanggal: date) -> str`
 - `tentukan_status(output: str, jumlah_baris: int, habis_waktu: bool) -> str`
@@ -80,9 +83,10 @@ buat_query(date(2026, 1, 31)) == "rupiah dolar since:2026-01-31 until:2026-02-01
 tentukan_status("exceeded the Twitter rate limit", 20, False) == "rate_limit"
 tentukan_status("Invalid twitter auth token", 0, False) == "login_gagal"
 tentukan_status("", 5, True) == "habis_waktu"
-tentukan_status('trying "TOP" tab...', 12, False) == "pindah_top"
+tentukan_status('trying "TOP" tab... Got 12 tweets, done scrolling...', 12, False) == "pindah_top"
 tentukan_status("Got 40 tweets, done scrolling...", 40, False) == "berhasil"
-tentukan_status("No tweets found for the search criteria", 0, False) == "kosong"
+tentukan_status('trying "TOP" tab... No tweets found', 0, False) == "kosong"
+tentukan_status("No tweets found for the search criteria", 0, False) == "gagal"
 tentukan_status("TimeoutError", 0, False) == "gagal"
 # id_str "2011234567890123457" tetap sama setelah baca_csv
 # ringkas(): 2026-06-04T17:00:00Z dan 2026-06-04T23:30:00Z -> rentang_jam 6.5, jam akhir WIB 2026-06-05 06:30
