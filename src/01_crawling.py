@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER_MENTAH = ROOT / "data" / "mentah"
 FOLDER_BERSIH = ROOT / "data" / "bersih"
 FOLDER_TABEL = ROOT / "hasil" / "tabel"
+PERBAIKAN_FORMULIR = Path(__file__).resolve().with_name("perbaiki_formulir.js")
 PENYIMPAN_SCREENSHOT = Path(__file__).resolve().with_name("simpan_screenshot.js")
 
 KATA_KUNCI = "rupiah dolar"      # harus sama untuk semua tanggal
@@ -69,7 +70,8 @@ def tentukan_status(output, jumlah_baris, lewat_waktu):
         return "timeout"
     pindah_tab = 'trying "top" tab' in teks
     if jumlah_baris > 0 and "done scrolling" in teks:
-        return "pindah_top" if pindah_tab else "berhasil"
+        # "Tab pencarian" ditulis simpan_screenshot.js dari permintaan yang benar-benar dikirim ke X
+        return "pindah_top" if pindah_tab or "tab pencarian: top" in teks else "berhasil"
     # Alat hanya pindah tab jika X benar-benar menulis "No results". Tanpa tanda itu,
     # hasil kosong bisa berarti halaman macet atau diblokir, bukan hari yang sepi.
     if jumlah_baris == 0 and pindah_tab:
@@ -103,10 +105,15 @@ def jalankan_harvest(tanggal, token):
     waktu = datetime.now().strftime("%Y%m%d-%H%M%S")
     env = {
         **os.environ,
-        # Tweet Harvest tidak menyimpan screenshot saat formulir pencarian tidak muncul,
-        # jadi simpan_screenshot.js dimuat bersamanya. Filenya masuk tweets-data/ (diabaikan git).
-        "NODE_OPTIONS": f'{os.environ.get("NODE_OPTIONS", "")} --require "{PENYIMPAN_SCREENSHOT.as_posix()}"'.strip(),
+        # Dua file kecil dimuat bersama Tweet Harvest tanpa mengubah kodenya: yang pertama
+        # menyesuaikan formulir baru X, yang kedua menyimpan screenshot dan bentuk respons.
+        # Hasilnya masuk tweets-data/ (diabaikan git).
+        "NODE_OPTIONS": " ".join([
+            os.environ.get("NODE_OPTIONS", ""),
+            *(f'--require "{file.as_posix()}"' for file in (PERBAIKAN_FORMULIR, PENYIMPAN_SCREENSHOT)),
+        ]).strip(),
         "FILE_SCREENSHOT": str(ROOT / "tweets-data" / f"Error-{tanggal}_{waktu}.png"),
+        "FILE_RESPONS": str(ROOT / "tweets-data" / f"Respons-{tanggal}_{waktu}.json"),
         "FILE_HASIL": str(ROOT / "tweets-data" / f"tweet_{tanggal}.csv"),
         "WAKTU_SCREENSHOT_MS": str(max(BATAS_DETIK - 20, 1) * 1000),
     }

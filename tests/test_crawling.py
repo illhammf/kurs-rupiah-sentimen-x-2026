@@ -85,6 +85,10 @@ class TesLogika(unittest.TestCase):
             ("Got 40 tweets, done scrolling...", 40, False, "berhasil"),
             ('trying "TOP" tab... No tweets found', 0, False, "kosong"),
             ('trying "TOP" tab... Got 12 tweets, done scrolling...', 12, False, "pindah_top"),
+            # Formulir baru X bisa membuka tab Top walaupun LATEST yang diminta
+            ("Tab pencarian: Top\nGot 40 tweets, done scrolling...", 40, False, "pindah_top"),
+            ("Tab pencarian: Latest\nGot 40 tweets, done scrolling...", 40, False, "berhasil"),
+            ("Tab pencarian: Top", 0, False, "gagal"),
             ("you have already exceeded the Twitter rate limit", 20, False, "rate_limit"),
             ("Invalid twitter auth token", 0, False, "login_gagal"),
             ("", 5, True, "timeout"),
@@ -245,8 +249,10 @@ class TesDenganNpxTiruan(unittest.TestCase):
                 mock.patch.object(crawling.subprocess, "Popen", side_effect=asli) as popen:
             self.batch("berhasil", HARI)
         env = popen.call_args.kwargs["env"]
-        self.assertTrue(crawling.PENYIMPAN_SCREENSHOT.exists())
-        self.assertIn(f'--require "{crawling.PENYIMPAN_SCREENSHOT.as_posix()}"', env["NODE_OPTIONS"])
+        for preload in (crawling.PERBAIKAN_FORMULIR, crawling.PENYIMPAN_SCREENSHOT):
+            self.assertTrue(preload.exists())
+            self.assertIn(f'--require "{preload.as_posix()}"', env["NODE_OPTIONS"])
+        self.assertRegex(Path(env["FILE_RESPONS"]).name, r"^Respons-2026-01-14_\d{8}-\d{6}\.json$")
         self.assertIn("--trace-warnings", env["NODE_OPTIONS"])   # pengaturan lama tidak hilang
         screenshot = Path(env["FILE_SCREENSHOT"])
         self.assertEqual(screenshot.parent, self.root / "tweets-data")
@@ -334,7 +340,8 @@ class TesPenyimpanScreenshot(unittest.TestCase):
             (akar / "alat.js").write_text('const {chromium} = require("playwright-extra"); const fs = require("fs");' + kode)
             gambar = akar / "tweets-data" / "Error.png"
             env = {**os.environ, "FILE_SCREENSHOT": str(gambar), "FILE_HASIL": str(akar / "hasil.csv"),
-                   "WAKTU_SCREENSHOT_MS": str(batas_ms)}
+                   "WAKTU_SCREENSHOT_MS": str(batas_ms),
+                   "FILE_RESPONS": str(akar / "respons.json")}
             hasil = subprocess.run(["node", "--require", str(crawling.PENYIMPAN_SCREENSHOT), "alat.js"], cwd=akar, env=env,
                                    capture_output=True, text=True, encoding="utf-8", timeout=30)
             return hasil.returncode, hasil.stdout + hasil.stderr, gambar.exists()
@@ -357,6 +364,26 @@ class TesPenyimpanScreenshot(unittest.TestCase):
         kode, _, ada = self.jalankan("""(async () => { const b = await chromium.launch();
             fs.writeFileSync("hasil.csv", "ada"); await b.close(); })()""")
         self.assertEqual((kode, ada), (0, False))
+
+    def test_bentuk_respons_dicatat_tanpa_isi(self):
+        tiruan = """
+        const jawaban = {data: {timeline: {__typename: "Baru", entries: [{teks: "ISI RAHASIA"}, {teks: "ISI RAHASIA"}]}},
+                         errors: [{message: "ada masalah", code: 7}]};
+        const variabel = encodeURIComponent(JSON.stringify({rawQuery: "rupiah dolar", product: "Top"}));
+        const respons = {url: () => "https://x.com/i/api/graphql/abc/SearchTimeline?variables=" + variabel,
+                         status: () => 200, headers: () => ({"content-type": "application/json"}), json: async () => jawaban,
+                         request: () => ({method: () => "GET", resourceType: () => "fetch", postData: () => null})};
+        exports.chromium = {launch: async () => ({contexts: () => [], close: async () => {},
+            newContext: async () => ({on: (nama, panggil) => nama === "response" && panggil(respons)})})};
+        """
+        with mock.patch.object(type(self), "PLAYWRIGHT_TIRUAN", tiruan):
+            kode, teks, _ = self.jalankan("""(async () => { const b = await chromium.launch(); await b.newContext();
+                setTimeout(() => console.log(fs.readFileSync("respons.json", "utf8")), 300); })()""")
+        self.assertEqual(kode, 0)
+        self.assertIn("Tab pencarian: Top", teks)
+        for isi in ['"query": "rupiah dolar"', '"product": "Top"', '"__typename": "Baru"', "2 item", "ada masalah"]:
+            self.assertIn(isi, teks)
+        self.assertNotIn("ISI RAHASIA", teks)
 
     def test_alat_macet_difoto_sebelum_batas_waktu(self):
         self.assertTrue(self.jalankan("""(async () => { await chromium.launch();

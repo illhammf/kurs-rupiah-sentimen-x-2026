@@ -5,8 +5,8 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 ## Status saat ini
 
 - **Tahap aktif:** 1. Uji coba crawling
-- **Langkah berikutnya:** Ilham mengecek atribut `name` kolom pertama formulir X dan menyalin ulang token, lalu memutuskan apakah 14 Januari boleh dicoba sekali lagi
-- **Hambatan:** percobaan crawling pertama gagal karena kolom pencarian lanjutan X tidak muncul dalam 60 detik. Penyebab pastinya belum diketahui
+- **Langkah berikutnya:** Ilham memutuskan apakah Tweet Harvest disesuaikan lagi (cookie dan nama respons), lalu apakah 14 Januari boleh dicoba sekali lagi
+- **Hambatan:** X memperbarui situsnya. Formulir sudah teratasi, tetapi permintaan data ke `api.x.com` ditolak (401) dan nama responsnya berubah
 - **Tenggat UAS:** BELUM DIISI
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -25,9 +25,9 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 - [x] Notebook dosen dipindah ke `notebook/`
 
 ### Tahap 1. Uji coba crawling
-- [x] `src/01_crawling.py` dibuat, 24 tes tanpa internet lulus (`tests/test_crawling.py`)
+- [x] `src/01_crawling.py` dibuat, 25 tes tanpa internet lulus (`tests/test_crawling.py`)
 - [ ] Tweet Harvest 2.7.1 berjalan di Node v24 (jika gagal, coba Node v22 seperti notebook dosen). Sudah terpasang, dan Chromium bisa dibuka dengan halaman lokal. Crawling nyata belum dicoba
-- [ ] Uji coba untuk 14 Januari, 4 Juni, dan 9 September (14 Januari dicoba 1 kali: `gagal`. Dua tanggal lain belum dijalankan)
+- [ ] Uji coba untuk 14 Januari, 4 Juni, dan 9 September (14 Januari dicoba 2 kali: `gagal`. Dua tanggal lain belum dijalankan)
 - [ ] Dihitung: jumlah tweet, rentang jam, proporsi berita, dan tab yang dipakai
 - [ ] Pilihan jam A, B, dan C dibandingkan (lihat bagian Keputusan)
 - [ ] ⛔ Query, limit, dan pembagian jam disetujui
@@ -131,6 +131,16 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, Tahap 1 (perbaikan formulir dan percobaan kedua, gagal)
+- Dikerjakan: menyesuaikan formulir baru X lewat preload, membuat tiruan x.com, lalu 1 percobaan 14 Januari dengan browser ditampilkan (izin Ilham). Token diganti Ilham ke akun keduanya.
+- File dibuat atau diubah: `src/perbaiki_formulir.js` (baru), `src/simpan_screenshot.js` (mencatat bentuk respons), `src/01_crawling.py`, `tests/test_crawling.py`, `tests/uji_server_lokal.py` dan `tests/server_lokal/` (baru), `data/mentah/log_crawling.csv`, `PROGRES.md`.
+- Hasil cek lokal: 25 tes lulus. Tweet Harvest asli melawan tiruan x.com: tanpa perbaikan gagal dan tidak ada query terkirim, dengan perbaikan query utuh dan 40 tweet tiruan terbaca.
+- Hasil di X: `gagal`, 0 tweet, 146,2 detik. Formulir terisi, query utuh, tab Latest. Halaman menampilkan akun login, jadi token diterima oleh `x.com`. Namun pencarian dijawab 401 "Could not authenticate you" (kode 32), begitu juga hampir semua permintaan lain ke `api.x.com`.
+- Penyebab 1 (sangat mungkin): Tweet Harvest memasang cookie hanya untuk `x.com`, sedangkan X kini mengambil data dari `api.x.com`. Uji lokal membuktikan cookie seperti itu tidak terkirim ke `api.x.com`, dan terkirim jika domainnya `.x.com`.
+- Penyebab 2 (pasti): nama respons pencarian berubah dari `SearchTimeline` menjadi `SearchByRawQuery`. Tweet Harvest hanya membaca `SearchTimeline`, jadi tweet tetap tidak terbaca walaupun penyebab 1 diperbaiki.
+- Belum diketahui: bentuk respons pencarian yang berhasil, karena yang diterima baru respons error.
+- Berikutnya: ⛔ menunggu keputusan Ilham. Tidak ada percobaan ulang.
 
 ### 2026-12-20, Tahap 1 (mencari screenshot kegagalan)
 - Dikerjakan: mencari screenshot percobaan 14 Januari dan memperbaiki penyimpanannya. X tidak dibuka dan crawling tidak dijalankan.
