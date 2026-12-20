@@ -97,7 +97,7 @@ Sarkasme dilabeli menurut maksudnya. Nilai nada judul terhadap **kondisi rupiah*
 **Pelabelan manual:** 400 judul acak yang tersebar di semua minggu, di `data/bersih/label_ilham.xlsx`. Dilakukan Ilham, **bukan Claude Code**. Lembar label tidak boleh menampilkan tanggal, kurs, atau prediksi model. 100 di antaranya dilabeli orang kedua di `label_pelabel2.xlsx` untuk menghitung Cohen's kappa. Judul yang maknanya sudah dibahas dengan Ilham tidak boleh masuk sampel. Nomor dipasangkan kembali lewat `kunci_label.csv`, yang tidak dibuka saat melabeli.
 
 **Pemilihan model**
-1. Bagi data berlabel menjadi 250 pengembangan dan 150 uji, dengan stratifikasi label.
+1. Keluarkan judul berlabel "buang" dan laporkan jumlahnya. Bagi sisanya menjadi 250 pengembangan dan 150 uji, dengan stratifikasi label.
 2. Bandingkan empat model: Naive Bayes + TF-IDF, SVM + TF-IDF, satu model sentimen bahasa Indonesia siap pakai, dan model kamus. Verifikasi nama, label, dan lisensi model siap pakai di halaman resminya.
    - Model kamus memakai `data/kamus/kamus_sentimen.csv`, dengan cara hitung di `PANDUAN_LABEL.md`. Perannya pembanding dan alat penjelasan, bukan pengganti label manusia.
    - Istilah kamus hanya boleh ditambah dari 250 data pengembangan, tidak dari 150 data uji. Catat setiap perubahan di `PROGRES.md`.
@@ -142,7 +142,7 @@ data/kurs/        data JISDOR. File Excel asli tidak pernah diubah
 data/kamus/       kamus sentimen, satu-satunya isi data/ yang masuk git
 data/bersih/      hasil cleaning, label, sentimen, data mingguan
 notebook/         notebook dosen (referensi) dan notebook analisis
-src/              01_crawling_cnbc.py, 02_kurs_mingguan.py, 02_cleaning.py, 03_lembar_label.py, 03_sentimen.py, 04_mingguan.py, 05_statistik.py, 06_visualisasi.py
+src/              01_crawling_cnbc.py, 02_kurs_mingguan.py, 02_cleaning.py, 03_lembar_label.py, 04_sentimen.py, 05_mingguan.py, 06_statistik.py, 07_visualisasi.py
 hasil/grafik/     PNG 300 dpi
 hasil/tabel/      CSV
 laporan/          laporan akhir
