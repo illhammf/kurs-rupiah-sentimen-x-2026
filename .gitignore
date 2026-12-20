@@ -1,0 +1,5 @@
+.env
+data/
+.venv/
+.github/modernize/
+tweets-data/
