@@ -29,6 +29,7 @@ spek.loader.exec_module(crawling)
 
 TOKEN = "abc123" * 7   # token palsu
 HARI = date(2026, 1, 14)
+QUERY = "rupiah (dolar OR dollar) -filter:links since_time:1768323600 until_time:1768410000"
 
 NPX_TIRUAN = r'''
 import json, os, pathlib, subprocess, sys, time
@@ -70,9 +71,18 @@ elif mode == "timeout":
 
 
 class TesLogika(unittest.TestCase):
-    def test_query_melewati_akhir_bulan(self):
-        self.assertEqual(crawling.buat_query(date(2026, 1, 31)),
-                         "rupiah dolar since:2026-01-31 until:2026-02-01")
+    def test_query_satu_hari_penuh_wib(self):
+        self.assertEqual(crawling.buat_query(HARI), QUERY)
+        for tanggal in [*crawling.TANGGAL_UJI, date(2026, 1, 31), date(2026, 12, 20)]:
+            awal, akhir = [int(bagian.split(":")[1]) for bagian in crawling.buat_query(tanggal).split()[-2:]]
+            self.assertEqual(akhir - awal, 24 * 3600)
+            self.assertEqual(pd.Timestamp(awal, unit="s", tz="Asia/Jakarta"), pd.Timestamp(tanggal, tz="Asia/Jakarta"))
+
+    def test_tweet_di_luar_tanggal_dibuang(self):
+        df = pd.DataFrame({"id_str": ["sebelum", "awal", "akhir", "besok"], "created_at": [
+            "2026-01-13T16:59:59.000Z", "2026-01-13T17:00:00.000Z", "2026-01-14T16:59:59.000Z", "2026-01-14T17:00:00.000Z"]})
+        self.assertEqual(list(crawling.saring_tanggal(df, HARI)["id_str"]), ["awal", "akhir"])
+        self.assertEqual(len(df), 4)   # data asalnya tidak berubah
 
     def test_pengaturan_sesuai_rancangan(self):
         self.assertEqual(crawling.VERSI_HARVEST, "2.7.1")
@@ -94,6 +104,8 @@ class TesLogika(unittest.TestCase):
             ("you have already exceeded the Twitter rate limit", 20, False, "rate_limit"),
             ("Invalid twitter auth token", 0, False, "login_gagal"),
             ("", 5, True, "timeout"),
+            # Dijawab X dengan benar, tetapi memang tidak ada tweet
+            ("Pencarian dijawab X tanpa tweet\nNo tweets found for the search criteria", 0, False, "kosong"),
             # Halaman macet atau diblokir tidak boleh dianggap hari kosong
             ("No tweets found for the search criteria", 0, False, "gagal"),
             # Ada file, tetapi alat tidak pernah melaporkan selesai
@@ -109,17 +121,26 @@ class TesLogika(unittest.TestCase):
 
     def test_ringkas_memakai_wib(self):
         df = pd.DataFrame({
-            "id_str": ["1", "2", "2"], "lang": ["in", "en", "en"],
-            "username": ["detikcom", "budi", "budi"], "full_text": ["a", "b…", "b…"],
-            "created_at": ["2026-06-04T17:00:00.000Z", "2026-06-04T23:30:00.000Z", "2026-06-04T23:30:00.000Z"],
+            "id_str": ["1", "2", "2", "3"], "lang": ["in", "en", "en", "in"],
+            "username": ["detikcom", "budi", "budi", "besok"], "full_text": ["a", "b…", "b…", "c"],
+            "created_at": ["2026-06-04T17:00:00.000Z", "2026-06-04T23:30:00.000Z", "2026-06-04T23:30:00.000Z",
+                           "2026-06-05T17:00:00.000Z"],
         })
-        hasil = crawling.ringkas(df)
+        hasil = crawling.ringkas(df, date(2026, 6, 5))
+        # X bisa mengirim halaman yang sama berkali-kali, jadi yang dihitung tweet unik, bukan baris
+        self.assertEqual((hasil["baris_file"], hasil["tweet_mentah"], hasil["di_luar_tanggal"]), (4, 3, 1))
+        with mock.patch.object(crawling, "LIMIT", 4):
+            self.assertEqual(crawling.ringkas(df, date(2026, 6, 5))["limit_tercapai"], "tidak")
+        with mock.patch.object(crawling, "LIMIT", 3):
+            self.assertEqual(crawling.ringkas(df, date(2026, 6, 5))["limit_tercapai"], "ya")
+        kosong = crawling.ringkas(df, date(2026, 6, 9))
+        self.assertEqual((kosong["tweet_mentah"], kosong["di_luar_tanggal"], kosong["jumlah_tweet"]), (3, 3, 0))
         self.assertEqual(hasil["rentang_jam"], 6.5)
         self.assertEqual(hasil["paling_awal_wib"], "2026-06-05 00:00")
         self.assertEqual(hasil["paling_akhir_wib"], "2026-06-05 06:30")
-        self.assertEqual((hasil["jumlah_tweet"], hasil["jumlah_unik"], hasil["bahasa_indonesia"]), (3, 2, 1))
-        self.assertEqual(hasil["teks_terpotong"], 2)
-        self.assertEqual(hasil["persen_dugaan_media"], 33.3)
+        self.assertEqual((hasil["jumlah_tweet"], hasil["bahasa_indonesia"]), (2, 1))
+        self.assertEqual(hasil["teks_terpotong"], 1)
+        self.assertEqual(hasil["persen_dugaan_media"], 50.0)
 
 
 class TesDenganNpxTiruan(unittest.TestCase):
@@ -218,7 +239,7 @@ class TesDenganNpxTiruan(unittest.TestCase):
         import json
         arg = json.loads(self.catatan.read_text().splitlines()[0])
         self.assertEqual(arg, ["-y", "tweet-harvest@2.7.1", "-o", "tweet_2026-01-14",
-                               "-s", "rupiah dolar since:2026-01-14 until:2026-01-15",
+                               "-s", QUERY,
                                "--tab", "LATEST", "-l", "40", "--token", TOKEN])
 
     def test_token_tidak_bocor(self):
@@ -304,13 +325,14 @@ class TesDenganNpxTiruan(unittest.TestCase):
         with contextlib.redirect_stdout(layar):
             kode = crawling.main(["--cek", "--tanggal", "2026-06-04", "2026-01-14"])
         self.assertEqual(kode, 0)
-        self.assertIn("rupiah dolar since:2026-06-04 until:2026-06-05", layar.getvalue())
+        self.assertIn(QUERY, layar.getvalue())
+        self.assertIn("X tidak dibuka", layar.getvalue())
         self.assertFalse(self.catatan.exists())
 
     def test_ringkasan_tidak_menimpa_keputusan_akun(self):
         pd.DataFrame({
             "id_str": ["1", "2"], "lang": ["in", "in"], "username": ["detikcom", "budi"], "full_text": ["a", "b"],
-            "created_at": ["2026-01-14T17:00:00.000Z", "2026-01-14T23:30:00.000Z"],
+            "created_at": ["2026-01-13T17:00:00.000Z", "2026-01-13T23:30:00.000Z"],
         }).to_csv(self.mentah / "tweet_2026-01-14.csv", index=False)
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(crawling.main(["--ringkas"]), 0)

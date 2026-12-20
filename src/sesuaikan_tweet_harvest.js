@@ -117,7 +117,14 @@ function sesuaikanHalaman(halaman) {
   halaman.on("response", (respons) => {
     giliran = giliran.then(async () => {
       const lama = await bacaPencarian(respons);
-      if (lama) antrean.push({ url: () => respons.url(), json: async () => lama, text: async () => JSON.stringify(lama) });
+      if (!lama) return;
+      // Halaman kosong tidak diteruskan, karena Tweet Harvest akan menulis baris kosong ke CSV.
+      // Tandanya dipakai 01_crawling.py untuk membedakan hari sepi dari kegagalan.
+      if (!lama.data.search_by_raw_query.search_timeline.timeline.instructions[0].entries.length) {
+        if (!tidakDikenal) console.log("Pencarian dijawab X tanpa tweet");
+        return;
+      }
+      antrean.push({ url: () => respons.url(), json: async () => lama, text: async () => JSON.stringify(lama) });
     });
   });
   // Tweet Harvest menunggu 1,5 detik, lalu memanggil fungsi ini lagi. Panggilan lama harus

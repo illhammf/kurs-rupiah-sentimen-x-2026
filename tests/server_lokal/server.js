@@ -5,6 +5,8 @@
 //   tombol       Enter tidak berfungsi, hanya tombol Cari
 //   tab_top      hasil pencarian terbuka di tab Top
 //   bentuk_2026  struktur asli X per 20 Desember 2026, hanya 2 halaman dan datang berdekatan
+//   sedikit      7 tweet di halaman pertama, halaman berikutnya kosong
+//   kosong       dijawab 200, tetapi tidak ada tweet sama sekali
 //   putar_ulang  memutar ulang file Mentah-*.json (awalan file di argumen ketiga)
 //   bentuk_geser tweet sama, tetapi letaknya di respons berpindah
 //   bentuk_asing isi tweet memakai nama kolom yang tidak dikenal
@@ -56,7 +58,7 @@ function tweet(i) {
   const id = String(2011234567890123000n + BigInt(i));
   return { entryId: `tweet-${id}`, content: { itemContent: { tweet_results: { result: { __typename: "Tweet",
     core: { user_results: { result: { core: { screen_name: `akun${i}`, name: "Nama" }, legacy: { location: "" } } } },
-    legacy: { id_str: id, created_at: "Wed Jan 14 20:00:00 +0000 2026", full_text: `Contoh rupiah dolar ${i}`, lang: "in",
+    legacy: { id_str: id, created_at: "Wed Jan 14 10:00:00 +0000 2026", full_text: `Contoh rupiah dolar ${i}`, lang: "in",
       user_id_str: "1", conversation_id_str: id, favorite_count: 0, retweet_count: 0, reply_count: 0, quote_count: 0,
       entities: {} } } } } } };
 }
@@ -68,7 +70,7 @@ function tweet2026(i) {
     tweet_results: { rest_id: id, result: { __typename: "Tweet", rest_id: id,
       core: { user_results: { result: { rest_id: "77", core: { screen_name: `akun${i}`, name: "Nama" }, location: { location: "Bandung" } } } },
       counts: { favorite_count: 5, quote_count: 1, reply_count: 2, retweet_count: 3 },
-      details: { created_at_ms: Date.UTC(2026, 0, 14, 20), full_text: i === 1 ? "Teks panjang leng…" : `Contoh rupiah dolar ${i}` },
+      details: { created_at_ms: Date.UTC(2026, 0, 14, 10), full_text: i === 1 ? "Teks panjang leng…" : `Contoh rupiah dolar ${i}` },
       legacy: { conversation_id_str: id, lang: "in", entities: {} },
       media_entities2: i === 2 ? [{ media_url_https: "https://pbs.twimg.com/a.jpg" }] : [],
       ...(i === 1 && { note_tweet: panjang }),
@@ -78,8 +80,9 @@ function tweet2026(i) {
 }
 function jawaban(ke) {
   if (skenario === "putar_ulang") return JSON.parse(fs.readFileSync(`${awalanMentah}_${ke + 1}.json`, "utf8")).data;
-  if (skenario === "bentuk_2026") return { data: { search_by_raw_query: { search_timeline: { timeline: { instructions: [
-    { __typename: "TimelineAddEntries", entries: [...Array.from({ length: 20 }, (_, i) => tweet2026(ke * 20 + i)),
+  const jumlah = { bentuk_2026: 20, sedikit: ke === 0 ? 7 : 0, kosong: 0 }[skenario];
+  if (jumlah !== undefined) return { data: { search_by_raw_query: { search_timeline: { timeline: { instructions: [
+    { __typename: "TimelineAddEntries", entries: [...Array.from({ length: jumlah }, (_, i) => tweet2026(ke * 20 + i)),
       { entry_id: "cursor-bottom", content: { __typename: "TimelineTimelineCursor", value: "x" } }] }] } } } } };
   const daftar = Array.from({ length: 20 }, (_, i) => tweet(ke * 20 + i));
   if (skenario === "bentuk_geser") return { data: { search: { timeline_v3: { __typename: "TimelineV3", items: [

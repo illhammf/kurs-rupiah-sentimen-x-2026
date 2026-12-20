@@ -1,6 +1,6 @@
 """Uji Tweet Harvest ASLI melawan tiruan x.com di komputer ini. X tidak dibuka, token palsu.
 
-Tidak ikut "unittest discover" karena butuh Chromium dan sekitar 90 detik.
+Tidak ikut "unittest discover" karena butuh Chromium dan sekitar 3 menit.
 Jalankan: .\\.venv\\Scripts\\python.exe tests\\uji_server_lokal.py            (semua)
           .\\.venv\\Scripts\\python.exe tests\\uji_server_lokal.py enter ditolak   (pilihan)
 """
@@ -11,13 +11,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
 SINI = Path(__file__).resolve().parent
 SERVER = SINI / "server_lokal"
-QUERY = "rupiah dolar since:2026-01-14 until:2026-01-15"
+QUERY = "rupiah (dolar OR dollar) -filter:links since_time:1768323600 until_time:1768410000"
 
 # nama: (skenario server, memakai penyesuaian, status yang diharapkan)
 KASUS = {
@@ -26,6 +27,8 @@ KASUS = {
     "tombol": ("tombol", True, "berhasil"),
     "tab_top": ("tab_top", True, "pindah_top"),
     "bentuk_2026": ("bentuk_2026", True, "berhasil"),
+    "sedikit": ("sedikit", True, "berhasil"),
+    "kosong": ("kosong", True, "kosong"),
     "bentuk_geser": ("bentuk_geser", True, "berhasil"),
     "bentuk_asing": ("bentuk_asing", True, "gagal"),
     "ditolak": ("ditolak", True, "login_gagal"),
@@ -56,7 +59,9 @@ def jalankan(nama, sertifikat, akar):
         if arah.stdout.strip() != "SERVER LOKAL":   # jangan lanjut jika browser bisa keluar ke internet
             raise SystemExit("Browser tidak terarah ke server lokal: " + arah.stdout + arah.stderr)
         token = "palsu" * 8
+        mulai = time.time()
         status, jumlah, output = crawling.crawl_tanggal(date(2026, 1, 14), token)
+        durasi = round(time.time() - mulai)
     finally:
         server.kill()
     query = [json.loads(b[6:]) for b in server.stdout.read().splitlines() if b.startswith("QUERY ")]
@@ -64,7 +69,7 @@ def jalankan(nama, sertifikat, akar):
     semua_teks = output + "".join(f.read_text(encoding="utf-8") for f in (akar / "tweets-data").glob("*.json"))
     hasil = list(crawling.FOLDER_MENTAH.glob("tweet_*.csv"))
     tweet = crawling.baca_csv(hasil[0]).to_dict("records") if hasil else []
-    print(json.dumps({"tweet": tweet, "status": status, "jumlah": jumlah, "query": query, "output": output[-1500:],
+    print(json.dumps({"tweet": tweet, "status": status, "jumlah": jumlah, "durasi": durasi, "query": query, "output": output[-1500:],
                       "screenshot": len(list((akar / "tweets-data").glob("Error-*.png"))),
                       "mentah": len(mentah), "mentah_berisi_data": all("data" in json.loads(m) for m in mentah),
                       "token_bocor": token in semua_teks}))
@@ -74,7 +79,7 @@ def isi_2026_benar(tweet):
     """Semua kolom terbaca dari tempat barunya, dan kedua halaman tidak ada yang terlewat."""
     if len({t["id_str"] for t in tweet}) != 40:
         return False
-    umum = {"created_at": "2026-01-14T20:00:00.000Z", "lang": "in", "username": "akun0", "user_id_str": "77",
+    umum = {"created_at": "2026-01-14T10:00:00.000Z", "lang": "in", "username": "akun0", "user_id_str": "77",
             "favorite_count": "5", "retweet_count": "3", "reply_count": "2", "quote_count": "1", "location": "Bandung",
             "id_str": "2011234567890123000", "full_text": "Contoh rupiah dolar 0"}
     return (all(tweet[0][k] == v for k, v in umum.items())
@@ -121,8 +126,10 @@ def main(pilihan):
         lulus = hasil["status"] == harapan and query_benar and mentah_benar and not hasil["token_bocor"]
         if nama == "bentuk_2026":
             lulus = lulus and isi_2026_benar(hasil["tweet"])
+        if nama in ("sedikit", "kosong"):   # harus selesai sendiri, jauh sebelum batas 5 menit
+            lulus = lulus and hasil["jumlah"] == (7 if nama == "sedikit" else 0) and hasil["durasi"] < 240
         gagal += not lulus
-        print(f"{'LULUS' if lulus else 'GAGAL'}  {nama}: status={hasil['status']}, tweet={hasil['jumlah']}, "
+        print(f"{'LULUS' if lulus else 'GAGAL'}  {nama}: status={hasil['status']}, tweet={hasil['jumlah']}, {hasil['durasi']} detik, "
               f"query diterima server={sorted(set(hasil['query'])) or 'tidak ada'}, file mentah={hasil['mentah']}, screenshot={hasil['screenshot']}, token bocor={hasil['token_bocor']}")
         if not lulus:
             print(hasil["output"])

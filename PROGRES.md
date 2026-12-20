@@ -5,8 +5,8 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 ## Status saat ini
 
 - **Tahap aktif:** 1. Uji coba crawling
-- **Langkah berikutnya:** ⛔ Ilham memutuskan cara menangani akun media dan batas tanggal (lihat Keputusan), lalu apakah 14 Januari boleh dicoba sekali lagi
-- **Hambatan:** 401 sudah hilang dan tweet sudah bisa dibaca. Masalahnya kini isi hasil: hampir semua tweet berasal dari akun media, dan sebagian berada di luar tanggal yang diminta
+- **Langkah berikutnya:** ⛔ Ilham memeriksa `data/bersih/uji_coba_tinjauan.csv`, lalu memutuskan cara menambah tweet pada hari sepi
+- **Hambatan:** crawling sudah berjalan, tetapi pada hari sepi tweet pengguna yang sesuai topik hanya 3–4 per hari, jauh di bawah target 20
 - **Tenggat UAS:** BELUM DIISI
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -26,9 +26,9 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 ### Tahap 1. Uji coba crawling
 - [x] `src/01_crawling.py` dibuat, 26 tes tanpa internet lulus (`tests/test_crawling.py`)
-- [ ] Tweet Harvest 2.7.1 berjalan di Node v24 (jika gagal, coba Node v22 seperti notebook dosen). Pencarian di X sudah dijawab dengan 40 tweet, tetapi pembacanya baru diperbaiki sesudah itu. Satu proses utuh di X belum terbukti berhasil
-- [ ] Uji coba untuk 14 Januari, 4 Juni, dan 9 September (14 Januari dicoba 3 kali: `gagal` di log, tetapi 40 tweet dari percobaan ke-3 terbaca offline. Dua tanggal lain belum dijalankan)
-- [ ] Dihitung: jumlah tweet, rentang jam, proporsi berita, dan tab yang dipakai (baru 14 Januari)
+- [x] Tweet Harvest 2.7.1 berjalan di Node v24 (jika gagal, coba Node v22 seperti notebook dosen). Berhasil di X untuk 3 tanggal, dengan dua file penyesuaian di `src/`
+- [x] Uji coba untuk 14 Januari, 4 Juni, dan 9 September (ketiganya `berhasil` dengan query baru)
+- [x] Dihitung: jumlah tweet, rentang jam, proporsi berita, dan tab yang dipakai (`hasil/tabel/uji_coba_crawling.csv` dan `uji_coba_tinjauan.csv`)
 - [ ] Pilihan jam A, B, dan C dibandingkan (lihat bagian Keputusan)
 - [ ] ⛔ Query, limit, dan pembagian jam disetujui
 
@@ -100,25 +100,28 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Topik kurs rupiah dan sentimen pengguna X | Ramai dibahas, punya data angka, cocok untuk korelasi dan regresi | Disetujui |
 | 2026-12-20 | Cakupan sepanjang 2026 | Permintaan Ilham, lebih lengkap dari Mei–Juni | Disetujui |
 | 2026-12-20 | Tiga sentimen: positif, netral, negatif | Permintaan Ilham | Disetujui |
-| 2026-12-20 | Query tanpa `lang:id` dan `-filter:links` | Query lama menghasilkan nol, query sederhana berhasil | Disetujui |
+| 2026-12-20 | Query tanpa `lang:id` dan `-filter:links` | Query lama menghasilkan nol, query sederhana berhasil | Diganti sebagian: `-filter:links` kini dipakai, `lang:id` tetap tidak |
 | 2026-12-20 | Unit mingguan, 5 Januari–20 Desember, n = 50 | Persentase lebih stabil daripada harian | Usulan |
 | 2026-12-20 | Skor sentimen = % positif − % negatif | Tiga persentase saling bergantung | Usulan |
 | 2026-12-20 | 400 tweet dilabeli manual, 250 pengembangan dan 150 uji | Kinerja model perlu dibandingkan dengan penilaian manusia | Usulan |
 | 2026-12-20 | Notebook analisis dibuat terpisah, notebook dosen tidak diubah | Notebook dosen tetap menjadi referensi sesuai `CLAUDE.md` bagian 8 | Usulan |
 | 2026-12-20 | Uji statistik di notebook baru berjalan jika minimal 30 minggu lengkap | Mencegah kesimpulan dari data uji coba. Angka 30 adalah batas kerja | Usulan |
 | 2026-12-20 | Kurs memakai JISDOR | Kurs referensi resmi Bank Indonesia | Usulan |
-| 2026-12-20 | Akun media besar dikecualikan di query dengan `-from:`, daftarnya sama untuk semua tanggal | Pada 14 Januari sekitar 36 dari 40 tweet berasal dari media, jadi target 20 tweet pengguna per hari tidak tercapai. Kata kunci tidak berubah. Belum diuji di X | Usulan |
-| 2026-12-20 | Tanggal tweet ditentukan dari `created_at` (UTC), dan tweet di luar tanggal pencarian dibuang | 16 dari 40 tweet hasil pencarian 14 Januari ternyata bertanggal 15 Januari UTC | Usulan |
+| 2026-12-20 | Akun media besar dikecualikan di query dengan `-from:`, daftarnya sama untuk semua tanggal | Pada 14 Januari sekitar 36 dari 40 tweet berasal dari media, jadi target 20 tweet pengguna per hari tidak tercapai. Kata kunci tidak berubah. Belum diuji di X | Ditolak, diganti `-filter:links` |
+| 2026-12-20 | Tweet di luar tanggal pencarian dibuang berdasarkan `created_at` | 16 dari 40 tweet hasil pencarian 14 Januari ternyata bertanggal 15 Januari UTC | Disetujui |
+| 2026-12-20 | Query menjadi `rupiah (dolar OR dollar) -filter:links since_time:<awal> until_time:<akhir>` | Ejaan "dollar" ikut terjaring. `-filter:links` mengurangi akun media: 14 Januari dari sekitar 36 dari 40 menjadi 9 dari 15. Risikonya, tweet pengguna yang bertautan ikut hilang | Disetujui |
+| 2026-12-20 | Satu hari = 00.00 WIB sampai sebelum 00.00 WIB berikutnya, ditulis dalam detik Unix | `since:` dan `until:` meloloskan tweet hari lain. Dengan detik Unix, 0 dari 66 tweet berada di luar tanggal. Hari WIB juga cocok dengan tanggal kurs | Disetujui |
 
 ### Pilihan pembagian jam (Usulan, menunggu data uji coba)
 
 | Pilihan | Cara | Jumlah pencarian | Kelebihan | Kekurangan |
 |---|---|---|---|---|
-| A | 1 pencarian per hari, seperti rencana awal | 250 | Paling sederhana | Tweet bisa menumpuk di dini hari sampai pagi WIB |
+| A | 1 pencarian per hari, seperti rencana awal | 250 | Paling sederhana | Pada hari ramai, tweet menumpuk di malam hari WIB |
 | B | 1 pencarian per hari, jendela jam bergilir menurut hari. Contoh: Senin pagi, Selasa siang, Rabu sore, Kamis malam, Jumat pagi. Polanya sama setiap minggu | 250 | Satu minggu mencakup beberapa waktu tanpa menambah pencarian | Pengaruh hari dan jam tercampur. Jika satu hari gagal, satu jendela hilang dari minggu itu |
 | C | 2 jendela per hari | 500 | Setiap hari punya dua waktu berbeda | Pencarian dua kali lipat, risiko rate limit lebih besar |
 
 - Yang dibandingkan: rentang jam, jumlah tweet bersih, dan durasi per pencarian (kolom `durasi_detik` di `log_crawling.csv`).
+- Hasil uji coba A dengan query baru: 14 Januari 16,8 jam, 9 September 19,3 jam, dan 4 Juni 5,7 jam (18.06–23.48 WIB). Jadi penumpukan jam hanya terjadi pada hari ramai. Pada dua hari sepi, limit 40 tidak tercapai, sehingga membagi jam atau menaikkan limit tidak menambah tweet.
 - Uji coba A (3 pencarian) belum cukup untuk menilai B dan C. Jika A terbukti menumpuk, diperlukan pencarian tambahan dengan `since_time:` dan `until_time:` pada tanggal yang sama. Skrip belum mendukungnya, dan pelaksanaannya menunggu izin Ilham.
 
 ## Log kerja
@@ -133,6 +136,23 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, Tahap 1 (query baru, uji coba tiga tanggal berhasil)
+- Dikerjakan: mengganti query dan batas hari ke WIB, menambah penyaring tanggal, lalu 3 pencarian di X (izin Ilham, limit 40, browser ditampilkan). Crawling penuh belum dimulai.
+- File dibuat atau diubah: `src/01_crawling.py`, `src/sesuaikan_tweet_harvest.js`, tes dan server lokal, `notebook/analisis_kurs_sentimen_2026.ipynb` (query, hari WIB, hitungan tweet unik, keluaran lama dikosongkan), `CLAUDE.md` bagian 4, `PROGRES.md`. Baru: 3 file `tweet_*.csv` di `data/mentah/`, `uji_coba_tinjauan.csv` dan `uji_coba_akun.csv` di `data/bersih/`, `uji_coba_crawling.csv` dan `uji_coba_tinjauan.csv` di `hasil/tabel/`.
+- Hasil cek: 27 tes dan 12 skenario server lokal lulus, Run All notebook tanpa error. Di X, ketiga pencarian memakai tab Latest, query diterima utuh, dan 0 tweet di luar tanggal. Token tidak ditemukan di file JSON yang tersimpan, dan tidak ada proses yang tertinggal.
+
+| Tanggal | Tweet unik | Akun media | Perusahaan atau promosi | Di luar topik | Ragu | Pengguna sesuai topik | Rentang WIB | Limit 40 tercapai |
+|---|---|---|---|---|---|---|---|---|
+| 14 Januari | 15 | 9 | 1 | 1 | 0 | **4** | 00.10–17.00 | Tidak |
+| 4 Juni | 40 | 2 | 2 | 2 | 7 | **27** | 18.06–23.48 | Ya |
+| 9 September | 11 | 0 | 2 | 5 | 1 | **3** | 04.07–23.27 | Tidak |
+
+- Pengelompokan dibuat Claude Code dengan membaca setiap tweet, dan belum dicek Ilham. Koreksi ditulis di kolom `koreksi_ilham`.
+- Masalah utama: jika hari sepi menghasilkan 3–4 tweet, satu minggu (5 hari) hanya sekitar 15–20 tweet, di bawah batas 60 di `CLAUDE.md` bagian 7. Ini perkiraan dari dua hari saja.
+- Catatan: pada hari sepi, X mengirim halaman yang sama berkali-kali. Kolom `jumlah_tweet` di `log_crawling.csv` menghitung baris (45, 40, 44), bukan tweet unik (15, 40, 11). Duplikatnya dibuang saat cleaning.
+- Belum masuk `HASIL.md`, karena masih uji coba dan harus diulang jika query berubah lagi.
+- Berikutnya: ⛔ menunggu keputusan Ilham.
 
 ### 2026-12-20, Tahap 1 (perbaikan cookie dan percobaan ketiga, tweet terbaca offline)
 - Dikerjakan: memperbaiki cookie dan nama respons lewat preload, lalu 1 percobaan 14 Januari dengan browser ditampilkan (izin Ilham). Respons mentah disimpan, dan pembacanya diperbaiki dari file itu tanpa membuka X lagi.

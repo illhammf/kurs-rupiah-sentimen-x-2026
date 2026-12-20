@@ -16,7 +16,7 @@ import subprocess
 import sys
 import threading
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -30,7 +30,10 @@ FOLDER_TABEL = ROOT / "hasil" / "tabel"
 PENYESUAIAN_HARVEST = Path(__file__).resolve().with_name("sesuaikan_tweet_harvest.js")
 PENYIMPAN_SCREENSHOT = Path(__file__).resolve().with_name("simpan_screenshot.js")
 
-KATA_KUNCI = "rupiah dolar"      # harus sama untuk semua tanggal
+# Harus sama untuk semua tanggal. "-filter:links" mengurangi akun media, karena tweet berita
+# sering memuat tautan. Tweet pengguna yang bertautan ikut hilang, tetapi tweet bergambar tetap muncul.
+KATA_KUNCI = "rupiah (dolar OR dollar) -filter:links"
+WIB = timezone(timedelta(hours=7))
 TANGGAL_UJI = [date(2026, 1, 14), date(2026, 6, 4), date(2026, 9, 9)]
 LIMIT = 40
 VERSI_HARVEST = "2.7.1"          # dikunci supaya hasil bisa diulang
@@ -45,9 +48,23 @@ STATUS_AMAN = {"berhasil", "kosong", "pindah_top"}
 POLA_MEDIA = r"news|berita|media|radio|tv|com$|_co|detik|kompas|tempo|cnn|cnbc|antara|tribun|kumparan|kontan|bisnis"
 
 
+def rentang_waktu(tanggal):
+    """Satu hari WIB: dari 00.00 sampai sebelum 00.00 hari berikutnya."""
+    awal = datetime(tanggal.year, tanggal.month, tanggal.day, tzinfo=WIB)
+    return awal, awal + timedelta(days=1)
+
+
 def buat_query(tanggal):
-    # "until" tidak ikut dihitung oleh X, jadi isinya satu hari setelah "since"
-    return f"{KATA_KUNCI} since:{tanggal} until:{tanggal + timedelta(days=1)}"
+    # Detik Unix dipakai karena since:/until: terbukti meloloskan tweet dari hari lain
+    awal, akhir = rentang_waktu(tanggal)
+    return f"{KATA_KUNCI} since_time:{int(awal.timestamp())} until_time:{int(akhir.timestamp())}"
+
+
+def saring_tanggal(df, tanggal):
+    """Buang tweet di luar hari WIB yang diminta. File di data/mentah/ tetap utuh."""
+    awal, akhir = rentang_waktu(tanggal)
+    waktu = pd.to_datetime(df["created_at"], utc=True)
+    return df[(waktu >= awal) & (waktu < akhir)]
 
 
 def sensor(teks, token):
@@ -72,9 +89,9 @@ def tentukan_status(output, jumlah_baris, lewat_waktu):
     if jumlah_baris > 0 and "done scrolling" in teks:
         # "Tab pencarian" ditulis simpan_screenshot.js dari permintaan yang benar-benar dikirim ke X
         return "pindah_top" if pindah_tab or "tab pencarian: top" in teks else "berhasil"
-    # Alat hanya pindah tab jika X benar-benar menulis "No results". Tanpa tanda itu,
-    # hasil kosong bisa berarti halaman macet atau diblokir, bukan hari yang sepi.
-    if jumlah_baris == 0 and pindah_tab:
+    # "Dijawab X tanpa tweet" ditulis sesuaikan_tweet_harvest.js jika X menjawab dengan benar.
+    # Tanpa tanda itu, hasil kosong bisa berarti halaman macet atau diblokir, bukan hari yang sepi.
+    if jumlah_baris == 0 and (pindah_tab or "dijawab x tanpa tweet" in teks):
         return "kosong"
     return "gagal"
 
@@ -225,12 +242,23 @@ def crawl_semua(daftar_tanggal):
     return True
 
 
-def ringkas(df):
+def ringkas(df, tanggal):
     """Ukuran untuk menilai apakah hasil satu tanggal layak dipakai."""
+    # X bisa mengirim halaman yang sama berkali-kali, jadi yang dihitung tweet unik, bukan baris
+    baris, df = len(df), df.drop_duplicates("id_str")
+    mentah, df = len(df), saring_tanggal(df, tanggal)
+    awal = {
+        "baris_file": baris,
+        "tweet_mentah": mentah,
+        "limit_tercapai": "ya" if mentah >= LIMIT else "tidak",
+        "di_luar_tanggal": mentah - len(df),
+        "jumlah_tweet": len(df),     # ukuran di bawahnya dihitung dari tweet yang tanggalnya sesuai
+    }
+    if df.empty:
+        return awal
     waktu = pd.to_datetime(df["created_at"], utc=True).dt.tz_convert("Asia/Jakarta")
     return {
-        "jumlah_tweet": len(df),
-        "jumlah_unik": df["id_str"].nunique(),
+        **awal,
         "bahasa_indonesia": int(df["lang"].isin(["in", "id"]).sum()),
         "paling_awal_wib": waktu.min().strftime("%Y-%m-%d %H:%M"),
         "paling_akhir_wib": waktu.max().strftime("%Y-%m-%d %H:%M"),
@@ -248,8 +276,8 @@ def tulis_ringkasan():
             file = FOLDER_MENTAH / f"tweet_{tanggal}{akhiran}.csv"
             if file.exists():
                 df = baca_csv(file)
-                baris.append({"tanggal": str(tanggal), "tab": tab, **ringkas(df)})
-                semua.append(df)
+                baris.append({"tanggal": str(tanggal), "tab": tab, **ringkas(df, tanggal)})
+                semua.append(saring_tanggal(df.drop_duplicates("id_str"), tanggal))
     if not baris:
         print("BELUM ADA hasil uji coba di data/mentah/.")
         return False

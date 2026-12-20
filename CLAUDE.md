@@ -57,15 +57,16 @@ Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal
 
 ## 4. Crawling
 
-- Query dasar: `rupiah dolar since:YYYY-MM-DD until:YYYY-MM-DD`, dengan `until` satu hari setelah `since`.
+- Query dasar: `rupiah (dolar OR dollar) -filter:links since_time:<awal> until_time:<akhir>`, dengan waktu dalam detik Unix.
+- **Jangan pakai `since:` dan `until:`.** Pada uji coba 14 Januari, 16 dari 40 tweet ternyata bertanggal hari berikutnya.
 - **Jangan tambahkan `lang:id`.** Digabung dengan tanggal, hasilnya pernah kosong. Saring bahasa lewat kolom `lang` saat cleaning.
-- **Jangan tambahkan `-filter:links`.** Tweet bergambar ikut terbuang.
+- **Pertahankan `-filter:links`.** Tujuannya mengurangi akun media, yang tweetnya sering bertautan. Tweet bergambar tetap muncul (32 dari 66 tweet uji coba), tetapi tweet pengguna yang bertautan ikut hilang. Jangan memakai daftar `-from:` di query.
 - Kata kunci harus sama untuk semua tanggal. Jika diubah, ulangi semua tanggal. Hindari kata bermuatan seperti "anjlok".
 - Skrip utama Python (`src/`), memanggil Tweet Harvest versi **2.7.1** lewat `subprocess`. Jangan pakai `@latest` agar hasil bisa diulang.
 
 Contoh bentuk perintah:
 ```
-npx -y tweet-harvest@2.7.1 -o "tweet_2026-06-04" -s "rupiah dolar since:2026-06-04 until:2026-06-05" --tab LATEST -l 40 --token <dari .env>
+npx -y tweet-harvest@2.7.1 -o "tweet_2026-06-04" -s "rupiah (dolar OR dollar) -filter:links since_time:1780506000 until_time:1780592400" --tab LATEST -l 40 --token <dari .env>
 ```
 
 **Perilaku Tweet Harvest yang harus ditangani**
@@ -75,7 +76,7 @@ npx -y tweet-harvest@2.7.1 -o "tweet_2026-06-04" -s "rupiah dolar since:2026-06-
 - Jumlah tweet bisa melebihi limit karena disimpan per halaman.
 - Baca semua kolom ID sebagai teks, jangan sebagai angka.
 
-**Zona waktu:** tanggal pencarian X memakai UTC, jadi satu hari pencarian = 07.00 WIB sampai 06.59 WIB hari berikutnya. Tentukan minggu berdasarkan tanggal pencarian, dan simpan juga `created_at` dalam WIB.
+**Zona waktu:** satu hari pencarian = 00.00 WIB sampai sebelum 00.00 WIB hari berikutnya. Contoh 14 Januari: `since_time:1768323600 until_time:1768410000`. Tetap periksa `created_at` dan buang tweet di luar rentang itu saat data dibaca, tanpa mengubah file di `data/mentah/`. Tentukan minggu berdasarkan tanggal pencarian, dan simpan juga `created_at` dalam WIB.
 
 **Risiko bias jam:** tab LATEST mengambil tweet paling akhir. Pada hari ramai, 40 tweet bisa berasal dari satu atau dua jam saja. Pada uji coba, ukur rentang jamnya. Jika kurang dari 6 jam, usulkan pembagian jendela waktu dengan `since_time:` dan `until_time:`.
 
