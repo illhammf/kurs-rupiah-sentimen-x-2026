@@ -69,7 +69,7 @@ Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal
 - `robots.txt` situs itu mengizinkan semua halaman untuk program umum. Disclaimer-nya hanya mengizinkan pemakaian pribadi nonkomersial, jadi daftar judul tidak disebarkan dan sumbernya selalu disebut.
 - Jangan mengambil data lagi tanpa izin Ilham pada sesi itu.
 
-**Sumber lama, hanya dokumentasi dan jangan dijalankan:** X (`docs/crawling-x.md`), YouTube (`docs/rencana-youtube.md`), dan GDELT (`docs/rencana-gdelt.md`). Jangan memakai API berbayar atau berganti akun.
+**Sumber lama (X, YouTube, GDELT) sudah dihentikan, dan filenya dihapus.** Alasannya ada di `docs/riwayat-sumber-data.md`. Jangan dihidupkan lagi, jangan memakai API berbayar, dan jangan berganti akun.
 
 ## 5. Cleaning
 
@@ -162,7 +162,7 @@ presentasi/       PPT dan catatan bicara
 - **Jangan mengarang** data, label, hasil uji, atau referensi. Tulis "BELUM ADA" jika datanya belum tersedia.
 - Setiap angka di laporan dan PPT harus berasal dari file di `hasil/` yang dibuat oleh skrip.
 - Label grafik harus berasal dari data, bukan diketik manual.
-- Jangan menampilkan, mencetak, atau menulis `X_AUTH_TOKEN` atau `YOUTUBE_API_KEY` ke log, kode, atau notebook. Isinya hanya ada di `.env`.
+- Jangan menampilkan, mencetak, atau menulis isi `.env` ke log, kode, atau notebook. Isinya tidak dipakai lagi oleh proyek ini.
 - Jangan menyebarkan daftar judul lengkap. Di laporan dan PPT cukup beberapa contoh, dengan sumber CNBC Indonesia.
 - Jangan commit, push, atau menghapus data tanpa diminta.
 

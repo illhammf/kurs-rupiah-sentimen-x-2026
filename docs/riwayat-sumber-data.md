@@ -59,4 +59,4 @@ Program peneliti YouTube bisa menjadi jalan keluar, tetapi lama peninjauannya ti
 - Baca aturan pemakaian sebelum menulis skrip.
 - Tetapkan batas kelayakan data sebelum melihat hasilnya.
 
-Rencana dan skrip lama bisa dilihat di riwayat git, commit `7746286`.
+Rencana dan skrip lama bisa dilihat di riwayat git, commit `7746286`. Data tweet uji coba tidak pernah masuk git dan sudah dihapus permanen pada 20 Desember 2026.

@@ -9,7 +9,7 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 ## Status saat ini
 
 - **Tahap aktif:** 3. Pengambilan penuh CNBC Indonesia (72 halaman tersimpan, perkiraan akhir di halaman 215 sampai 231)
-- **Langkah berikutnya:** ⛔ (1) Ilham menjawab "hapus" untuk membersihkan sisa jalur X, YouTube, dan GDELT. (2) Pengambilan dilanjutkan dari halaman 73 setelah Ilham mengizinkan, tidak pada malam 20 Desember. Cleaning resmi menunggu perintah Ilham
+- **Langkah berikutnya:** ⛔ pengambilan dilanjutkan dari halaman 73 setelah Ilham mengizinkan, tidak pada malam 20 Desember. Cleaning resmi menunggu perintah Ilham
 - **Hambatan:** koneksi ditutup server 3 kali dalam satu malam (halaman 24, 65, dan 73), jadi pengambilan berhenti sesuai syarat Ilham. Data mencakup 19 Agustus sampai 19 Desember 2026, yaitu 17 minggu (34 sampai 50), di bawah syarat 30 minggu
 - **Tenggat UAS:** sekitar 3 Januari 2027
 - **Tanggal presentasi:** BELUM DIISI
@@ -37,26 +37,15 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 - [x] `.venv` dibuat dan library dasar terpasang
 - [x] Node.js tersedia (v24.21.0)
 - [x] Query diuji manual di X untuk 14 Januari, 4 Juni, dan 9 September: ada hasil
-- [x] Library tambahan terpasang (`scikit-learn`, `python-dotenv`), `requirements.txt` dibuat
-- [x] `.env` berisi `X_AUTH_TOKEN`, dan `.env` sudah masuk `.gitignore` (hanya dicek tidak kosong, keabsahan token belum terbukti)
+- [x] Library tambahan terpasang (`scikit-learn`), `requirements.txt` dibuat
+- [x] `.env` sudah masuk `.gitignore`. Isinya tidak dipakai lagi sejak jalur X dan YouTube dihapus
 - [x] Notebook dosen dipindah ke `notebook/`
 
 ### Tahap 1. Uji coba crawling
-- [x] `src/01_crawling.py` dibuat, 26 tes tanpa internet lulus (`tests/test_crawling.py`)
-- [x] Tweet Harvest 2.7.1 berjalan di Node v24 (jika gagal, coba Node v22 seperti notebook dosen). Berhasil di X untuk 3 tanggal, dengan dua file penyesuaian di `src/`
-- [x] Uji coba untuk 14 Januari, 4 Juni, dan 9 September (ketiganya `berhasil` dengan query baru)
-- [x] Dihitung: jumlah tweet, rentang jam, proporsi berita, dan tab yang dipakai (`hasil/tabel/uji_coba_crawling.csv` dan `uji_coba_tinjauan.csv`)
-- [ ] ~~Uji coba per minggu di X~~ Dihentikan (12–18 Januari `berhasil`. 7–13 September terhenti karena akun dikunci, hanya 20 tweet dari hari Minggu)
-- [ ] ~~Pilihan jam A, B, dan C dibandingkan~~ Dihentikan bersama crawling X
-
-Komentar YouTube (ditahan, disimpan sebagai dokumentasi):
-- [x] Rencana (`docs/rencana-youtube.md`), `src/01_crawling_youtube.py`, dan 21 tes tanpa internet
-- [ ] ~~Uji coba 3 minggu~~ Ditahan, jangan dijalankan
-
-Judul berita GDELT (dihentikan, disimpan sebagai dokumentasi):
-- [x] Dokumentasi resmi dicek dan rencana ditulis (`docs/rencana-gdelt.md`)
-- [x] `src/01_cek_gdelt.py` dan 7 tes tanpa internet
-- [ ] Cek kelayakan dengan 3 permintaan (diizinkan Ilham, tetapi ditolak GDELT 2 kali. 0 data)
+Sumber lama (dihentikan, filenya dihapus, alasannya di `docs/riwayat-sumber-data.md`):
+- [x] X diuji lewat Tweet Harvest untuk tiga tanggal dan dua minggu. Dihentikan karena akun dikunci
+- [x] Komentar YouTube direncanakan. Ditahan karena aturan YouTube, uji coba tidak pernah dijalankan
+- [x] GDELT dicoba. Ditolak dua kali, 0 data
 
 Judul berita CNBC Indonesia (**dipakai**):
 - [x] `robots.txt` dan disclaimer dibaca: tidak ada larangan scraping, hanya larangan pemakaian ulang secara komersial
@@ -71,7 +60,7 @@ Judul berita CNBC Indonesia (**dipakai**):
 - [x] Perubahan kurs mingguan dihitung (`src/02_kurs_mingguan.py`, `hasil/tabel/kurs_mingguan.csv`). Tidak ada minggu tanpa data
 
 ### Tahap 3. Pengambilan penuh CNBC Indonesia
-- [x] Mode `--penuh` dibuat: satu file per halaman, bisa dilanjutkan, 11 tes tanpa internet
+- [x] Mode `--penuh` dibuat: satu file per halaman, bisa dilanjutkan, 13 tes tanpa internet
 - [ ] Semua halaman sampai sebelum 5 Januari 2026 diambil. Selesai: 72 halaman, terhenti di halaman 73
 - [ ] Halaman 1 dan 2 diambil ulang untuk berita terbaru sampai 20 Desember
 - [ ] ⛔ Kelengkapan data diperiksa
@@ -151,15 +140,15 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Batas minimal tweet per minggu ditetapkan setelah uji per minggu, sebelum sentimen dihitung | Supaya batasnya tidak dipilih berdasarkan hasil. Belum bisa ditetapkan, karena minggu September tidak lengkap | Usulan, berlaku juga untuk sumber pengganti |
 | 2026-12-20 | `PANDUAN_LABEL.md` menjadi acuan label, dan kamus sentimen menjadi model pembanding keempat | Permintaan Ilham. Arah kurs berlabel netral supaya sentimen tidak mengulang variabel X | Disetujui |
 | 2026-12-20 | Jalur Tweet Harvest dihentikan | Akun dikunci. Sesuai instruksi Ilham: jika akun dibatasi, berhenti dan siapkan rencana API | Disetujui |
-| 2026-12-20 | Tweet diambil lewat API resmi X | Lihat `docs/rencana-api.md`. Perkiraan maksimal $35 untuk 7.000 tweet | Ditolak, berbayar |
-| 2026-12-20 | Crawling X dihentikan permanen, tanpa API berbayar dan tanpa berganti akun. Skrip dan hasilnya disimpan sebagai dokumentasi | Keputusan Ilham setelah akun dikunci | Disetujui |
+| 2026-12-20 | Tweet diambil lewat API resmi X | Lihat `docs/riwayat-sumber-data.md`. Perkiraan maksimal $35 untuk 7.000 tweet | Ditolak, berbayar |
+| 2026-12-20 | Crawling X dihentikan permanen, tanpa API berbayar dan tanpa berganti akun. Skrip dan hasilnya disimpan sebagai dokumentasi | Keputusan Ilham setelah akun dikunci | Disetujui. Skrip dan hasilnya kemudian dihapus (lihat bawah) |
 | 2026-12-20 | Sumber data diganti komentar YouTube lewat YouTube Data API v3 | Gratis, resmi, dan bisa mengambil komentar sejak Januari. Judul dan `CLAUDE.md` ikut berubah jika diizinkan | Ditahan karena aturan YouTube, lihat baris di bawah |
 | 2026-12-20 | Minggu ditentukan dari tanggal komentar (WIB), maksimal 30 komentar per video dan 100 per minggu, kata kunci "rupiah dolar" | Komentar bisa ditulis lama setelah video terbit. Batas per video mencegah satu video menguasai satu minggu | Ditahan bersama jalur YouTube |
 | 2026-12-20 | Video yang terbit 7 hari sebelumnya ikut dicari, maksimal 25 video per minggu, dan komentar diambil acak (`random_state=42`) | Supaya hari Senin tidak hanya berisi komentar video baru, dan komentar tidak menumpuk di akhir minggu | Ditahan bersama jalur YouTube |
 | 2026-12-20 | Mendaftar ke YouTube Researcher Program sebelum pengambilan data penuh | Aturan biasa melarang metrik turunan dan membatasi penyimpanan 30 hari. Program itu mengizinkan metrik turunan dan menerima mahasiswa | Ditahan bersama jalur YouTube |
 | 2026-12-20 | Kamus: 14 varian "dolar as" dan "dollar as" ditambah, 26 istilah "kejatuhan kurs bernada keras" berbobot 0, dan `penguat` tidak mengubah skor | Arah kurs tidak boleh terhitung sebagai sentimen. Perubahan dibuat sebelum ada data berlabel | Disetujui, bobot 0 diganti (lihat bawah) |
 | 2026-12-20 | Dua contoh panduan yang berasal dari data uji coba dikeluarkan dari 400 sampel | Jawabannya sudah tertulis di panduan | Disetujui |
-| 2026-12-20 | Jalur YouTube ditahan, skripnya menjadi dokumentasi | Aturan YouTube melarang metrik turunan dan agregasi lintas channel, serta membatasi penyimpanan 30 hari | Disetujui |
+| 2026-12-20 | Jalur YouTube ditahan, skripnya menjadi dokumentasi | Aturan YouTube melarang metrik turunan dan agregasi lintas channel, serta membatasi penyimpanan 30 hari | Disetujui. Skripnya kemudian dihapus (lihat bawah) |
 | 2026-12-20 | "Rupiah ambruk" tanpa penilaian lain berlabel netral, dan "ambruk" dihapus dari contoh istilah negatif | Sesuai kamus: kata itu hanya menyatakan arah kurs | Diganti untuk judul berita (lihat bawah) |
 | 2026-12-20 | Sumber data diganti judul berita berbahasa Indonesia dari GDELT DOC 2.0 API. Judul penelitian belum diubah | Gratis, boleh untuk akademik, cukup dengan sitasi. Objeknya berubah menjadi nada pemberitaan media | Usulan |
 | 2026-12-20 | GDELT diteruskan hanya jika minimal 30% dari 100 judul acak yang dilabeli Ilham tidak netral | Judul berita cenderung hanya menyebut arah kurs. Dicatat pukul 19.21 WIB, sebelum ada data GDELT yang diambil | GDELT dihentikan, jadi tidak terpakai |
@@ -179,8 +168,9 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Pengambilan dilanjutkan dari halaman 24: jeda acak 30–45 detik, istirahat 10 menit setiap 50 halaman. Koneksi ditutup: tunggu 5 menit, coba sekali lagi, berhenti jika gagal. Ditutup 3 kali dalam satu malam: berhenti walaupun percobaan ulangnya berhasil. 403, 429, atau verifikasi: langsung berhenti | Syarat dari Ilham, supaya lebih ringan bagi situs | Disetujui |
 | 2026-12-20 | Aturan topik dilengkapi setelah membaca judul yang sudah terkumpul: (1) dolar AS dengan angka Rp berapa pun tetap dipakai, misalnya "Dolar Bisa Tembus Rp21.000". (2) Judul tentang uang fisik dibuang. (3) Dua judul rupiah-dolar Singapura dibuang lewat daftar manual di `src/02_cleaning.py` | Menerapkan aturan topik Ilham. Dibuat dari isi topiknya saja, sebelum sentimen dihitung | Disetujui |
 | 2026-12-20 | Crawling paling lambat selesai 22 Desember 2026. Setelah itu dipakai data yang ada, sesuai aturan cadangan | Tenggat UAS sekitar 3 Januari 2027 | Disetujui |
+| 2026-12-20 | 70 file sisa jalur X, YouTube, dan GDELT dihapus, 48 di antaranya permanen karena hanya ada di laptop | Tidak dipakai lagi, dan sebagian memuat tweet serta username. Skrip dan rencananya masih ada di git, commit `7746286` | Disetujui, sudah dikerjakan |
 
-### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan)
+### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan dan filenya dihapus)
 
 | Pilihan | Cara | Jumlah pencarian | Kelebihan | Kekurangan |
 |---|---|---|---|---|
@@ -194,6 +184,8 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 
 ## Log kerja
 
+Entri lama menyebut file jalur X, YouTube, dan GDELT yang sudah dihapus pada 20 Desember 2026. Skrip dan rencananya masih bisa dilihat di git, commit `7746286`.
+
 Entri terbaru di atas. Salin format ini:
 
 ```
@@ -204,6 +196,13 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-20, pembersihan sumber lama selesai
+- Dikerjakan: menghapus 70 file jalur X, YouTube, dan GDELT beserta 7 cache Python lamanya, setelah Ilham menjawab "hapus" dan commit `a3de183` dipastikan ada. Lima folder yang menjadi kosong ikut dihapus. Tidak ada crawling, sentimen, atau korelasi.
+- File diubah: `CLAUDE.md` bagian 4 dan 10, `PROGRES.md`, `requirements.txt` (`python-dotenv` dan `psutil` dibuang karena tidak dipakai skrip, tes, atau notebook), `docs/riwayat-sumber-data.md`.
+- Hasil cek: 102 file lain tidak berubah oleh penghapusan (sidik jari SHA-256 sama), termasuk 72 halaman CNBC, log, JISDOR, kamus, dan `kurs_mingguan.csv`. 31 tes lulus, juga saat `python-dotenv` dan `psutil` diblokir. Run All notebook tanpa error.
+- Tidak disentuh: `.env`, notebook dosen, serta Chromium dan Tweet Harvest di luar folder proyek.
+- Berikutnya: ⛔ menunggu izin Ilham untuk melanjutkan crawling dari halaman 73.
 
 ### 2026-12-20, persiapan pembersihan sumber lama (belum ada yang dihapus)
 - Dikerjakan: mencatat tenggat dan jadwal, mendata sisa jalur X, YouTube, dan GDELT, mengecek ketergantungannya, dan meringkas riwayat sumber data. Tidak ada crawling, penghapusan, sentimen, atau korelasi.

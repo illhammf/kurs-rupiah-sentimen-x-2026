@@ -7,8 +7,6 @@ matplotlib==3.11.2
 seaborn==0.13.2
 wordcloud==1.9.6
 Sastrawi==1.0.1
-python-dotenv==1.2.4
-psutil==7.2.2
 ipykernel==7.4.0
 requests==2.34.2
 beautifulsoup4==4.15.0
