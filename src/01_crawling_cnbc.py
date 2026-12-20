@@ -1,8 +1,9 @@
-"""Uji coba sumber baru: judul berita CNBC Indonesia dengan tag "rupiah".
+"""Tahap 1 dan 3: mengambil judul berita CNBC Indonesia dengan tag "rupiah".
 
 Cara pakai (PowerShell, dari folder proyek):
   .\\.venv\\Scripts\\python.exe src\\01_crawling_cnbc.py --halaman 1 175 350    ambil halaman uji
-  .\\.venv\\Scripts\\python.exe src\\01_crawling_cnbc.py --ringkas              ringkas hasilnya
+  .\\.venv\\Scripts\\python.exe src\\01_crawling_cnbc.py --penuh                ambil semua sampai 5 Januari 2026
+  .\\.venv\\Scripts\\python.exe src\\01_crawling_cnbc.py --ringkas              ringkas hasil uji coba
 
 Yang diambil hanya judul, tanggal terbit, kategori, dan URL. Isi berita tidak dibuka.
 """
@@ -19,10 +20,15 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
 FILE_HASIL = ROOT / "data" / "uji_coba_cnbc" / "judul.csv"
+FOLDER_MENTAH = ROOT / "data" / "mentah" / "cnbc"     # hasil penuh, satu file per halaman
 FILE_TABEL = ROOT / "hasil" / "tabel" / "uji_coba_cnbc.csv"
 ALAMAT = "https://www.cnbcindonesia.com/tag/rupiah"
 JEDA = 10                        # detik antarhalaman, supaya tidak membebani situs
-MAKS_HALAMAN = 3                 # izin saat ini hanya uji coba, bukan pengambilan data penuh
+JEDA_PUTUS = 60
+MAKS_PUTUS = 5                   # lebih sering dari ini bisa berarti situs memang menolak
+MAKS_HALAMAN = 3                 # untuk --halaman, yang hanya dipakai saat uji coba
+AWAL_PERIODE = "2026-01-05 00:00:00"
+BATAS_PENGAMAN = 320             # perkiraan akhir di halaman 231, jadi lebih dari ini berarti ada yang salah
 
 # Contoh URL: cnbcindonesia.com/market/20261218150508-17-795425/judul-berita
 POLA_URL = re.compile(r"cnbcindonesia\.com/[^/]+/(\d{14})-\d+-(\d+)/")
@@ -32,14 +38,21 @@ POLA_TOPIK = r"rupiah|dolar|dollar|usd|mata uang|kurs"
 
 
 class Ditolak(Exception):
-    pass
+    """Situs menolak, meminta verifikasi, atau menutup koneksi. Tidak pernah dicoba ulang."""
+
+
+class KoneksiPutus(Ditolak):
+    """Situs tidak terhubung sama sekali, misalnya internet laptop terputus sesaat."""
 
 
 def unduh(nomor):
     try:
         jawaban = requests.get(ALAMAT, params={"page": nomor}, timeout=30)
     except requests.RequestException as galat:
-        raise Ditolak(f"koneksi gagal ({type(galat).__name__})") from None
+        # "Connection aborted" berarti sudah terhubung, lalu server menutupnya. Bisa jadi itu penolakan
+        if "Connection aborted" in str(galat):
+            raise Ditolak(f"koneksi ditutup oleh server: {str(galat)[:150]}") from None
+        raise KoneksiPutus(f"koneksi putus: {str(galat)[:150]}") from None
     if jawaban.status_code != 200:
         raise Ditolak(f"HTTP {jawaban.status_code}")
     if POLA_VERIFIKASI.search(jawaban.content.decode("utf-8", "replace")):
@@ -92,6 +105,57 @@ def ambil(daftar_halaman):
     return True
 
 
+def catat_log(nomor, status, jumlah=0, artikel=0):
+    file_log = FOLDER_MENTAH / "log.csv"
+    baru = not file_log.exists()
+    pd.DataFrame([{"waktu_jalan": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "halaman": nomor, "status": status,
+                   "judul_terbaca": jumlah, "artikel_di_halaman": artikel,   # berbeda = ada judul yang terlewat
+                   }]).to_csv(file_log, mode="a", index=False, header=baru, encoding="utf-8-sig" if baru else "utf-8")
+
+
+def ambil_penuh():
+    """Ambil dari halaman 1 sampai seluruh isi halaman terbit sebelum 5 Januari 2026.
+
+    Setiap halaman langsung disimpan. Jika terhenti, jalankan lagi: halaman yang sudah ada dilewati.
+    """
+    FOLDER_MENTAH.mkdir(parents=True, exist_ok=True)
+    sudah_meminta, jumlah_putus = False, 0
+    for nomor in range(1, BATAS_PENGAMAN + 1):
+        file = FOLDER_MENTAH / f"halaman_{nomor:03d}.csv"
+        if file.exists():
+            df = baca_csv(file)
+        else:
+            if sudah_meminta:
+                time.sleep(JEDA)
+            sudah_meminta = True
+            try:
+                try:
+                    isi = unduh(nomor)
+                except KoneksiPutus as galat:
+                    jumlah_putus += 1
+                    if jumlah_putus > MAKS_PUTUS:
+                        raise
+                    catat_log(nomor, str(galat))
+                    print(f"Halaman {nomor}: {galat}. Diulang sekali setelah {JEDA_PUTUS} detik.", flush=True)
+                    time.sleep(JEDA_PUTUS)
+                    isi = unduh(nomor)
+                df = pd.DataFrame(baca_halaman(isi, nomor))
+                if df.empty:
+                    raise Ditolak("tidak ada judul yang terbaca")
+            except Ditolak as galat:
+                catat_log(nomor, str(galat))
+                print(f"Berhenti di halaman {nomor}: {galat}", flush=True)
+                return False
+            df.to_csv(file, index=False, encoding="utf-8-sig")
+            catat_log(nomor, "berhasil", len(df), isi.count(b"<article"))
+            print(f"Halaman {nomor}: {len(df)} judul, paling lama {df['tanggal_terbit'].min()}", flush=True)
+        if df["tanggal_terbit"].max() < AWAL_PERIODE:
+            print("Selesai: seluruh isi halaman ini lebih lama dari 5 Januari 2026.", flush=True)
+            return True
+    print(f"Berhenti: sudah {BATAS_PENGAMAN} halaman, tetapi 5 Januari belum terlewati.")
+    return False
+
+
 def judul_ganda(df):
     return int(df["judul"].str.lower().duplicated().sum())
 
@@ -117,6 +181,7 @@ def perkirakan_halaman(tabel, target="2026-01-05"):
 def main(argumen=None):
     parser = argparse.ArgumentParser(description="Mengambil judul berita rupiah dari CNBC Indonesia.")
     parser.add_argument("--halaman", nargs="+", type=int, help=f"nomor halaman, maksimal {MAKS_HALAMAN}")
+    parser.add_argument("--penuh", action="store_true", help="ambil semua halaman sampai 5 Januari 2026")
     parser.add_argument("--ringkas", action="store_true", help="ringkas hasil uji coba")
     pilihan = parser.parse_args(argumen)
     if pilihan.ringkas:
@@ -130,10 +195,12 @@ def main(argumen=None):
         print(tabel.to_string(index=False))
         print(f"Judul ganda: {judul_ganda(df)}. Perkiraan halaman 5 Januari 2026: {perkirakan_halaman(tabel)}")
         return 0
+    if pilihan.penuh:
+        return 0 if ambil_penuh() else 1
     if not pilihan.halaman:
-        parser.error("sebutkan --halaman atau --ringkas")
+        parser.error("sebutkan --penuh, --halaman, atau --ringkas")
     if len(pilihan.halaman) > MAKS_HALAMAN:
-        parser.error(f"izin saat ini hanya {MAKS_HALAMAN} halaman uji")
+        parser.error(f"--halaman hanya untuk uji coba, maksimal {MAKS_HALAMAN} halaman")
     return 0 if ambil(pilihan.halaman) else 1
 
 

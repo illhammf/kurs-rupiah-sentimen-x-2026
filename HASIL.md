@@ -1,5 +1,9 @@
 # HASIL ANALISIS
 
+**Judul:** Analisis Hubungan Perubahan Kurs Rupiah terhadap Dolar AS dengan Sentimen Pemberitaan CNBC Indonesia Sepanjang Tahun 2026
+
+**Objek:** judul berita CNBC Indonesia di halaman tag rupiah, terbit 5 Januari sampai 20 Desember 2026.
+
 Satu-satunya rujukan angka untuk laporan dan PPT.
 
 **Aturan:** isi hanya dengan angka yang dihasilkan skrip, dan sebutkan file sumbernya. Yang belum dihitung tetap ditulis `BELUM ADA`. Jika angka berubah, perbarui di sini lebih dulu, lalu laporan dan PPT.
@@ -12,13 +16,15 @@ BELUM ADA. Diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah di
 
 | Ukuran | Nilai | Sumber |
 |---|---|---|
-| Tanggal berhasil di-crawling (dari 250) | BELUM ADA | |
-| Tweet mentah | BELUM ADA | |
-| Setelah hapus duplikat | BELUM ADA | |
-| Setelah saring bahasa | BELUM ADA | |
-| Setelah buang akun media dan bot | BELUM ADA | |
-| Setelah buang promosi dan di luar topik | BELUM ADA | |
-| Tweet akhir | BELUM ADA | |
+| Halaman berhasil diambil | BELUM ADA | |
+| Judul mentah | BELUM ADA | |
+| Setelah buang URL ganda | BELUM ADA | |
+| Setelah buang di luar periode | BELUM ADA | |
+| Judul yang awalan "Video:"-nya dihapus | BELUM ADA | |
+| Setelah buang judul ganda | BELUM ADA | |
+| Setelah buang di luar topik (judul akhir) | BELUM ADA | |
+| Judul per minggu: median (minimum–maksimum) | BELUM ADA | |
+| Minggu dengan kurang dari 20 judul | BELUM ADA | |
 | Minggu yang dianalisis (dari 50) | BELUM ADA | |
 
 ## 2. Model sentimen
@@ -104,4 +110,13 @@ BELUM ADA. Bandingkan hasil utama dengan hasil tanpa minggu bermasalah.
 
 ## 10. Kesimpulan dan keterbatasan
 
-BELUM ADA.
+**Kesimpulan:** BELUM ADA.
+
+**Keterbatasan yang sudah diketahui dari rancangan:**
+- n = 50 minggu hanya cukup untuk mendeteksi hubungan sedang (|r| sekitar 0,4).
+- Datanya hanya dari satu media, jadi tidak mewakili seluruh pemberitaan atau pendapat masyarakat.
+- Yang dinilai hanya berita bertag rupiah, dan hanya judulnya, bukan isi beritanya.
+- Kata keras seperti "ambruk" cenderung muncul saat kurs turun tajam. Jadi sebagian sentimen terkait langsung dengan perubahan kurs.
+- Jumlah judul per minggu sedikit, jadi persentasenya mudah berubah.
+- Model sentimen bisa salah membaca judul.
+- Peristiwa ekonomi lain dapat memengaruhi keduanya.

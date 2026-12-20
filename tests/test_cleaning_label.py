@@ -1,0 +1,110 @@
+"""Tes src/02_cleaning.py dan src/03_lembar_label.py dengan data buatan.
+
+Jalankan: .\\.venv\\Scripts\\python.exe -m unittest discover tests -v
+"""
+import contextlib
+import importlib.util
+import io
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import pandas as pd
+from openpyxl import load_workbook
+
+
+def muat(nama):
+    file = Path(__file__).resolve().parents[1] / "src" / f"{nama}.py"
+    spek = importlib.util.spec_from_file_location(nama, file)   # nama file diawali angka
+    modul = importlib.util.module_from_spec(spek)
+    spek.loader.exec_module(modul)
+    return modul
+
+
+cleaning, lembar = muat("02_cleaning"), muat("03_lembar_label")
+
+
+def berita(judul, waktu="2026-01-05 09:00:00", nomor=None):
+    return {"halaman": "1", "id_berita": nomor or judul, "judul": judul, "tanggal_terbit": waktu,
+            "kategori": "Market", "url": f"https://contoh/{nomor or judul}"}
+
+
+class TesTopik(unittest.TestCase):
+    def test_sesuai_topik(self):
+        for judul in ["Rupiah Melemah ke Rp18.395", "IHSG & Rupiah Kompak Menguat", "Dolar AS Tembus Rp17.000",
+                      "Dolar Dibuka Naik ke Rp16.575", "USD Nyaris Rp 18.000", "Nilai Tukar RI Tertekan Dolar AS"]:
+            self.assertEqual(cleaning.alasan_dibuang(judul), "", judul)
+
+    def test_di_luar_topik(self):
+        for judul in ["IHSG Bangkit & Melesat Lebih Dari 2%", "Harga Emas Naik Saat Dolar AS Melemah",
+                      "Trump Ngamuk! Ada Soal BBM?", "Won dan Yen Ambruk di Hadapan Dolar AS",
+                      "Laba Bank Tembus Rp17 Triliun"]:
+            self.assertNotEqual(cleaning.alasan_dibuang(judul), "", judul)
+
+
+class TesCleaning(unittest.TestCase):
+    def test_jumlah_tiap_langkah(self):
+        mentah = pd.DataFrame([
+            berita("Rupiah A", nomor="1"), berita("Rupiah A", nomor="1"),            # URL ganda
+            berita("Rupiah Lama", "2026-01-04 23:59:59"), berita("Rupiah Baru", "2026-12-21 00:00:00"),
+            berita("Video:Rupiah B"), berita("Video: rupiah  b", nomor="b2"),        # ganda setelah awalan dihapus
+            berita("IHSG Naik"), berita("Rupiah C", "2026-12-20 23:59:59"),
+        ])
+        bersih, dibuang, alur = cleaning.bersihkan(mentah)
+        self.assertEqual(list(alur["sisa"]), [8, 7, 5, 5, 4, 3])
+        self.assertEqual(int(alur["diubah"].sum()), 2)
+        self.assertEqual(sorted(bersih["judul"]), ["Rupiah A", "Rupiah B", "Rupiah C"])
+        self.assertEqual(list(bersih.sort_values("judul")["minggu"]), [1, 1, 50])
+        self.assertEqual(len(dibuang), 5)
+        self.assertTrue((dibuang["alasan"] != "").all())
+
+    def test_minggu_tanpa_judul_tetap_muncul(self):
+        bersih, _, _ = cleaning.bersihkan(pd.DataFrame([berita("Rupiah A")]))
+        tabel = cleaning.hitung_mingguan(bersih)
+        self.assertEqual((len(tabel), tabel["jumlah_judul"].sum(), tabel["jumlah_judul"].iloc[49]), (50, 1, 0))
+        self.assertEqual((tabel["mulai"].iloc[0], tabel["mulai"].iloc[49]), ("2026-01-05", "2026-12-14"))
+
+
+class TesLembarLabel(unittest.TestCase):
+    def setUp(self):
+        # Minggu 1 hanya punya 3 judul, minggu lain 30
+        self.bersih = pd.DataFrame([{"id_berita": f"{m}-{i}", "minggu": m, "judul": f"Rupiah {m} {i}", "tanggal_terbit": "x"}
+                                    for m in range(1, 51) for i in range(3 if m == 1 else 30)])
+
+    def test_sampel_tersebar_dan_bisa_diulang(self):
+        sampel = lembar.pilih_sampel(self.bersih)
+        self.assertEqual((len(sampel), sampel["id_berita"].nunique()), (400, 400))
+        per_minggu = sampel["minggu"].value_counts()
+        self.assertEqual((per_minggu[1], per_minggu.drop(1).min(), per_minggu.drop(1).max()), (3, 8, 9))
+        self.assertEqual(list(sampel["no"]), list(range(1, 401)))
+        self.assertFalse(sampel["minggu"].is_monotonic_increasing)   # urutannya tidak membocorkan waktu
+        pd.testing.assert_frame_equal(sampel, lembar.pilih_sampel(self.bersih))
+        kedua = sampel[sampel["pelabel2"] == "ya"]
+        self.assertEqual((len(kedua), kedua["minggu"].nunique(), kedua["minggu"].value_counts().max()), (100, 50, 2))
+
+    def test_judul_yang_sudah_dibahas_tidak_ikut(self):
+        self.bersih.loc[:2, "id_berita"] = [*lembar.SUDAH_DIBAHAS, "lain"][:3]
+        self.assertFalse(lembar.pilih_sampel(self.bersih)["id_berita"].isin(lembar.SUDAH_DIBAHAS).any())
+
+    def test_isi_excel_dan_tidak_ditimpa(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(lembar, "FOLDER", Path(folder)), \
+                contextlib.redirect_stdout(io.StringIO()) as layar:
+            self.bersih.to_csv(Path(folder) / "judul_bersih.csv", index=False)
+            self.assertEqual(lembar.main(), 0)
+            for nama, jumlah in [("label_ilham.xlsx", 400), ("label_pelabel2.xlsx", 100)]:
+                ws = load_workbook(Path(folder) / nama).active
+                baris = list(ws.iter_rows(values_only=True))
+                self.assertEqual(baris[0], ("no", "judul", "label", "ragu"))
+                self.assertEqual(len(baris) - 1, jumlah)
+                self.assertTrue(all(b[2] is None and b[3] is None for b in baris[1:]))
+                pilihan = {str(v.sqref): v.formula1 for v in ws.data_validations.dataValidation}
+                self.assertEqual(pilihan, {f"C2:C{jumlah + 1}": '"positif,netral,negatif,buang"', f"D2:D{jumlah + 1}": '"ya"'})
+            isi = (Path(folder) / "label_ilham.xlsx").read_bytes()
+            self.assertEqual(lembar.main(), 1)
+            self.assertIn("tidak ditimpa", layar.getvalue())
+            self.assertEqual((Path(folder) / "label_ilham.xlsx").read_bytes(), isi)
+
+
+if __name__ == "__main__":
+    unittest.main()

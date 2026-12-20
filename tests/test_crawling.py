@@ -378,14 +378,13 @@ class TesDenganNpxTiruan(unittest.TestCase):
 
 
 class TesNotebook(unittest.TestCase):
-    def test_run_all_tidak_membuka_x(self):
+    def test_run_all_tidak_membuka_internet(self):
         import json
         file = FILE_SKRIP.parents[1] / "notebook" / "analisis_kurs_sentimen_2026.ipynb"
         sel = ["".join(c["source"]) for c in json.loads(file.read_text(encoding="utf-8"))["cells"] if c["cell_type"] == "code"]
-        pemanggil = [s for s in sel if "crawl_semua" in s or "crawl_tanggal" in s or "jalankan_harvest" in s or "crawling.main" in s]
-        self.assertEqual(len(pemanggil), 1)
-        self.assertTrue(pemanggil[0].startswith("JALANKAN_CRAWLING = False\n\nif JALANKAN_CRAWLING:\n    crawling.crawl_semua("))
-        self.assertEqual(sum("JALANKAN_CRAWLING =" in s for s in sel), 1)
+        # Notebook hanya membaca file. Pengambilan data dijalankan dari terminal dengan izin Ilham.
+        for kata in ["01_crawling", "requests", "urllib", "subprocess", "ambil_penuh", "crawl_semua"]:
+            self.assertFalse([s for s in sel if kata in "\n".join(b for b in s.splitlines() if "belum_ada(" not in b)], kata)
 
 
 class TesPenyimpanScreenshot(unittest.TestCase):

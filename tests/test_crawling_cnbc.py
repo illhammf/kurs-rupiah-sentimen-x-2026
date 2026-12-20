@@ -32,6 +32,8 @@ H2 = halaman(artikel("20261217090000", "2", "IHSG Sepi"), artikel("2025120108000
 
 
 class TesCnbc(unittest.TestCase):
+    mentah = None   # diisi tes yang perlu melihat file per halaman
+
     def jalankan(self, argumen, *jawaban):
         """Hasil: (kode keluar, halaman yang diminta, daftar jeda, tabel hasil atau None)."""
         diminta, jeda, antrean = [], [], iter(jawaban)
@@ -47,6 +49,7 @@ class TesCnbc(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as layar, \
                 contextlib.redirect_stderr(io.StringIO()), mock.patch.object(cnbc, "FILE_HASIL", Path(folder) / "uji" / "judul.csv"), \
                 mock.patch.object(cnbc, "FILE_TABEL", Path(folder) / "tabel" / "t.csv"), \
+                mock.patch.object(cnbc, "FOLDER_MENTAH", self.mentah or Path(folder) / "mentah"), \
                 mock.patch.object(cnbc.requests, "get", ambil), mock.patch.object(cnbc.time, "sleep", jeda.append):
             try:
                 kode = cnbc.main(argumen)
@@ -86,6 +89,49 @@ class TesCnbc(unittest.TestCase):
         self.assertEqual(list(tabel["di_luar_topik"]), [1, 1])
         self.assertEqual(tabel.loc[2, "paling_awal"], "2025-12-01 08:00:00")
         self.assertEqual(cnbc.judul_ganda(df), 2)
+
+    def test_penuh_berhenti_setelah_seluruh_halaman_lebih_lama_dari_periode(self):
+        batas = halaman(artikel("20260105000000", "5", "Rupiah A"), artikel("20260104235959", "4", "Rupiah B"))
+        lama = halaman(artikel("20260104200000", "3", "Rupiah C"), artikel("20260103080000", "2", "Rupiah D"))
+        with tempfile.TemporaryDirectory() as folder:
+            self.mentah = Path(folder) / "cnbc"
+            kode, diminta, jeda, _ = self.jalankan(["--penuh"], H1, batas, lama)
+            # Halaman 2 masih memuat 5 Januari, jadi halaman 3 tetap dibuka
+            self.assertEqual((kode, diminta, jeda), (0, [1, 2, 3], [10, 10]))
+            self.assertEqual([f.name for f in sorted(self.mentah.glob("halaman_*.csv"))],
+                             ["halaman_001.csv", "halaman_002.csv", "halaman_003.csv"])
+
+    def test_penuh_bisa_dilanjutkan_setelah_ditolak(self):
+        lama = halaman(artikel("20260104200000", "3", "Rupiah C"))
+        with tempfile.TemporaryDirectory() as folder:
+            self.mentah = Path(folder) / "cnbc"
+            self.assertEqual(self.jalankan(["--penuh"], H1, (403, ""))[:2], (1, [1, 2]))
+            self.assertEqual(self.jalankan(["--penuh"], H1, lama)[:2], (0, [2, 3]))   # halaman 1 tidak diminta lagi
+            log = cnbc.baca_csv(self.mentah / "log.csv")
+            self.assertEqual(list(log["status"]), ["berhasil", "HTTP 403", "berhasil", "berhasil"])
+
+    def test_penuh_koneksi_putus_diulang_sekali_per_halaman(self):
+        lama = halaman(artikel("20260104200000", "3", "Rupiah C"))
+        putus = requests.ConnectionError("Failed to resolve host")
+        kode, diminta, jeda, _ = self.jalankan(["--penuh"], H1, putus, lama)
+        self.assertEqual((kode, diminta, jeda), (0, [1, 2, 2], [10, 60]))
+        self.assertEqual(self.jalankan(["--penuh"], H1, putus, putus)[:2], (1, [1, 2, 2]))
+        self.assertIn("Failed to resolve", self.layar)
+        # Penolakan yang muncul saat diulang tetap menghentikan pengambilan
+        self.assertEqual(self.jalankan(["--penuh"], H1, putus, (403, ""))[:2], (1, [1, 2, 2]))
+
+    def test_penuh_berhenti_jika_koneksi_ditutup_server(self):
+        # Kejadian nyata di halaman 24. Bisa berarti situs menolak, jadi tidak boleh diulang otomatis
+        for pesan in ["('Connection aborted.', ConnectionResetError(10054, 'forcibly closed by the remote host'))",
+                      "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"]:
+            hasil = self.jalankan(["--penuh"], H1, requests.ConnectionError(pesan))
+            self.assertEqual(hasil[:3], (1, [1, 2], [10]))
+            self.assertIn("ditutup oleh server", self.layar)
+
+    def test_penuh_berhenti_jika_koneksi_terlalu_sering_putus(self):
+        putus = requests.ConnectionError("putus")
+        kode, diminta, _, _ = self.jalankan(["--penuh"], *[putus, H1] * 5, putus)
+        self.assertEqual((kode, diminta[-1], len(diminta)), (1, 6, 11))
 
 
 if __name__ == "__main__":
