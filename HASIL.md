@@ -16,16 +16,17 @@ BELUM ADA. Diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah di
 
 | Ukuran | Nilai | Sumber |
 |---|---|---|
-| Halaman berhasil diambil | BELUM ADA | |
-| Judul mentah | BELUM ADA | |
-| Setelah buang URL ganda | BELUM ADA | |
-| Setelah buang di luar periode | BELUM ADA | |
-| Judul yang awalan "Video:"-nya dihapus | BELUM ADA | |
-| Setelah buang judul ganda | BELUM ADA | |
-| Setelah buang di luar topik (judul akhir) | BELUM ADA | |
-| Judul per minggu: median (minimum–maksimum) | BELUM ADA | |
-| Minggu dengan kurang dari 20 judul | BELUM ADA | |
-| Minggu yang dianalisis (dari 50) | BELUM ADA | |
+| Halaman berhasil diambil | 217, ditambah 1 halaman terbaru yang diambil ulang (20–21 Desember 2026) | `data/mentah/cnbc/log.csv` |
+| Judul mentah | 2.180 | `hasil/tabel/alur_cleaning.csv` |
+| Setelah buang URL ganda | 2.170 (10 dibuang) | `hasil/tabel/alur_cleaning.csv` |
+| Setelah buang di luar periode | 2.152 (18 dibuang) | `hasil/tabel/alur_cleaning.csv` |
+| Judul yang awalan "Video:"-nya dihapus | 742 | `hasil/tabel/alur_cleaning.csv` |
+| Setelah buang judul ganda | 2.148 (4 dibuang) | `hasil/tabel/alur_cleaning.csv` |
+| Setelah buang di luar topik (judul akhir) | 1.609 (539 dibuang) | `hasil/tabel/alur_cleaning.csv` |
+| Judul per minggu: median (minimum–maksimum) | 30,5 (9–93) | `hasil/tabel/judul_per_minggu.csv` |
+| Minggu dengan kurang dari 20 judul | 8: minggu 1, 6, 7, 8, 11, 12, 33, 36 | `hasil/tabel/judul_per_minggu.csv` |
+| Minggu yang dianalisis (dari 50) | BELUM ADA. Semua 50 minggu punya judul dan kurs, jumlah akhirnya ditetapkan di Tahap 6 | |
+| Sampel label manual | 400 judul (8 per minggu), 100 di antaranya untuk pelabel kedua (2 per minggu) | `data/bersih/kunci_label.csv` |
 
 | Data kurs JISDOR | Nilai | Sumber |
 |---|---|---|

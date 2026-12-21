@@ -95,9 +95,13 @@ class TesCnbc(unittest.TestCase):
         self.assertEqual(tabel.loc[2, "paling_awal"], "2025-12-01 08:00:00")
         self.assertEqual(cnbc.judul_ganda(df), 2)
 
-    def penuh(self, folder, *jawaban, sampai=None):
+    def penuh(self, folder, *jawaban, sampai=None, ulang=False):
         self.mentah = Path(folder) / "cnbc"
-        return self.jalankan(["--penuh"] + (["--sampai-halaman", str(sampai)] if sampai else []), *jawaban)[:3]
+        argumen = ["--penuh"] + (["--sampai-halaman", str(sampai)] if sampai else []) + (["--ambil-ulang"] if ulang else [])
+        return self.jalankan(argumen, *jawaban)[:3]
+
+    def file_ulang(self):
+        return [f.name for f in sorted(self.mentah.glob("*_ulang.csv"))]
 
     def log(self):
         return cnbc.baca_csv(self.mentah / "log.csv")
@@ -118,10 +122,39 @@ class TesCnbc(unittest.TestCase):
             self.assertNotIn("terlewat", self.layar)
             self.assertEqual(self.penuh(folder)[:2], (0, []))   # sudah lengkap, jadi tidak ada permintaan lagi
 
-    def test_penuh_memberi_tahu_jika_berita_terbaru_mungkin_terlewat(self):
+    def test_penuh_ambil_ulang_berhenti_setelah_bersambung(self):
         with tempfile.TemporaryDirectory() as folder:
-            self.assertEqual(self.penuh(folder, H1, LAMA, BARU, BARU)[0], 0)
+            # Halaman ulang 1 dan 2 hanya berisi berita baru. Halaman ulang 3 memuat berita lama, jadi sudah bersambung
+            self.assertEqual(self.penuh(folder, H1, LAMA, BARU, BARU, H1)[:2], (0, [1, 2, 1, 2, 3]))
+            self.assertEqual(self.file_ulang(), ["halaman_001_ulang.csv", "halaman_002_ulang.csv", "halaman_003_ulang.csv"])
+            self.assertNotIn("terlewat", self.layar)
+
+    def test_penuh_ambil_ulang_paling_banyak_5_halaman_lalu_memberi_tahu(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(self.penuh(folder, H1, LAMA, *[BARU] * 5)[:2], (0, [1, 2, 1, 2, 3, 4, 5]))
+            self.assertEqual(len(self.file_ulang()), 5)
             self.assertIn("terlewat", self.layar)
+
+    def test_penuh_batas_halaman_dengan_ambil_ulang(self):
+        with tempfile.TemporaryDirectory() as folder:
+            kode, diminta, jeda = self.penuh(folder, H1, H1, BARU, H1, sampai=2, ulang=True)
+            # Batas tercapai sebelum 5 Januari, lalu halaman terbaru tetap diambil ulang, dengan jeda yang sama
+            self.assertEqual((kode, diminta), (0, [1, 2, 1, 2]))
+            self.assertTrue(len(jeda) == 3 and all(60 <= j <= 90 for j in jeda))
+            self.assertEqual(self.file_ulang(), ["halaman_001_ulang.csv", "halaman_002_ulang.csv"])
+            self.assertIn("ringkasan akhir", self.log()["status"].iloc[-1])
+            self.assertEqual(self.penuh(folder, sampai=2, ulang=True)[:2], (0, []))   # sudah lengkap
+        with tempfile.TemporaryDirectory() as folder:
+            # 5 Januari terlewat sebelum batas: berhenti lebih awal, lalu ambil ulang
+            self.assertEqual(self.penuh(folder, H1, LAMA, BARU, H1, sampai=9, ulang=True)[:2], (0, [1, 2, 1, 2]))
+
+    def test_penuh_ditolak_tidak_lanjut_ke_ambil_ulang(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(self.penuh(folder, H1, (429, ""), sampai=5, ulang=True)[:2], (1, [1, 2]))
+            self.assertEqual(self.file_ulang(), [])
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(self.penuh(folder, H1, H1, (403, ""), sampai=2, ulang=True)[:2], (1, [1, 2, 1]))
+            self.assertEqual(self.file_ulang(), [])
 
     def test_penuh_istirahat_15_menit_dan_ringkasan_setiap_25_halaman(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -8,10 +8,10 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 ## Status saat ini
 
-- **Tahap aktif:** 3. Pengambilan penuh CNBC Indonesia (152 halaman tersimpan, perkiraan kasar akhir sekitar halaman 230)
-- **Langkah berikutnya:** ⛔ Ilham memutuskan: lanjut crawling dari halaman 153 sampai Januari (paling lambat 22 Desember), atau berhenti dan memakai aturan cadangan (a) untuk minggu 19 sampai 50. Cleaning resmi, lembar label, dan sentimen menunggu perintah Ilham
-- **Data sekarang:** 4 Mei sampai 19 Desember 2026. Minggu lengkap 32 (minggu 19 sampai 50), 30 di antaranya punya minimal 20 judul sesuai topik. Minggu 33 (15 judul) dan 36 (16 judul) kurang. Minggu 18 baru terambil sebagian. Angka ini dihitung di memori, cleaning resmi belum dijalankan
-- **Hambatan:** tidak ada. Sesi 21 Desember berjalan tanpa koneksi ditutup, tanpa 403, 429, atau verifikasi
+- **Tahap aktif:** 4 dan 5. Crawling selesai sampai Januari, cleaning resmi sudah dijalankan, lembar label siap
+- **Langkah berikutnya:** ⛔ Ilham meninjau `data/bersih/judul_dibuang.csv` dan menyetujui data bersih. Ilham melabeli 400 judul di `label_ilham.xlsx` tanpa membuka `kunci_label.csv`, dan pelabel kedua melabeli `label_pelabel2.xlsx`. Sentimen dan korelasi belum dihitung
+- **Data sekarang:** 5 Januari sampai 20 Desember 2026, judul tetap. 1.609 judul bersih, 50 minggu lengkap. 42 minggu punya minimal 20 judul. 8 minggu kurang (1, 6, 7, 8, 11, 12, 33, 36) dan diberi tanda di Tahap 6. Aturan cadangan tidak dipakai
+- **Hambatan:** tidak ada. Kedua sesi crawling 21 Desember berjalan tanpa koneksi ditutup, tanpa 403, 429, atau verifikasi
 - **Tenggat UAS:** sekitar 3 Januari 2027
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -61,22 +61,22 @@ Judul berita CNBC Indonesia (**dipakai**):
 - [x] Perubahan kurs mingguan dihitung (`src/02_kurs_mingguan.py`, `hasil/tabel/kurs_mingguan.csv`). Tidak ada minggu tanpa data
 
 ### Tahap 3. Pengambilan penuh CNBC Indonesia
-- [x] Mode `--penuh` dibuat: satu file per halaman, bisa dilanjutkan, batas halaman per sesi, ringkasan log setiap 25 halaman, 14 tes tanpa internet
-- [ ] Semua halaman sampai sebelum 5 Januari 2026 diambil. Selesai: 152 halaman, sampai berita 4 Mei 2026
-- [ ] Halaman 1 dan 2 diambil ulang untuk berita terbaru sampai 20 Desember
-- [ ] ⛔ Kelengkapan data diperiksa. Pemeriksaan sementara 21 Desember: 30 minggu lengkap dengan minimal 20 judul, menunggu keputusan Ilham
+- [x] Mode `--penuh` dibuat: satu file per halaman, bisa dilanjutkan, batas halaman per sesi, ringkasan log setiap 25 halaman, ambil ulang halaman terbaru sampai bersambung, 17 tes tanpa internet
+- [x] Semua halaman sampai sebelum 5 Januari 2026 diambil: 217 halaman. Halaman 217 seluruhnya terbit 30 Desember 2025 sampai 3 Januari 2026
+- [x] Halaman terbaru diambil ulang: 1 halaman, langsung bersambung. 7 berita barunya terbit 21 Desember, jadi dibuang saat cleaning
+- [ ] ⛔ Kelengkapan data diperiksa. Diperiksa 21 Desember: 50 minggu lengkap, 42 dengan minimal 20 judul. Menunggu persetujuan Ilham
 
 ### Tahap 4. Cleaning
-- [x] `src/02_cleaning.py` dibuat dan dites, belum dijalankan pada data lengkap
+- [x] `src/02_cleaning.py` dibuat, dites, dan dijalankan pada data lengkap (21 Desember)
 - [ ] Judul yang dibuang karena di luar topik ditinjau Ilham (`data/bersih/judul_dibuang.csv`)
-- [ ] `hasil/tabel/alur_cleaning.csv` dibuat
-- [ ] Jumlah judul bersih per minggu dicek (minimal 20)
+- [x] `hasil/tabel/alur_cleaning.csv` dibuat
+- [x] Jumlah judul bersih per minggu dicek (minimal 20): 42 dari 50 minggu cukup (`hasil/tabel/judul_per_minggu.csv`)
 - [ ] ⛔ Data bersih disetujui
 
 ### Tahap 5. Sentimen
 - [x] `src/04_sentimen.py` dibuat dan diuji dengan data buatan. Belum dijalankan pada data asli
 - [x] Model siap pakai w11wo terpasang sebagai pembanding keempat, dicoba pada 10 judul buatan
-- [ ] Lembar label 400 judul dibuat. Skripnya `src/03_lembar_label.py` sudah dites, dijalankan setelah data lengkap (`label_ilham.xlsx` dan `label_pelabel2.xlsx`)
+- [x] Lembar label dibuat: `label_ilham.xlsx` (400 judul, 8 per minggu) dan `label_pelabel2.xlsx` (100 dari 400 itu, 2 per minggu), tanpa tanggal, kurs, atau skor kamus
 - [ ] Ilham selesai melabeli 400 judul
 - [ ] Orang kedua melabeli 100 judul, Cohen's kappa dihitung
 - [ ] Empat model (termasuk kamus) dibandingkan pada data pengembangan
@@ -190,6 +190,8 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-21 | **Analisis mingguan adalah analisis utama.** Analisis harian HANYA dijalankan jika data mingguan kurang dari 30 minggu lengkap. Jika mingguan cukup, harian tidak dijalankan dan tidak dilaporkan | Permintaan Ilham, dicatat sebelum ada data yang dianalisis. Ditegakkan oleh skrip: `05_harian.py` dan `06_statistik.py --harian` menolak berjalan jika `data_mingguan.csv` sudah mencapai 30 minggu lengkap | Disetujui |
 | 2026-12-21 | Keterbatasan ditambah: JISDOR dihitung dari transaksi 09.00–15.00 WIB dan terbit pukul 15.15 WIB, sehingga berita pagi bisa membahas pergerakan hari sebelumnya | Permintaan Ilham. Jamnya dicek di halaman informasi kurs bi.go.id | Disetujui |
 | 2026-12-21 | Crawling dilanjutkan dari halaman 73, maksimal 80 halaman (sampai 152). Jeda acak 60–90 detik, istirahat 15 menit setiap 25 halaman, ringkasan ke log setiap 25 halaman. Koneksi ditutup: tunggu 10 menit, coba sekali lagi, berhenti total jika gagal. Ditutup 2 kali dalam sesi: berhenti walaupun percobaan ulangnya berhasil. 403, 429, atau verifikasi: langsung berhenti. Halaman terbaru baru diambil ulang di sesi terakhir | Syarat dari Ilham, lebih ringan bagi situs daripada aturan 20 Desember. Sesi = satu kali skrip dijalankan, jadi kejadian semalam tidak ikut dihitung | Disetujui |
+| 2026-12-21 | **Aturan jika crawling berhenti di tengah:** periode analisis dimulai dari minggu lengkap paling awal sampai minggu 50, dan judul disesuaikan dengan periodenya | Permintaan Ilham. Dicatat pukul 13.56 WIB, sebelum crawling dari halaman 153 dimulai dan sebelum sentimen dihitung, supaya periodenya tidak dipilih berdasarkan hasil. Memperjelas aturan cadangan (a) | Disetujui |
+| 2026-12-21 | Sesi crawling terakhir: dari halaman 153, maksimal 90 halaman (sampai 242), syarat sama dengan sesi pagi. Berhenti lebih awal jika seluruh isi satu halaman lebih lama dari 5 Januari 2026. Setelah itu halaman terbaru diambil ulang mulai halaman 1, maksimal 5 halaman, sampai bersambung dengan data yang sudah ada (ada URL yang sama). URL ganda dan berita setelah 20 Desember dibuang saat cleaning | Permintaan Ilham. Batas 22 Desember untuk crawling, jadi pengambilan ulang dikerjakan di sesi ini walaupun memakai batas halaman | Disetujui |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan dan filenya dihapus)
 
@@ -217,6 +219,45 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-21, Tahap 3, 4, dan 5 (crawling selesai, cleaning resmi, lembar label)
+- Dikerjakan: dua keputusan dicatat sebagai Disetujui pukul 13.56, sebelum crawling: aturan jika crawling berhenti di tengah, dan aturan sesi crawling terakhir. Skrip crawling diberi pilihan `--ambil-ulang`. Crawling dijalankan pukul 13.57 sampai 15.46 WIB, lalu cleaning resmi dan lembar label. Sentimen dan korelasi tidak dihitung.
+- File diubah: `src/01_crawling_cnbc.py`, `tests/test_crawling_cnbc.py`, `CLAUDE.md` (bagian 3 dan 4), `PROGRES.md`, `HASIL.md` (bagian 1). File baru: `hasil/tabel/alur_cleaning.csv`, `hasil/tabel/judul_per_minggu.csv`. Tidak masuk git: halaman 153 sampai 217 dan `halaman_001_ulang.csv` di `data/mentah/cnbc/`, serta `judul_bersih.csv`, `judul_dibuang.csv`, `label_ilham.xlsx`, `label_pelabel2.xlsx`, dan `kunci_label.csv` di `data/bersih/`.
+- Perubahan skrip: pengambilan ulang dimulai dari halaman 1, paling banyak 5 halaman, dan berhenti di halaman pertama yang memuat URL yang sudah ada. Dengan `--sampai-halaman`, langkah ini hanya jalan jika ditambah `--ambil-ulang`. Jika ditolak di tengah, pengambilan ulang tidak dijalankan.
+- Hasil cek: 99 tes lulus (96 lama, 3 baru, dan 1 tes lama diganti). Skrip crawling dirusak dengan sengaja sebanyak 10 cara di salinan, semuanya tertangkap tes.
+- Crawling: 65 halaman (153 sampai 217) dan 1 halaman ulang, semuanya 10 judul. Halaman 217 seluruhnya lebih lama dari 5 Januari, jadi skrip berhenti sendiri. Koneksi tidak pernah ditutup, dan tidak ada 403, 429, atau verifikasi. Ringkasan log: halaman 177 (tertua 13 Maret), 202 (27 Januari), akhir 217 (30 Desember 2025).
+- Ambil ulang: halaman 1 lama diambil 20 Desember 19.42. Halaman ulang memuat 7 berita baru, semuanya 21 Desember, dan 3 berita lama, jadi langsung bersambung. Tidak ada berita antara 19 Desember 08.15 dan 21 Desember 09.03.
+- Cleaning resmi (`hasil/tabel/alur_cleaning.csv`):
+
+| Langkah | Sisa | Dibuang |
+|---|---|---|
+| Judul mentah (217 halaman + 1 halaman ulang) | 2.180 | |
+| Buang URL ganda | 2.170 | 10 |
+| Buang di luar 5 Januari sampai 20 Desember 2026 | 2.152 | 18 |
+| Hapus awalan "Video:" (742 judul diubah) | 2.152 | |
+| Buang judul ganda | 2.148 | 4 |
+| Buang di luar topik | 1.609 | 539 |
+
+- Alasan judul di luar topik: tidak menyebut rupiah atau dolar AS 290, hanya IHSG 171, dolar AS tanpa kaitan dengan rupiah 62, hanya rupiah terhadap mata uang lain 13, uang fisik 3.
+- Judul per minggu (`hasil/tabel/judul_per_minggu.csv`):
+
+| Minggu | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Judul | **19** | 29 | 52 | 34 | 21 | **19** | **12** | **17** | 30 | 25 | **17** | **9** | 37 | 41 | 44 | 39 | 23 |
+
+| Minggu | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Judul | 50 | 48 | 93 | 35 | 65 | 65 | 29 | 32 | 27 | 34 | 22 | 21 | 28 | 25 | 29 | **15** | 31 |
+
+| Minggu | 35 | 36 | 37 | 38 | 39 | 40 | 41 | 42 | 43 | 44 | 45 | 46 | 47 | 48 | 49 | 50 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Judul | 26 | **16** | 20 | 39 | 45 | 26 | 31 | 22 | 32 | 32 | 36 | 34 | 34 | 35 | 29 | 35 |
+
+- Semua 50 minggu lengkap. 42 punya minimal 20 judul. 8 kurang: minggu 1 (19), 6 (19), 7 (12), 8 (17), 11 (17), 12 (9), 33 (15), 36 (16). Median 30,5 judul per minggu, rentang 9 sampai 93. Minggu 7, 11, dan 12 memang punya hari kurs lebih sedikit (3, 2, dan 3 hari, `data/kurs/jisdor.csv`), sesuai libur nasional dan cuti bersama yang sudah dicek di Tahap 2.
+- Minggu 1 dianggap lengkap: halaman 217 hanya memuat berita sampai 3 Januari, dan berita baru paling jauh tertinggal sekitar 3 hari dari urutannya. Periode tetap 5 Januari sampai 20 Desember, jadi judul tidak berubah dan aturan cadangan tidak dipakai.
+- Lembar label: 400 judul acak dari 50 minggu (8 per minggu), 100 di antaranya untuk pelabel kedua (2 per minggu). Dicek tanpa menampilkan judul: kolomnya hanya no, judul, label, dan ragu. Label masih kosong. Judul cocok dengan `judul_bersih.csv` lewat kunci. Tidak ada judul ganda, dan dua judul yang sudah dibahas tidak ikut.
+- Masalah untuk ditinjau Ilham: 3 dari 4 judul ganda punya teks yang sama dengan judul yang terbit berbulan-bulan sebelumnya (misalnya 29 September sama dengan 14 Januari). Menurut aturan cleaning, yang lebih dulu terbit dipertahankan, jadi minggu 6, 39, dan 46 masing-masing kehilangan 1 judul. Karena itu minggu 39 menjadi 45, bukan 46 seperti hitungan pagi. **Minggu 6 menjadi 19 judul. Jika judul ganda hanya dihitung dalam minggu yang sama, minggu 6 menjadi 20 dan tidak lagi diberi tanda.** Yang keempat (5 Mei, minggu 18) terbit dua kali di hari yang sama, jadi memang ganda. Aturan cleaning tidak diubah tanpa keputusan Ilham. Lembar label dibuat dari data bersih saat ini, atas permintaan Ilham, sebelum judul yang dibuang ditinjau.
+- Berikutnya: ⛔ Ilham meninjau judul yang dibuang dan menyetujui data bersih, lalu melabeli.
 
 ### 2026-12-21, Tahap 3 (crawling halaman 73 sampai 152)
 - Dikerjakan: skrip crawling disesuaikan dengan syarat Ilham, lalu crawling dijalankan dari halaman 73 sampai batas halaman 152, pukul 07.44 sampai 10.05 WIB. Halaman 1 dan 2 tidak diambil ulang. Cleaning resmi, lembar label, dan sentimen tidak dijalankan. `HASIL.md` tidak diubah, karena angka di bawah belum berasal dari file di `hasil/`.

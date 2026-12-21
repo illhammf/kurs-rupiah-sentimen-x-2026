@@ -57,7 +57,7 @@ Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal
 
 **Kriteria judul yang dipakai:** membahas rupiah terhadap dolar AS atau kondisi rupiah secara umum, dan bukan duplikat. Yang dibuang: judul yang hanya tentang IHSG, dan judul yang hanya membahas rupiah terhadap mata uang lain seperti SGD, karena variabel X memakai kurs dolar AS.
 
-**Aturan cadangan jika data berita tidak sampai Januari** (ditetapkan sebelum sentimen dihitung): jika terkumpul minimal 30 minggu lengkap, pakai periode itu dan sesuaikan judulnya. Jika kurang dari 30 minggu, analisis harian pada periode yang tersedia.
+**Aturan cadangan jika data berita tidak sampai Januari** (ditetapkan sebelum sentimen dihitung): jika terkumpul minimal 30 minggu lengkap, pakai periode itu dan sesuaikan judulnya. Periode analisisnya dimulai dari minggu lengkap paling awal sampai minggu 50. Jika kurang dari 30 minggu, analisis harian pada periode yang tersedia.
 
 **Analisis mingguan adalah analisis utama.** Analisis harian HANYA dijalankan jika data mingguan kurang dari 30 minggu lengkap. Jika mingguan cukup, harian tidak dijalankan dan tidak dilaporkan. `05_harian.py` dan `06_statistik.py --harian` menolak berjalan jika `data_mingguan.csv` sudah mencapai 30 minggu lengkap.
 
@@ -67,7 +67,7 @@ Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal
 - Jeda acak 60–90 detik antarhalaman, dan istirahat 15 menit setiap 25 halaman. Setiap 25 halaman, ringkasan (halaman terakhir dan tanggal terbit tertua) ditulis ke `log.csv`. Jumlah halaman per sesi dibatasi Ilham lewat `--sampai-halaman`. Setiap halaman disimpan ke `data/mentah/cnbc/halaman_NNN.csv`, jadi pengambilan bisa dilanjutkan jika terhenti.
 - Tanggal terbit diambil dari URL (WIB), karena halaman hanya menampilkan "2 hari yang lalu".
 - Jika muncul 403, 429, atau verifikasi: langsung berhenti dan laporkan. Jika koneksi ditutup: tunggu 10 menit, coba halaman itu satu kali lagi, lalu berhenti total jika gagal. Jika koneksi ditutup 2 kali dalam satu sesi (satu kali skrip dijalankan): berhenti, walaupun percobaan ulangnya berhasil. Setelah berhenti, jangan dijalankan lagi tanpa izin Ilham. Jangan menyamar sebagai browser, memakai proxy, mengganti alamat IP, mengubah identitas program, atau mengakali pembatasan.
-- Halaman 1 dan 2 diambil ulang ke file terpisah (`halaman_001_ulang.csv`) untuk berita terbaru, hanya di sesi terakhir setelah sampai Januari. Dengan `--sampai-halaman`, langkah ini tidak dijalankan.
+- Di sesi terakhir, halaman terbaru diambil ulang ke file terpisah (`halaman_NNN_ulang.csv`) mulai dari halaman 1, maksimal 5 halaman, sampai bersambung dengan data yang sudah ada (ada URL yang sama). Dengan `--sampai-halaman`, langkah ini hanya dijalankan jika ditambah `--ambil-ulang`. URL ganda dan berita setelah 20 Desember dibuang saat cleaning.
 - `robots.txt` situs itu mengizinkan semua halaman untuk program umum. Disclaimer-nya hanya mengizinkan pemakaian pribadi nonkomersial, jadi daftar judul tidak disebarkan dan sumbernya selalu disebut.
 - Jangan mengambil data lagi tanpa izin Ilham pada sesi itu.
 
