@@ -266,9 +266,38 @@ class TesHarian(Dasar):
         tanggal = pd.bdate_range("2026-08-20", periods=len(df)).strftime("%Y-%m-%d")
         df.drop(columns="minggu").assign(tanggal=tanggal).to_csv(self.bersih / "data_harian.csv", index=False, encoding="utf-8-sig")
 
+    def mingguan_kurang(self, lengkap=17):
+        """50 baris mingguan, tetapi hanya `lengkap` minggu terakhir yang punya sentimen, seperti saat crawling terhenti."""
+        df = berkorelasi()
+        df.loc[: 49 - lengkap, ["skor_sentimen", "persen_positif", "persen_netral", "persen_negatif"]] = np.nan
+        self.simpan(df)
+
+    def test_ditolak_jika_mingguan_sudah_30_minggu(self):
+        self.simpan_harian(berkorelasi(80))
+        for lengkap in [30, 50]:
+            self.mingguan_kurang(lengkap)
+            for perintah in [["--harian", "--periksa"], ["--harian", "--uji", "--linear", "ya", "--pencilan", "tidak"]]:
+                self.assertEqual(self.jalankan(*perintah), 1)
+                self.assertIn(f"{lengkap} minggu lengkap", self.layar)
+                self.assertIn("tidak dijalankan dan tidak dilaporkan", self.layar)
+        self.assertFalse(self.tabel.exists())
+
+    def test_boleh_jika_kurang_dari_30_minggu(self):
+        self.mingguan_kurang(29)
+        self.simpan_harian(berkorelasi(80))
+        self.assertEqual(self.jalankan("--harian", "--periksa"), 0)
+        self.assertIn("hanya 29 minggu lengkap", self.layar)
+
+    def test_ditolak_jika_data_mingguan_belum_ada(self):
+        self.simpan_harian(berkorelasi(80))
+        self.assertEqual(self.jalankan("--harian", "--periksa"), 1)
+        self.assertIn("05_mingguan.py", self.layar)
+        self.assertFalse(self.tabel.exists())
+
     def test_hasil_terpisah_dari_mingguan(self):
-        self.semua(tanpa_korelasi())                                       # mingguan: keputusan linear ya, pencilan tidak
-        mingguan = {f.name: f.read_bytes() for f in self.tabel.glob("*.csv")}
+        self.mingguan_kurang(17)
+        self.assertEqual(self.jalankan("--periksa"), 1)                     # mingguan memang tidak bisa diuji
+        self.assertIn("analisis harian", self.layar)
         self.simpan_harian(berkorelasi(80))
         self.assertEqual(self.jalankan("--harian", "--periksa"), 0)
         self.assertIn("80 dari 80 hari", self.layar)
@@ -280,18 +309,19 @@ class TesHarian(Dasar):
         self.assertIn("H0 ditolak", self.baca("harian/korelasi.csv")["keputusan"].iloc[0])
         self.assertEqual(self.baca("harian/uji_kepekaan.csv")["skenario"].iloc[2], "tanpa hari berpengaruh")
         self.assertIn("tanggal", self.baca("harian/hari_berpengaruh.csv").columns)
-        self.assertEqual({f.name: f.read_bytes() for f in self.tabel.glob("*.csv")}, mingguan)      # hasil mingguan tidak tersentuh
+        self.assertEqual([f.name for f in self.tabel.iterdir()], ["harian"])     # tidak ada hasil harian di folder mingguan
         # Keputusan harian juga dikunci, terpisah dari keputusan mingguan
         self.assertEqual(self.jalankan("--harian", "--uji", "--linear", "ya", "--pencilan", "tidak"), 1)
         self.assertTrue((harian / "keputusan_metode.csv").exists())
 
     def test_harian_harus_didahului_periksa_harian(self):
-        self.semua(berkorelasi())
+        self.mingguan_kurang()
         self.simpan_harian(berkorelasi(80))
         self.assertEqual(self.jalankan("--harian", "--uji", "--linear", "ya", "--pencilan", "tidak"), 1)
         self.assertIn("--periksa", self.layar)
 
     def test_hari_terlalu_sedikit(self):
+        self.mingguan_kurang()
         self.simpan_harian(berkorelasi(29))
         self.assertEqual(self.jalankan("--harian", "--periksa"), 1)
         self.assertIn("29 hari", self.layar)

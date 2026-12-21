@@ -94,6 +94,7 @@ class TesJalan(unittest.TestCase):
                 kurs_buatan().to_csv(tabel / "kurs_mingguan.csv", index=False, encoding="utf-8-sig")
                 self.assertEqual(mingguan.main(["--dari", "20"]), 0)
                 self.assertIn("31 dari 31 minggu", layar.getvalue())
+                self.assertIn("Cukup untuk analisis mingguan", layar.getvalue())
                 self.assertEqual(len(pd.read_csv(bersih / "data_mingguan.csv")), 31)
                 # Keadaan data JISDOR yang sebenarnya: tidak ada satu pun tanda, jadi kolomnya kosong semua
                 kurs_buatan().assign(perubahan_kurs=0.5, tanda="").to_csv(tabel / "kurs_mingguan.csv", index=False, encoding="utf-8-sig")

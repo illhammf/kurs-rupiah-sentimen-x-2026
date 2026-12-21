@@ -59,6 +59,8 @@ Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal
 
 **Aturan cadangan jika data berita tidak sampai Januari** (ditetapkan sebelum sentimen dihitung): jika terkumpul minimal 30 minggu lengkap, pakai periode itu dan sesuaikan judulnya. Jika kurang dari 30 minggu, analisis harian pada periode yang tersedia.
 
+**Analisis mingguan adalah analisis utama.** Analisis harian HANYA dijalankan jika data mingguan kurang dari 30 minggu lengkap. Jika mingguan cukup, harian tidak dijalankan dan tidak dilaporkan. `05_harian.py` dan `06_statistik.py --harian` menolak berjalan jika `data_mingguan.csv` sudah mencapai 30 minggu lengkap.
+
 ## 4. Pengambilan data
 
 - Skrip: `src/01_crawling_cnbc.py --penuh`, memakai `requests` dan BeautifulSoup. Dimulai dari halaman 1 sampai seluruh isi halaman terbit sebelum 5 Januari 2026.
@@ -132,7 +134,7 @@ Minggu tanpa data kurs (misalnya libur panjang) atau dengan kurang dari 20 judul
 - Jika p ≥ 0,05, tulis "belum cukup bukti adanya hubungan", bukan "terbukti tidak ada hubungan".
 - Hasil tidak signifikan adalah hasil yang sah. **Jangan mengubah periode, kata kunci, atau metode demi mendapat hasil signifikan.**
 
-**Keterbatasan yang wajib ditulis:** n = 50 hanya cukup untuk mendeteksi hubungan sedang (|r| sekitar 0,4); hanya satu media, jadi tidak mewakili seluruh pemberitaan atau pendapat masyarakat; hanya berita bertag rupiah, dan hanya judulnya; kata keras cenderung muncul saat kurs turun tajam, jadi sebagian sentimen terkait langsung dengan variabel X; jumlah judul per minggu sedikit, jadi persentasenya mudah berubah; model sentimen bisa salah; peristiwa ekonomi lain dapat memengaruhi keduanya.
+**Keterbatasan yang wajib ditulis:** n = 50 hanya cukup untuk mendeteksi hubungan sedang (|r| sekitar 0,4); hanya satu media, jadi tidak mewakili seluruh pemberitaan atau pendapat masyarakat; hanya berita bertag rupiah, dan hanya judulnya; kata keras cenderung muncul saat kurs turun tajam, jadi sebagian sentimen terkait langsung dengan variabel X; jumlah judul per minggu sedikit, jadi persentasenya mudah berubah; model sentimen bisa salah; peristiwa ekonomi lain dapat memengaruhi keduanya; JISDOR dihitung dari transaksi 09.00–15.00 WIB dan terbit pukul 15.15 WIB (bi.go.id), sehingga berita pagi bisa membahas pergerakan hari sebelumnya.
 
 ## 8. Struktur folder
 

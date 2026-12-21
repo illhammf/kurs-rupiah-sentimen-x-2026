@@ -70,6 +70,12 @@ class TesGabung(unittest.TestCase):
         self.assertEqual(harian.MIN_JUDUL_HARIAN, mingguan.MIN_JUDUL / 5)
 
 
+def tulis_mingguan(file, lengkap):
+    """50 minggu, hanya `lengkap` minggu terakhir yang punya kurs dan sentimen."""
+    skor = [None] * (50 - lengkap) + [5.0] * lengkap
+    pd.DataFrame({"minggu": range(1, 51), "skor_sentimen": skor, "perubahan_kurs": 0.5}).to_csv(file, index=False, encoding="utf-8-sig")
+
+
 class TesJalan(unittest.TestCase):
     def test_dari_file_ke_file(self):
         with tempfile.TemporaryDirectory() as f, contextlib.redirect_stdout(io.StringIO()) as layar:
@@ -79,7 +85,15 @@ class TesJalan(unittest.TestCase):
                                             for t, k in zip(KURS["tanggal"], KURS["kurs"])])
             with mock.patch.object(harian, "FOLDER_BERSIH", bersih), mock.patch.object(harian, "FILE_KURS", file_kurs):
                 self.assertEqual(harian.main([]), 1)
+                self.assertIn("data_mingguan.csv belum ada", layar.getvalue())
+                # Data mingguan sudah cukup: data harian tidak dibuat sama sekali
+                tulis_mingguan(bersih / "data_mingguan.csv", 30)
+                self.assertEqual(harian.main([]), 1)
+                self.assertIn("30 minggu lengkap", layar.getvalue())
+                tulis_mingguan(bersih / "data_mingguan.csv", 17)
+                self.assertEqual(harian.main([]), 1)
                 self.assertIn("judul_sentimen.csv belum ada", layar.getvalue())
+                self.assertFalse((bersih / "data_harian.csv").exists())
                 # Hari pertama hanya terambil sebagian (halaman terakhir), jadi bawaannya tidak dipakai
                 isi = {"2026-12-04": (0, 0, 1), "2026-12-05": (1, 0, 0),
                        **{t: (2, 3, 1) for t in ["2026-12-07", "2026-12-08", "2026-12-10", "2026-12-21"]}}
@@ -92,6 +106,7 @@ class TesJalan(unittest.TestCase):
                 self.assertEqual(tabel["jumlah_judul"].sum(), 18)
                 teks = layar.getvalue()
                 self.assertIn("1 judul terbit Sabtu atau Minggu", teks)
+                self.assertIn("hanya 17 minggu lengkap", teks)
                 self.assertIn("7 judul di luar periode", teks)                     # 4 Desember dan 21 Desember
                 self.assertEqual(harian.main(["--dari", "2026-12-04"]), 0)
                 self.assertEqual(pd.read_csv(bersih / "data_harian.csv")["jumlah_judul"].sum(), 19)

@@ -7,8 +7,9 @@ Cara pakai (PowerShell, dari folder proyek), dua langkah:
   2. .\\.venv\\Scripts\\python.exe src\\06_statistik.py --uji --linear ya --pencilan tidak
      Ganti ya/tidak sesuai penilaian di langkah 1. Keputusan ini dicatat dan tidak bisa diganti setelah hasil terlihat.
 
-Cadangan jika berita kurang dari 30 minggu: tambahkan --harian di kedua langkah. Aturan dan kodenya sama,
+Cadangan jika data mingguan kurang dari 30 minggu lengkap: tambahkan --harian di kedua langkah. Aturan dan kodenya sama,
 hanya masukannya data/bersih/data_harian.csv (dari 05_harian.py) dan hasilnya di hasil/tabel/harian/.
+--harian ditolak jika data_mingguan.csv sudah mencapai 30 minggu lengkap.
 
 Masukan: data/bersih/data_mingguan.csv
 Keluaran di hasil/tabel/:
@@ -16,6 +17,7 @@ Keluaran di hasil/tabel/:
   langkah 2: keputusan_metode.csv, korelasi.csv, regresi.csv, korelasi_pelengkap.csv, uji_kepekaan.csv
 """
 import argparse
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -26,6 +28,17 @@ from statsmodels.stats.diagnostic import het_breuschpagan
 from statsmodels.stats.stattools import durbin_watson
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def muat_skrip(nama):
+    # Nama filenya diawali angka, jadi tidak bisa memakai "import" biasa
+    spek = importlib.util.spec_from_file_location(nama, ROOT / "src" / f"{nama}.py")
+    modul = importlib.util.module_from_spec(spek)
+    spek.loader.exec_module(modul)
+    return modul
+
+
+mingguan = muat_skrip("05_mingguan")
 FOLDER_BERSIH = ROOT / "data" / "bersih"
 FOLDER_TABEL = ROOT / "hasil" / "tabel"
 
@@ -33,7 +46,7 @@ X, Y = "perubahan_kurs", "skor_sentimen"
 PERSEN = ["persen_positif", "persen_netral", "persen_negatif"]
 ALPHA = 0.05
 ALPHA_PELENGKAP = ALPHA / 3      # tiga uji sekaligus memperbesar peluang salah, jadi batasnya dibagi tiga
-MIN_DATA = 30                    # minggu atau hari, ditetapkan sebelum sentimen dihitung
+MIN_DATA = mingguan.MIN_MINGGU_LENGKAP   # 30 minggu atau hari, ditetapkan sebelum sentimen dihitung
 
 # Satuan analisis. Mingguan adalah analisis utama, harian hanya cadangan (CLAUDE.md bagian 3)
 SATUAN = {
@@ -150,6 +163,15 @@ def hitung_kepekaan(df, metode):
 
 # ---------- Dua langkah ----------
 
+def boleh_harian():
+    """Analisis mingguan adalah analisis utama. Harian hanya cadangan jika mingguan kurang dari 30 minggu lengkap."""
+    try:
+        jumlah = mingguan.cek_boleh_harian(FOLDER_BERSIH / "data_mingguan.csv")
+    except ValueError as pesan:
+        raise Berhenti(pesan) from None
+    print(f"Data mingguan hanya {jumlah} minggu lengkap, jadi analisis harian cadangan boleh dijalankan.")
+
+
 def periksa():
     df = baca_data()
     ringkas = df[[X, Y, *PERSEN]].agg(["count", "mean", "median", "std", "min", "max"]).T
@@ -228,6 +250,8 @@ def main(argumen=None):
     if pilihan.uji and None in (pilihan.linear, pilihan.pencilan):
         parser.error("--uji memerlukan --linear ya/tidak dan --pencilan ya/tidak")
     try:
+        if pilihan.harian:
+            boleh_harian()
         periksa() if pilihan.periksa else uji(pilihan.linear, pilihan.pencilan)
     except Berhenti as pesan:
         print(f"Berhenti: {pesan}")

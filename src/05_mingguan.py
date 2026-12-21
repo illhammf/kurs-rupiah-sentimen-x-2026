@@ -22,6 +22,19 @@ FOLDER_TABEL = ROOT / "hasil" / "tabel"
 LABEL = ["positif", "netral", "negatif"]
 JUMLAH_MINGGU = 50
 MIN_JUDUL = 20                   # sama dengan 02_cleaning.py, ditetapkan sebelum sentimen dihitung
+MIN_MINGGU_LENGKAP = 30          # aturan cadangan di CLAUDE.md bagian 3, juga batas uji di 06_statistik.py
+
+
+def cek_boleh_harian(file):
+    """Analisis harian HANYA boleh jika data mingguan kurang dari 30 minggu lengkap (keputusan 21 Desember 2026).
+    Minggu lengkap = punya perubahan kurs dan skor sentimen, sama seperti yang dihitung 06_statistik.py."""
+    if not file.exists():
+        raise ValueError("data_mingguan.csv belum ada. Jalankan 05_mingguan.py dulu, supaya terbukti datanya kurang dari 30 minggu lengkap.")
+    lengkap = pd.read_csv(file, encoding="utf-8-sig").dropna(subset=["perubahan_kurs", "skor_sentimen"])
+    if len(lengkap) >= MIN_MINGGU_LENGKAP:
+        raise ValueError(f"data mingguan sudah {len(lengkap)} minggu lengkap (minimal {MIN_MINGGU_LENGKAP}). Analisis mingguan "
+                         "yang dipakai, jadi analisis harian tidak dijalankan dan tidak dilaporkan.")
+    return len(lengkap)
 
 
 def gabung(judul, kurs, dari, sampai):
@@ -69,6 +82,8 @@ def main(argumen=None):
         return 1
     lengkap = tabel[["perubahan_kurs", "skor_sentimen"]].notna().all(axis=1).sum()
     print(f"{lengkap} dari {len(tabel)} minggu punya kurs dan sentimen. {tabel['jumlah_judul'].sum()} judul dipakai dari {len(judul)}.")
+    print("Cukup untuk analisis mingguan." if lengkap >= MIN_MINGGU_LENGKAP else
+          f"Kurang dari {MIN_MINGGU_LENGKAP} minggu lengkap. Menurut aturan cadangan, pakai analisis harian (05_harian.py).")
     bertanda = tabel.loc[tabel["tanda"] != "", ["minggu", "jumlah_judul", "tanda"]]
     print(f"Minggu yang diberi tanda:\n{bertanda.to_string(index=False)}" if len(bertanda) else "Tidak ada minggu yang diberi tanda.")
     return 0

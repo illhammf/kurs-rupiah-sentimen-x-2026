@@ -1,4 +1,5 @@
-"""Cadangan Tahap 6: data harian. Dipakai hanya jika berita terkumpul kurang dari 30 minggu lengkap (CLAUDE.md bagian 3).
+"""Cadangan Tahap 6: data harian. Dipakai HANYA jika data mingguan kurang dari 30 minggu lengkap (CLAUDE.md bagian 3).
+Jika data_mingguan.csv sudah mencapai 30 minggu lengkap, skrip ini menolak berjalan.
 
 Cara pakai (PowerShell, dari folder proyek):
   .\\.venv\\Scripts\\python.exe src\\05_harian.py
@@ -85,6 +86,7 @@ def main(argumen=None):
     parser.add_argument("--sampai", type=pd.Timestamp, default=AKHIR_PERIODE)
     pilihan = parser.parse_args(argumen)
     try:
+        jumlah_minggu = mingguan.cek_boleh_harian(FOLDER_BERSIH / "data_mingguan.csv")
         judul = pd.read_csv(FOLDER_BERSIH / "judul_sentimen.csv", encoding="utf-8-sig")
         terbit = pd.to_datetime(judul["tanggal_terbit"]).dt.normalize()
         dari = pilihan.dari or terbit.min() + pd.Timedelta(days=1)
@@ -99,6 +101,7 @@ def main(argumen=None):
     except PermissionError as e:
         print(f"Berhenti: {Path(e.filename).name} sedang dibuka di program lain. Tutup dulu, lalu ulangi.")
         return 1
+    print(f"Data mingguan hanya {jumlah_minggu} minggu lengkap, jadi analisis harian cadangan boleh dijalankan.")
     dalam = terbit.between(dari, pilihan.sampai)
     akhir_pekan = (dalam & (terbit.dt.day_of_week > 4)).sum()
     lengkap = tabel[["perubahan_kurs", "skor_sentimen"]].notna().all(axis=1).sum()
