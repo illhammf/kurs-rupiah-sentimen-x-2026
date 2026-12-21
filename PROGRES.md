@@ -10,7 +10,7 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 - **Tahap aktif:** 4 dan 5. Crawling selesai sampai Januari, cleaning resmi sudah dijalankan, lembar label siap
 - **Langkah berikutnya:** ⛔ Ilham meninjau `data/bersih/judul_dibuang.csv` dan menyetujui data bersih. Ilham melabeli 400 judul di `label_ilham.xlsx` tanpa membuka `kunci_label.csv`, dan pelabel kedua melabeli `label_pelabel2.xlsx`. Sentimen dan korelasi belum dihitung
-- **Data sekarang:** 5 Januari sampai 20 Desember 2026, judul tetap. 1.609 judul bersih, 50 minggu lengkap. 42 minggu punya minimal 20 judul. 8 minggu kurang (1, 6, 7, 8, 11, 12, 33, 36) dan diberi tanda di Tahap 6. Aturan cadangan tidak dipakai
+- **Data sekarang:** 5 Januari sampai 20 Desember 2026, judul tetap. 1.612 judul bersih, 50 minggu lengkap. 43 minggu punya minimal 20 judul. 7 minggu kurang (1, 7, 8, 11, 12, 33, 36) dan diberi tanda di Tahap 6. Aturan judul ganda diperbarui 21 Desember pukul 16.40. Aturan cadangan tidak dipakai
 - **Hambatan:** tidak ada. Kedua sesi crawling 21 Desember berjalan tanpa koneksi ditutup, tanpa 403, 429, atau verifikasi
 - **Tenggat UAS:** sekitar 3 Januari 2027
 - **Tanggal presentasi:** BELUM DIISI
@@ -70,7 +70,7 @@ Judul berita CNBC Indonesia (**dipakai**):
 - [x] `src/02_cleaning.py` dibuat, dites, dan dijalankan pada data lengkap (21 Desember)
 - [ ] Judul yang dibuang karena di luar topik ditinjau Ilham (`data/bersih/judul_dibuang.csv`)
 - [x] `hasil/tabel/alur_cleaning.csv` dibuat
-- [x] Jumlah judul bersih per minggu dicek (minimal 20): 42 dari 50 minggu cukup (`hasil/tabel/judul_per_minggu.csv`)
+- [x] Jumlah judul bersih per minggu dicek (minimal 20): 43 dari 50 minggu cukup (`hasil/tabel/judul_per_minggu.csv`)
 - [ ] ⛔ Data bersih disetujui
 
 ### Tahap 5. Sentimen
@@ -192,6 +192,7 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-21 | Crawling dilanjutkan dari halaman 73, maksimal 80 halaman (sampai 152). Jeda acak 60–90 detik, istirahat 15 menit setiap 25 halaman, ringkasan ke log setiap 25 halaman. Koneksi ditutup: tunggu 10 menit, coba sekali lagi, berhenti total jika gagal. Ditutup 2 kali dalam sesi: berhenti walaupun percobaan ulangnya berhasil. 403, 429, atau verifikasi: langsung berhenti. Halaman terbaru baru diambil ulang di sesi terakhir | Syarat dari Ilham, lebih ringan bagi situs daripada aturan 20 Desember. Sesi = satu kali skrip dijalankan, jadi kejadian semalam tidak ikut dihitung | Disetujui |
 | 2026-12-21 | **Aturan jika crawling berhenti di tengah:** periode analisis dimulai dari minggu lengkap paling awal sampai minggu 50, dan judul disesuaikan dengan periodenya | Permintaan Ilham. Dicatat pukul 13.56 WIB, sebelum crawling dari halaman 153 dimulai dan sebelum sentimen dihitung, supaya periodenya tidak dipilih berdasarkan hasil. Memperjelas aturan cadangan (a) | Disetujui |
 | 2026-12-21 | Sesi crawling terakhir: dari halaman 153, maksimal 90 halaman (sampai 242), syarat sama dengan sesi pagi. Berhenti lebih awal jika seluruh isi satu halaman lebih lama dari 5 Januari 2026. Setelah itu halaman terbaru diambil ulang mulai halaman 1, maksimal 5 halaman, sampai bersambung dengan data yang sudah ada (ada URL yang sama). URL ganda dan berita setelah 20 Desember dibuang saat cleaning | Permintaan Ilham. Batas 22 Desember untuk crawling, jadi pengambilan ulang dikerjakan di sesi ini walaupun memakai batas halaman | Disetujui |
+| 2026-12-21 | **Aturan judul ganda diubah:** judul dianggap ganda hanya jika teksnya sama persis (setelah awalan "Video:" dihapus, huruf besar-kecil dibedakan) DAN terbit di hari yang sama. Yang terbit lebih dulu dipertahankan | Permintaan Ilham. Judul yang sama tetapi terbit berbulan-bulan kemudian adalah berita lain dengan judul berulang. Dicatat pukul 16.40 WIB, sebelum sentimen dihitung dan sebelum cleaning dijalankan ulang. Pada data asli, membedakan huruf besar-kecil tidak mengubah hasil (1 judul ganda pada kedua cara) | Disetujui |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan dan filenya dihapus)
 
@@ -219,6 +220,17 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-21, Tahap 4 dan 5 (aturan judul ganda diubah, cleaning dan lembar label dibuat ulang)
+- Dikerjakan: aturan judul ganda dicatat sebagai Disetujui pukul 16.40, sebelum cleaning dijalankan ulang dan sebelum sentimen dihitung. Judul ganda = teks sama persis (setelah awalan "Video:" dihapus) DAN terbit di hari yang sama. Cleaning resmi dijalankan ulang, lalu lembar label dibuat ulang dengan `random_state=42`. Tidak ada pengambilan data dan sentimen tidak dihitung.
+- File diubah: `src/02_cleaning.py`, `tests/test_cleaning_label.py`, `CLAUDE.md` (bagian 5 langkah 4), `PROGRES.md`, `HASIL.md` (bagian 1), `hasil/tabel/alur_cleaning.csv`, `hasil/tabel/judul_per_minggu.csv`. Dibuat ulang, tidak masuk git: `judul_bersih.csv`, `judul_dibuang.csv`, `label_ilham.xlsx`, `label_pelabel2.xlsx`, `kunci_label.csv`.
+- Huruf besar-kecil: "sama persis" diartikan huruf juga harus sama. Pada data asli hasilnya sama dengan jika huruf diabaikan, yaitu 1 judul ganda.
+- Hasil cek: 100 tes lulus (99 lama dan 1 baru, dan 1 contoh di tes lama disesuaikan karena hanya berbeda huruf). Aturan baru dirusak dengan sengaja sebanyak 6 cara di salinan, semuanya tertangkap tes.
+- Cleaning: judul ganda yang dibuang turun dari 4 menjadi 1 (terbit dua kali pada 5 Mei). Judul bersih naik dari 1.609 menjadi 1.612. Langkah lain tidak berubah.
+- Perubahan judul per minggu: minggu 6 dari 19 menjadi 20 (tidak lagi diberi tanda), minggu 39 dari 45 menjadi 46, minggu 46 dari 34 menjadi 35. Minggu lain sama. Sekarang 43 minggu punya minimal 20 judul, dan 7 kurang: minggu 1 (19), 7 (12), 8 (17), 11 (17), 12 (9), 33 (15), 36 (16). Median tetap 30,5, rentang 9 sampai 93.
+- Lembar label: dibuat ulang karena 3 judul berubah status. Sebelum diganti, lembar lama dicek: 0 sel label atau ragu terisi, tidak sedang dibuka di Excel, dan belum berubah sejak dibuat pukul 15.48. Lembar lama dipindahkan ke folder sementara di luar proyek, tidak dihapus. Lembar baru juga dicek: 400 judul (8 per minggu), 100 untuk pelabel kedua (2 per minggu), label kosong, kolom hanya no, judul, label, dan ragu.
+- 400 judulnya berubah: 167 sama dengan sampel lama dan 233 berganti. Pelabel kedua: 13 dari 100 sama. Penyebabnya, pengacakan dengan `random_state=42` bergantung pada jumlah dan urutan baris, jadi 3 baris tambahan mengubah seluruh urutan acak. Ketiga judul yang baru masuk tidak ada yang terpilih. Sampelnya tetap acak dan bisa diulang dengan hasil yang sama.
+- Berikutnya: ⛔ Ilham meninjau `judul_dibuang.csv` dan menyetujui data bersih, lalu melabeli lembar yang baru.
 
 ### 2026-12-21, Tahap 3, 4, dan 5 (crawling selesai, cleaning resmi, lembar label)
 - Dikerjakan: dua keputusan dicatat sebagai Disetujui pukul 13.56, sebelum crawling: aturan jika crawling berhenti di tengah, dan aturan sesi crawling terakhir. Skrip crawling diberi pilihan `--ambil-ulang`. Crawling dijalankan pukul 13.57 sampai 15.46 WIB, lalu cleaning resmi dan lembar label. Sentimen dan korelasi tidak dihitung.

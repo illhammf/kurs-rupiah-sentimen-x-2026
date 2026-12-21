@@ -79,7 +79,7 @@ Skrip: `src/02_cleaning.py`. Jumlah baris sebelum dan sesudah **setiap** langkah
 1. Buang URL ganda. Berita bisa muncul di dua halaman jika ada berita baru saat pengambilan.
 2. Buang berita di luar 5 Januari sampai 20 Desember 2026.
 3. Hapus awalan "Video:".
-4. Buang judul ganda.
+4. Buang judul ganda, yaitu teks sama persis dan terbit di hari yang sama. Judul sama yang terbit di hari lain tetap dipakai.
 5. Buang judul di luar topik. Judul yang dibuang disimpan beserta alasannya supaya bisa dicek.
 
 Untuk word cloud saja, teks diubah ke huruf kecil, tanpa simbol dan stopword, lalu di-stemming dengan Sastrawi. Jangan memakai teks hasil stemming untuk model sentimen tanpa membandingkannya dulu.

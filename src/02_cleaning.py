@@ -85,7 +85,10 @@ def bersihkan(mentah):
     alur.append({"langkah": 'Hapus awalan "Video:"', "sisa": len(df),
                  "diubah": int(df["judul"].map(lambda j: bool(AWALAN_VIDEO.match(j))).sum())})
     df = df.assign(judul=bersih).sort_values("tanggal_terbit", kind="stable")   # yang terbit lebih dulu dipertahankan
-    df = saring("Buang judul ganda", df, df["judul"].str.lower().duplicated(), "judul ganda")
+    # Ganda = teks sama persis DAN terbit di hari yang sama, misalnya berita dan videonya (aturan Ilham, 21 Desember).
+    # Judul sama yang terbit di hari lain adalah berita lain dengan judul berulang, jadi tetap dipakai
+    hari = df["tanggal_terbit"].str[:10]
+    df = saring("Buang judul ganda", df, pd.DataFrame({"judul": df["judul"], "hari": hari}).duplicated(), "judul ganda")
     alasan = df["id_berita"].map(KEPUTUSAN_MANUAL).fillna(df["judul"].map(alasan_dibuang))
     df = saring("Buang di luar topik", df, alasan != "", alasan)
 

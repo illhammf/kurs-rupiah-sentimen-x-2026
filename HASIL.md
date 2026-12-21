@@ -21,10 +21,10 @@ BELUM ADA. Diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah di
 | Setelah buang URL ganda | 2.170 (10 dibuang) | `hasil/tabel/alur_cleaning.csv` |
 | Setelah buang di luar periode | 2.152 (18 dibuang) | `hasil/tabel/alur_cleaning.csv` |
 | Judul yang awalan "Video:"-nya dihapus | 742 | `hasil/tabel/alur_cleaning.csv` |
-| Setelah buang judul ganda | 2.148 (4 dibuang) | `hasil/tabel/alur_cleaning.csv` |
-| Setelah buang di luar topik (judul akhir) | 1.609 (539 dibuang) | `hasil/tabel/alur_cleaning.csv` |
+| Setelah buang judul ganda (teks sama persis dan terbit di hari yang sama) | 2.151 (1 dibuang) | `hasil/tabel/alur_cleaning.csv` |
+| Setelah buang di luar topik (judul akhir) | 1.612 (539 dibuang) | `hasil/tabel/alur_cleaning.csv` |
 | Judul per minggu: median (minimum–maksimum) | 30,5 (9–93) | `hasil/tabel/judul_per_minggu.csv` |
-| Minggu dengan kurang dari 20 judul | 8: minggu 1, 6, 7, 8, 11, 12, 33, 36 | `hasil/tabel/judul_per_minggu.csv` |
+| Minggu dengan kurang dari 20 judul | 7: minggu 1, 7, 8, 11, 12, 33, 36 | `hasil/tabel/judul_per_minggu.csv` |
 | Minggu yang dianalisis (dari 50) | BELUM ADA. Semua 50 minggu punya judul dan kurs, jumlah akhirnya ditetapkan di Tahap 6 | |
 | Sampel label manual | 400 judul (8 per minggu), 100 di antaranya untuk pelabel kedua (2 per minggu) | `data/bersih/kunci_label.csv` |
 

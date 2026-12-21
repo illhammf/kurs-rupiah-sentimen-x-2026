@@ -75,7 +75,7 @@ class TesCleaning(unittest.TestCase):
         mentah = pd.DataFrame([
             berita("Rupiah A", nomor="1"), berita("Rupiah A", nomor="1"),            # URL ganda
             berita("Rupiah Lama", "2026-01-04 23:59:59"), berita("Rupiah Baru", "2026-12-21 00:00:00"),
-            berita("Video:Rupiah B"), berita("Video: rupiah  b", nomor="b2"),        # ganda setelah awalan dihapus
+            berita("Video:Rupiah B"), berita("Video: Rupiah  B", nomor="b2"),        # ganda setelah awalan dihapus
             berita("IHSG Naik"), berita("Rupiah C", "2026-12-20 23:59:59"),
         ])
         bersih, dibuang, alur = cleaning.bersihkan(mentah)
@@ -85,6 +85,18 @@ class TesCleaning(unittest.TestCase):
         self.assertEqual(list(bersih.sort_values("judul")["minggu"]), [1, 1, 50])
         self.assertEqual(len(dibuang), 5)
         self.assertTrue((dibuang["alasan"] != "").all())
+
+    def test_judul_ganda_hanya_jika_sama_persis_di_hari_yang_sama(self):
+        mentah = pd.DataFrame([
+            berita("Rupiah A", "2026-03-02 15:00:00", nomor="1"), berita("Rupiah A", "2026-03-02 08:00:00", nomor="2"),
+            berita("Rupiah A", "2026-03-03 08:00:00", nomor="3"),     # hari berikutnya: berita lain dengan judul berulang
+            berita("Rupiah A", "2026-09-29 08:00:00", nomor="4"),     # berbulan-bulan kemudian
+            berita("rupiah a", "2026-03-02 09:00:00", nomor="5"),     # huruf berbeda, jadi tidak sama persis
+        ])
+        bersih, dibuang, alur = cleaning.bersihkan(mentah)
+        self.assertEqual(sorted(bersih["id_berita"]), ["2", "3", "4", "5"])       # yang terbit lebih dulu dipertahankan
+        self.assertEqual((list(dibuang["id_berita"]), list(dibuang["alasan"])), (["1"], ["judul ganda"]))
+        self.assertEqual(alur.set_index("langkah").loc["Buang judul ganda", "dibuang"], 1)
 
     def test_minggu_tanpa_judul_tetap_muncul(self):
         bersih, _, _ = cleaning.bersihkan(pd.DataFrame([berita("Rupiah A")]))
