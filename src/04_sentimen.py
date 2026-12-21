@@ -1,6 +1,7 @@
 """Tahap 5: memilih model sentimen dari label manual, lalu melabeli semua judul.
 
 Cara pakai (PowerShell, dari folder proyek), berurutan:
+  .\\.venv\\Scripts\\python.exe src\\04_sentimen.py --unduh-model  sekali saja, mengunduh model siap pakai (sekitar 500 MB)
   .\\.venv\\Scripts\\python.exe src\\04_sentimen.py --kappa        kesepakatan Ilham dan pelabel kedua
   .\\.venv\\Scripts\\python.exe src\\04_sentimen.py --bandingkan   memilih model dengan data pengembangan
   .\\.venv\\Scripts\\python.exe src\\04_sentimen.py --uji          SEKALI SAJA: menguji model terpilih
@@ -16,6 +17,7 @@ Keluaran:
   data/bersih/judul_sentimen.csv       semua judul beserta sentimennya
 """
 import argparse
+import functools
 import re
 import sys
 import unicodedata
@@ -36,12 +38,21 @@ FOLDER_TABEL = ROOT / "hasil" / "tabel"
 FILE_KAMUS = ROOT / "data" / "kamus" / "kamus_sentimen.csv"
 
 LABEL = ["positif", "netral", "negatif"]
-MODEL = ["Naive Bayes", "SVM", "Kamus"]
+SIAP_PAKAI = "IndoRoBERTa siap pakai"
+MODEL = ["Naive Bayes", "SVM", "Kamus", SIAP_PAKAI]
 PATOKAN = "Selalu kelas terbanyak"     # model yang berguna harus lebih baik daripada ini
 BAGIAN_UJI = 150 / 400                 # 250 pengembangan dan 150 uji jika ke-400 judul terpakai
 BATAS_F1 = 0.60                        # batas kerja proyek ini, bukan standar baku
 MIN_PER_KELAS = 4                      # di bawah ini, satu kelas tidak bisa dibagi ke pengembangan dan uji
 SEDIKIT = 20
+
+# Model siap pakai: https://huggingface.co/w11wo/indonesian-roberta-base-sentiment-classifier (lisensi MIT).
+# Revisinya dipatok supaya hasilnya tetap sama walaupun pembuatnya memperbarui model.
+MODEL_SIAP_PAKAI = "w11wo/indonesian-roberta-base-sentiment-classifier"
+REVISI_SIAP_PAKAI = "ac452dcb0f4966130bba44f4ee0013bb5d52c282"
+FILE_SIAP_PAKAI = ["config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json",
+                   "special_tokens_map.json", "vocab.json", "merges.txt"]
+PETA_SIAP_PAKAI = {"positive": "positif", "neutral": "netral", "negative": "negatif"}
 
 
 class Berhenti(Exception):
@@ -163,11 +174,52 @@ def rapikan(judul):
     return re.sub(r"(?:rp\.?\s*)?\d[\d.,]*", " angka ", judul.lower())
 
 
+# ---------- Model siap pakai ----------
+
+def unduh_siap_pakai():
+    from huggingface_hub import snapshot_download
+    folder = snapshot_download(MODEL_SIAP_PAKAI, revision=REVISI_SIAP_PAKAI, allow_patterns=FILE_SIAP_PAKAI)
+    print(f"Model tersimpan di {folder}")
+
+
+@functools.cache
+def muat_siap_pakai():
+    """Dimuat sekali saja, karena memuat model butuh beberapa detik. Hanya dari komputer ini, tanpa internet."""
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer   # berat, jadi baru dimuat saat dipakai
+    pengaturan = {"revision": REVISI_SIAP_PAKAI, "local_files_only": True}
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_SIAP_PAKAI, **pengaturan)
+    model = AutoModelForSequenceClassification.from_pretrained(MODEL_SIAP_PAKAI, use_safetensors=True, **pengaturan)
+    return tokenizer, model.eval()
+
+
+def label_asli_siap_pakai(judul):
+    """Label bahasa Inggris dari model: judul dipecah menjadi token, model memberi skor tiap label, lalu diambil yang terbesar."""
+    import torch
+    tokenizer, model = muat_siap_pakai()
+    judul, hasil = list(judul), []
+    for awal in range(0, len(judul), 32):
+        token = tokenizer(judul[awal:awal + 32], padding=True, truncation=True, return_tensors="pt")
+        with torch.no_grad():
+            nomor = model(**token).logits.argmax(dim=1).tolist()
+        hasil += [model.config.id2label[n] for n in nomor]
+    return hasil
+
+
 def tebak(nama, latih, judul):
-    """Melatih model dengan data `latih`, lalu menebak sentimen `judul`. Kamus tidak perlu dilatih."""
+    """Melatih model dengan data `latih`, lalu menebak sentimen `judul`. Kamus dan model siap pakai tidak dilatih."""
     if nama == "Kamus":
         kamus = muat_kamus()
         return [nilai_kamus(j, kamus)["label"] for j in judul]
+    if nama == SIAP_PAKAI:
+        # Judul tidak disamarkan angkanya, karena model ini tidak belajar dari data kita
+        try:
+            asli = label_asli_siap_pakai(judul)
+        except OSError:
+            raise Berhenti("model siap pakai belum diunduh. Jalankan --unduh-model dulu.") from None
+        asing = sorted(set(asli) - set(PETA_SIAP_PAKAI))
+        if asing:
+            raise Berhenti(f"model siap pakai memberi label yang tidak dikenal: {', '.join(asing)}.")
+        return [PETA_SIAP_PAKAI[a] for a in asli]
     penebak = {"Naive Bayes": MultinomialNB(),
                # "balanced" memberi bobot lebih besar ke kelas yang judulnya sedikit
                "SVM": LinearSVC(class_weight="balanced", max_iter=10_000, random_state=42),
@@ -296,7 +348,7 @@ def labeli():
 
 
 def main(argumen=None):
-    perintah = {"kappa": hitung_kappa, "bandingkan": bandingkan, "uji": uji, "labeli": labeli}
+    perintah = {"unduh-model": unduh_siap_pakai, "kappa": hitung_kappa, "bandingkan": bandingkan, "uji": uji, "labeli": labeli}
     parser = argparse.ArgumentParser(description="Tahap 5: sentimen. Urutannya --kappa, --bandingkan, --uji, --labeli.")
     pilihan = parser.add_mutually_exclusive_group(required=True)
     for nama in perintah:

@@ -243,7 +243,7 @@ class TesPelengkapDanKepekaan(Dasar):
         tabel = self.baca("uji_kepekaan.csv", "skenario")
         self.assertEqual(tabel["n"].iloc[0], 50)
         self.assertEqual(tabel.loc["tanpa minggu bertanda", "n"], 48)
-        self.assertIn("21", tabel.loc["tanpa minggu berpengaruh", "minggu_dikeluarkan"])
+        self.assertIn("21", tabel.loc["tanpa minggu berpengaruh", "dikeluarkan"])
         self.assertLess(tabel.loc["tanpa minggu berpengaruh", "n"], 50)
         self.assertEqual(len(tabel), 4)
 
@@ -258,6 +258,44 @@ class TesPelengkapDanKepekaan(Dasar):
         tabel = self.baca("uji_kepekaan.csv", "skenario")
         self.assertEqual(tabel.loc["tanpa minggu bertanda", "sama_dengan_utama"], "tidak")
         self.assertIn("kesimpulan berubah", self.layar.lower())
+
+
+class TesHarian(Dasar):
+    """Analisis harian memakai kode yang sama dengan mingguan. Yang berbeda hanya file masukan dan folder hasilnya."""
+    def simpan_harian(self, df):
+        tanggal = pd.bdate_range("2026-08-20", periods=len(df)).strftime("%Y-%m-%d")
+        df.drop(columns="minggu").assign(tanggal=tanggal).to_csv(self.bersih / "data_harian.csv", index=False, encoding="utf-8-sig")
+
+    def test_hasil_terpisah_dari_mingguan(self):
+        self.semua(tanpa_korelasi())                                       # mingguan: keputusan linear ya, pencilan tidak
+        mingguan = {f.name: f.read_bytes() for f in self.tabel.glob("*.csv")}
+        self.simpan_harian(berkorelasi(80))
+        self.assertEqual(self.jalankan("--harian", "--periksa"), 0)
+        self.assertIn("80 dari 80 hari", self.layar)
+        for kata in ["pearson", "spearman", "h0"]:
+            self.assertNotIn(kata, self.layar.lower())
+        self.assertEqual(self.jalankan("--harian", "--uji", "--linear", "tidak", "--pencilan", "tidak"), 0)
+        harian = self.tabel / "harian"
+        self.assertEqual(self.baca("harian/korelasi.csv").query("peran == 'utama'")["metode"].tolist(), ["Spearman"])
+        self.assertIn("H0 ditolak", self.baca("harian/korelasi.csv")["keputusan"].iloc[0])
+        self.assertEqual(self.baca("harian/uji_kepekaan.csv")["skenario"].iloc[2], "tanpa hari berpengaruh")
+        self.assertIn("tanggal", self.baca("harian/hari_berpengaruh.csv").columns)
+        self.assertEqual({f.name: f.read_bytes() for f in self.tabel.glob("*.csv")}, mingguan)      # hasil mingguan tidak tersentuh
+        # Keputusan harian juga dikunci, terpisah dari keputusan mingguan
+        self.assertEqual(self.jalankan("--harian", "--uji", "--linear", "ya", "--pencilan", "tidak"), 1)
+        self.assertTrue((harian / "keputusan_metode.csv").exists())
+
+    def test_harian_harus_didahului_periksa_harian(self):
+        self.semua(berkorelasi())
+        self.simpan_harian(berkorelasi(80))
+        self.assertEqual(self.jalankan("--harian", "--uji", "--linear", "ya", "--pencilan", "tidak"), 1)
+        self.assertIn("--periksa", self.layar)
+
+    def test_hari_terlalu_sedikit(self):
+        self.simpan_harian(berkorelasi(29))
+        self.assertEqual(self.jalankan("--harian", "--periksa"), 1)
+        self.assertIn("29 hari", self.layar)
+        self.assertNotIn("analisis harian (CLAUDE", self.layar)
 
 
 if __name__ == "__main__":

@@ -7,9 +7,12 @@ Cara pakai (PowerShell, dari folder proyek), dua langkah:
   2. .\\.venv\\Scripts\\python.exe src\\06_statistik.py --uji --linear ya --pencilan tidak
      Ganti ya/tidak sesuai penilaian di langkah 1. Keputusan ini dicatat dan tidak bisa diganti setelah hasil terlihat.
 
+Cadangan jika berita kurang dari 30 minggu: tambahkan --harian di kedua langkah. Aturan dan kodenya sama,
+hanya masukannya data/bersih/data_harian.csv (dari 05_harian.py) dan hasilnya di hasil/tabel/harian/.
+
 Masukan: data/bersih/data_mingguan.csv
 Keluaran di hasil/tabel/:
-  langkah 1: deskriptif.csv, uji_normalitas.csv, minggu_berpengaruh.csv
+  langkah 1: deskriptif.csv, uji_normalitas.csv, minggu_berpengaruh.csv (harian: hari_berpengaruh.csv)
   langkah 2: keputusan_metode.csv, korelasi.csv, regresi.csv, korelasi_pelengkap.csv, uji_kepekaan.csv
 """
 import argparse
@@ -30,32 +33,45 @@ X, Y = "perubahan_kurs", "skor_sentimen"
 PERSEN = ["persen_positif", "persen_netral", "persen_negatif"]
 ALPHA = 0.05
 ALPHA_PELENGKAP = ALPHA / 3      # tiga uji sekaligus memperbesar peluang salah, jadi batasnya dibagi tiga
-MIN_MINGGU = 30                  # ditetapkan sebelum sentimen dihitung
+MIN_DATA = 30                    # minggu atau hari, ditetapkan sebelum sentimen dihitung
+
+# Satuan analisis. Mingguan adalah analisis utama, harian hanya cadangan (CLAUDE.md bagian 3)
+SATUAN = {
+    "mingguan": {"file": "data_mingguan.csv", "kunci": "minggu", "kata": "minggu", "folder": "",
+                 "kurang": "Menurut aturan cadangan, kerjakan analisis harian (CLAUDE.md bagian 3)."},
+    "harian": {"file": "data_harian.csv", "kunci": "tanggal", "kata": "hari", "folder": "harian",
+               "kurang": "Data harian juga terlalu sedikit untuk diuji. Diskusikan dulu."},
+}
+satuan = SATUAN["mingguan"]      # diganti main() jika --harian dipakai
 
 
 class Berhenti(Exception):
     """Keadaan yang harus dibereskan dulu. Pesannya dicetak tanpa rincian error Python."""
 
 
+def folder_hasil():
+    return FOLDER_TABEL / satuan["folder"]
+
+
 def tulis_csv(baris, nama):
-    FOLDER_TABEL.mkdir(parents=True, exist_ok=True)
+    folder_hasil().mkdir(parents=True, exist_ok=True)
     tabel = pd.DataFrame(baris)
     # 6 angka penting, supaya nilai p yang sangat kecil tidak tertulis 0
-    tabel.to_csv(FOLDER_TABEL / nama, index=False, encoding="utf-8-sig", float_format="%.6g")
+    tabel.to_csv(folder_hasil() / nama, index=False, encoding="utf-8-sig", float_format="%.6g")
     return tabel
 
 
 def baca_data():
-    semua = pd.read_csv(FOLDER_BERSIH / "data_mingguan.csv", dtype={"tanda": str}, encoding="utf-8-sig")
+    kunci, kata = satuan["kunci"], satuan["kata"]
+    semua = pd.read_csv(FOLDER_BERSIH / satuan["file"], dtype={"tanda": str, "tanggal": str}, encoding="utf-8-sig")
     semua["tanda"] = semua["tanda"].fillna("")
     lengkap = semua.dropna(subset=[X, Y]).reset_index(drop=True)
-    if len(lengkap) < MIN_MINGGU:
-        raise Berhenti(f"baru {len(lengkap)} minggu yang lengkap, minimal {MIN_MINGGU}. "
-                       "Menurut aturan cadangan, kerjakan analisis harian (CLAUDE.md bagian 3).")
+    if len(lengkap) < MIN_DATA:
+        raise Berhenti(f"baru {len(lengkap)} {kata} yang lengkap, minimal {MIN_DATA}. {satuan['kurang']}")
     for kolom, nama in [(X, "perubahan kurs"), (Y, "skor sentimen")]:
         if lengkap[kolom].nunique() < 2:
-            raise Berhenti(f"{nama} sama di semua minggu, jadi hubungannya tidak bisa dihitung.")
-    print(f"Dianalisis: {len(lengkap)} dari {len(semua)} minggu (minggu {lengkap['minggu'].min()}-{lengkap['minggu'].max()}). "
+            raise Berhenti(f"{nama} sama di semua {kata}, jadi hubungannya tidak bisa dihitung.")
+    print(f"Dianalisis: {len(lengkap)} dari {len(semua)} {kata} ({kunci} {lengkap[kunci].min()} sampai {lengkap[kunci].max()}). "
           f"{(lengkap['tanda'] != '').sum()} di antaranya diberi tanda.")
     return lengkap
 
@@ -76,7 +92,7 @@ def korelasikan(x, y, metode):
 
 def keputusan(p, alpha):
     if pd.isna(p):
-        return "tidak bisa dihitung karena nilainya sama di semua minggu"
+        return f"tidak bisa dihitung karena nilainya sama di semua {satuan['kata']}"
     return "H0 ditolak" if p < alpha else "H0 gagal ditolak"
 
 
@@ -113,20 +129,21 @@ def hitung_regresi(df):
 
 
 def hitung_kepekaan(df, metode):
-    """Analisis utama diulang tanpa minggu yang meragukan, untuk melihat apakah kesimpulannya bertahan."""
-    bertanda = set(df.loc[df["tanda"] != "", "minggu"])
-    berpengaruh = set(cari_berpengaruh(df)["minggu"])
+    """Analisis utama diulang tanpa minggu (atau hari) yang meragukan, untuk melihat apakah kesimpulannya bertahan."""
+    kunci, kata = satuan["kunci"], satuan["kata"]
+    bertanda = set(df.loc[df["tanda"] != "", kunci])
+    berpengaruh = set(cari_berpengaruh(df)[kunci])
     baris = []
-    for skenario, buang in [("semua minggu (analisis utama)", set()), ("tanpa minggu bertanda", bertanda),
-                            ("tanpa minggu berpengaruh", berpengaruh), ("tanpa keduanya", bertanda | berpengaruh)]:
-        sisa = df[~df["minggu"].isin(buang)]
+    for skenario, buang in [(f"semua {kata} (analisis utama)", set()), (f"tanpa {kata} bertanda", bertanda),
+                            (f"tanpa {kata} berpengaruh", berpengaruh), ("tanpa keduanya", bertanda | berpengaruh)]:
+        sisa = df[~df[kunci].isin(buang)]
         if len(sisa) < 3:
-            raise Berhenti(f"uji kepekaan '{skenario}' hanya menyisakan {len(sisa)} minggu.")
+            raise Berhenti(f"uji kepekaan '{skenario}' hanya menyisakan {len(sisa)} {kata}.")
         r, p = korelasikan(sisa[X], sisa[Y], metode)
         hasil = keputusan(p, ALPHA)
         utama = baris[0] if baris else {"keputusan": hasil, "koefisien": r}
         sama = hasil == utama["keputusan"] and (hasil != "H0 ditolak" or r * utama["koefisien"] > 0)
-        baris.append({"skenario": skenario, "n": len(sisa), "minggu_dikeluarkan": ", ".join(map(str, sorted(buang))) or "tidak ada",
+        baris.append({"skenario": skenario, "n": len(sisa), "dikeluarkan": ", ".join(map(str, sorted(buang))) or "tidak ada",
                       "metode": metode, "koefisien": r, "p_value": p, "keputusan": hasil, "sama_dengan_utama": "ya" if sama else "tidak"})
     return baris
 
@@ -141,17 +158,18 @@ def periksa():
     deskriptif = tulis_csv(ringkas.rename_axis("variabel").reset_index(), "deskriptif.csv")
     normal = tulis_csv([{"variabel": k, "shapiro_w": stats.shapiro(df[k]).statistic, "p_value": p_shapiro(df[k]),
                          "kesimpulan": "mendekati normal" if p_shapiro(df[k]) >= ALPHA else "tidak normal"} for k in (X, Y)], "uji_normalitas.csv")
-    berpengaruh = tulis_csv(cari_berpengaruh(df)[["minggu", X, Y, "jumlah_judul", "tanda", "cooks_distance", "batas"]], "minggu_berpengaruh.csv")
+    berpengaruh = tulis_csv(cari_berpengaruh(df)[[satuan["kunci"], X, Y, "jumlah_judul", "tanda", "cooks_distance", "batas"]],
+                            f"{satuan['kata']}_berpengaruh.csv")
     print(f"\n{deskriptif.round(3).to_string(index=False)}\n\nUji normalitas Shapiro-Wilk\n{normal.to_string(index=False)}")
-    print(f"\nMinggu yang perlu diperiksa (Cook's distance di atas 4/n)\n{berpengaruh.round(3).to_string(index=False) if len(berpengaruh) else 'tidak ada'}")
+    print(f"\n{satuan['kata'].capitalize()} yang perlu diperiksa (Cook's distance di atas 4/n)\n{berpengaruh.round(3).to_string(index=False) if len(berpengaruh) else 'tidak ada'}")
     print("\nLihat scatter plot di notebook bagian 8A, lalu jalankan --uji dengan --linear dan --pencilan.")
 
 
 def uji(linear, pencilan):
     df = baca_data()
-    if not (FOLDER_TABEL / "uji_normalitas.csv").exists():
+    if not (folder_hasil() / "uji_normalitas.csv").exists():
         raise Berhenti("jalankan --periksa dulu, supaya metode dipilih sebelum hasilnya terlihat.")
-    file = FOLDER_TABEL / "keputusan_metode.csv"
+    file = folder_hasil() / "keputusan_metode.csv"
     if file.exists():
         lama = pd.read_csv(file, encoding="utf-8-sig").iloc[0]
         if (lama["pola_linear"], lama["ada_pencilan_berpengaruh"]) != (linear, pencilan):
@@ -203,7 +221,10 @@ def main(argumen=None):
     langkah.add_argument("--uji", action="store_true")
     parser.add_argument("--linear", choices=["ya", "tidak"], help="apakah titik di scatter plot mengikuti garis lurus")
     parser.add_argument("--pencilan", choices=["ya", "tidak"], help="apakah ada minggu yang sangat menarik garis")
+    parser.add_argument("--harian", action="store_true", help="cadangan: analisis harian dari data_harian.csv")
     pilihan = parser.parse_args(argumen)
+    global satuan
+    satuan = SATUAN["harian" if pilihan.harian else "mingguan"]
     if pilihan.uji and None in (pilihan.linear, pilihan.pencilan):
         parser.error("--uji memerlukan --linear ya/tidak dan --pencilan ya/tidak")
     try:

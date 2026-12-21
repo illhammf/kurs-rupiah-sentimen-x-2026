@@ -142,7 +142,7 @@ data/kurs/        data JISDOR. File Excel asli tidak pernah diubah
 data/kamus/       kamus sentimen, satu-satunya isi data/ yang masuk git
 data/bersih/      hasil cleaning, label, sentimen, data mingguan
 notebook/         notebook dosen (referensi) dan notebook analisis
-src/              01_crawling_cnbc.py, 02_kurs_mingguan.py, 02_cleaning.py, 03_lembar_label.py, 04_sentimen.py, 05_mingguan.py, 06_statistik.py, 07_visualisasi.py
+src/              01_crawling_cnbc.py, 02_kurs_mingguan.py, 02_cleaning.py, 03_lembar_label.py, 04_sentimen.py, 05_mingguan.py, 05_harian.py (cadangan), 06_statistik.py, 07_visualisasi.py
 hasil/grafik/     PNG 300 dpi
 hasil/tabel/      CSV
 laporan/          laporan akhir

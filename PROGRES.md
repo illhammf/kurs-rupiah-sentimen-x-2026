@@ -9,7 +9,7 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 ## Status saat ini
 
 - **Tahap aktif:** 3. Pengambilan penuh CNBC Indonesia (72 halaman tersimpan, perkiraan akhir di halaman 215 sampai 231)
-- **Langkah berikutnya:** ⛔ pengambilan dilanjutkan dari halaman 73 setelah Ilham mengizinkan, tidak pada malam 20 Desember. Cleaning resmi menunggu perintah Ilham. Skrip Tahap 5 sampai 7 sudah siap, tetapi baru diuji dengan data buatan
+- **Langkah berikutnya:** ⛔ pengambilan dilanjutkan dari halaman 73 setelah Ilham mengizinkan, tidak pada malam 20 Desember. Cleaning resmi menunggu perintah Ilham. Skrip Tahap 5 sampai 7, termasuk model siap pakai dan analisis harian cadangan, sudah siap, tetapi baru diuji dengan data buatan
 - **Hambatan:** koneksi ditutup server 3 kali dalam satu malam (halaman 24, 65, dan 73), jadi pengambilan berhenti sesuai syarat Ilham. Data mencakup 19 Agustus sampai 19 Desember 2026, yaitu 17 minggu (34 sampai 50), di bawah syarat 30 minggu
 - **Tenggat UAS:** sekitar 3 Januari 2027
 - **Tanggal presentasi:** BELUM DIISI
@@ -74,6 +74,7 @@ Judul berita CNBC Indonesia (**dipakai**):
 
 ### Tahap 5. Sentimen
 - [x] `src/04_sentimen.py` dibuat dan diuji dengan data buatan. Belum dijalankan pada data asli
+- [x] Model siap pakai w11wo terpasang sebagai pembanding keempat, dicoba pada 10 judul buatan
 - [ ] Lembar label 400 judul dibuat. Skripnya `src/03_lembar_label.py` sudah dites, dijalankan setelah data lengkap (`label_ilham.xlsx` dan `label_pelabel2.xlsx`)
 - [ ] Ilham selesai melabeli 400 judul
 - [ ] Orang kedua melabeli 100 judul, Cohen's kappa dihitung
@@ -89,6 +90,7 @@ Judul berita CNBC Indonesia (**dipakai**):
 
 ### Tahap 7. Analisis statistik
 - [x] `src/06_statistik.py` dibuat dan diuji dengan data buatan. Belum dijalankan pada data asli
+- [x] Cadangan analisis harian (`src/05_harian.py` dan `06_statistik.py --harian`) dibuat dan diuji dengan data buatan
 - [ ] Statistik deskriptif
 - [ ] Uji normalitas dan pemeriksaan pencilan
 - [ ] Korelasi utama
@@ -173,13 +175,17 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-20 | Crawling paling lambat selesai 22 Desember 2026. Setelah itu dipakai data yang ada, sesuai aturan cadangan | Tenggat UAS sekitar 3 Januari 2027 | Disetujui |
 | 2026-12-20 | 70 file sisa jalur X, YouTube, dan GDELT dihapus, 48 di antaranya permanen karena hanya ada di laptop | Tidak dipakai lagi, dan sebagian memuat tweet serta username. Skrip dan rencananya masih ada di git, commit `7746286` | Disetujui, sudah dikerjakan |
 | 2026-12-20 | Judul berlabel "buang" dikeluarkan dan jumlahnya dilaporkan. Data uji hanya dipakai sekali, untuk model terpilih | Permintaan Ilham. Skrip menolak `--uji` kedua dan pemilihan model ulang setelah data uji dipakai | Disetujui |
-| 2026-12-20 | Jika ada judul "buang", sisanya dibagi dengan perbandingan 250 : 150. Contoh: 360 judul menjadi 225 dan 135 | Perbandingan tetap sama tanpa melabeli judul tambahan | Usulan |
-| 2026-12-20 | Semua judul diberi sentimen oleh model terpilih, termasuk yang sudah dilabeli manual. Model dilatih hanya dengan data pengembangan, sama seperti saat diuji | Semua judul diukur dengan cara yang sama, dan kinerja yang dilaporkan memang milik model itu | Usulan |
-| 2026-12-20 | Angka kurs di judul disamarkan sebelum dipelajari Naive Bayes dan SVM | Level kurs menunjukkan waktu dan terkait dengan X. Model harus menilai kata, bukan menebak dari angkanya | Usulan |
+| 2026-12-20 | Jika ada judul "buang", sisanya dibagi dengan perbandingan 250 : 150. Contoh: 360 judul menjadi 225 dan 135 | Perbandingan tetap sama tanpa melabeli judul tambahan | Disetujui |
+| 2026-12-20 | Semua judul diberi sentimen oleh model terpilih, termasuk yang sudah dilabeli manual. Model dilatih hanya dengan data pengembangan, sama seperti saat diuji | Semua judul diukur dengan cara yang sama, dan kinerja yang dilaporkan memang milik model itu | Disetujui |
+| 2026-12-20 | Angka kurs di judul disamarkan sebelum dipelajari Naive Bayes dan SVM | Level kurs menunjukkan waktu dan terkait dengan X. Model harus menilai kata, bukan menebak dari angkanya | Disetujui |
 | 2026-12-20 | Uji statistik dua langkah: `--periksa`, lalu `--uji` dengan keputusan pola linear dan pencilan. Keputusannya dicatat dan tidak bisa diganti | Metode dipilih sebelum nilai p hubungannya terlihat | Usulan |
-| 2026-12-20 | Korelasi pelengkap memakai Pearson hanya jika metode utamanya Pearson dan persentase itu juga mendekati normal. Selain itu Spearman | Aturan yang sama dengan analisis utama | Usulan |
-| 2026-12-20 | Kamus tidak ditambah istilah lagi sebelum model dibandingkan | Jika istilahnya ditambah dari 250 data pengembangan, nilai kamus pada data yang sama menjadi terlalu tinggi | Usulan |
-| 2026-12-20 | Model siap pakai: `w11wo/indonesian-roberta-base-sentiment-classifier`, cadangan `taufiqdp/indonesian-sentiment`. Keduanya berlisensi MIT dengan label positif, netral, dan negatif | Nama, label, dan lisensi dicek di Hugging Face. Pembuat model pertama melaporkan macro-F1, ukuran yang sama dengan proyek ini. Belum diunduh | Usulan |
+| 2026-12-20 | Korelasi pelengkap memakai Pearson hanya jika metode utamanya Pearson dan persentase itu juga mendekati normal. Selain itu Spearman | Aturan yang sama dengan analisis utama | Disetujui |
+| 2026-12-20 | Kamus tidak ditambah istilah lagi sebelum model dibandingkan | Jika istilahnya ditambah dari 250 data pengembangan, nilai kamus pada data yang sama menjadi terlalu tinggi | Disetujui |
+| 2026-12-20 | Model siap pakai: `w11wo/indonesian-roberta-base-sentiment-classifier`, cadangan `taufiqdp/indonesian-sentiment`. Keduanya berlisensi MIT dengan label positif, netral, dan negatif | Nama, label, dan lisensi dicek di Hugging Face. Pembuat model pertama melaporkan macro-F1, ukuran yang sama dengan proyek ini | Disetujui, terpasang pada revisi `ac452dc` |
+| 2026-12-21 | Model siap pakai membaca judul apa adanya, tanpa angka disamarkan. Dimuat dari komputer ini saja, pada revisi yang dipatok | Model ini tidak belajar dari data kita, jadi angka kurs tidak bisa bocor. Revisi dipatok supaya hasilnya tidak berubah jika pembuatnya memperbarui model | Usulan |
+| 2026-12-21 | Analisis harian cadangan: satu baris = satu hari kerja. X = perubahan JISDOR dari hari kerja sebelumnya, dikosongkan dan diberi tanda jika salah satunya tanpa kurs. Judul Sabtu dan Minggu tidak dipakai, jumlahnya dilaporkan | Sama dengan aturan mingguan: kurs tidak diisi perkiraan. Dicatat sebelum sentimen dihitung | Usulan |
+| 2026-12-21 | Analisis harian: hari dengan kurang dari 4 judul diberi tanda (20 judul ÷ 5 hari kerja). Tanggal pertama data tidak dipakai secara bawaan, karena halaman terakhir yang diambil biasanya hanya memuat sebagian hari itu. Minimal 30 hari lengkap | Turunan dari aturan mingguan. Dicatat sebelum sentimen dihitung | Usulan |
+| 2026-12-21 | Analisis harian memakai kode uji statistik yang sama (`06_statistik.py --harian`). Hasilnya di `hasil/tabel/harian/`, dengan keputusan metode yang dikunci terpisah | Aturan pemilihan metode, HAC, dan uji kepekaan dijamin sama. Hasil mingguan tidak tertimpa | Usulan |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan dan filenya dihapus)
 
@@ -207,6 +213,15 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-21, model siap pakai dan analisis harian cadangan (hanya data buatan)
+- Dikerjakan: lima usulan sebelumnya diubah menjadi Disetujui. torch CPU, transformers, dan model w11wo dipasang. Model itu dicoba pada 10 judul buatan, lalu dimasukkan ke `04_sentimen.py` sebagai pembanding keempat. Skrip analisis harian cadangan dibuat. Tidak ada crawling dan tidak ada perhitungan pada data asli. `HASIL.md` tidak diubah.
+- File dibuat atau diubah: `src/04_sentimen.py`, `src/05_harian.py` (baru), `src/06_statistik.py`, `tests/test_sentimen.py`, `tests/test_harian.py` (baru), `tests/test_statistik.py`, `requirements.txt`, `CLAUDE.md` (daftar file di bagian 8), `PROGRES.md`.
+- Yang dipasang: `torch` 2.16.0+cpu, `transformers` 5.27.1, `huggingface_hub` 2.8.0, beserta 33 library pendukung. Versi library lama tidak ada yang berubah (`pip check` bersih). Model 498,6 MB tersimpan di cache Hugging Face pengguna, di luar folder proyek, jadi tidak masuk git.
+- Hasil cek: 92 tes lulus, yaitu 77 lama dan 15 baru (6 sentimen, termasuk satu yang memakai model asli, 3 statistik, dan 6 harian). Kode baru dirusak dengan sengaja sebanyak 13 cara di salinan, semuanya tertangkap tes. Analisis harian dijalankan dari awal sampai akhir dengan data buatan, dan angkanya sama dengan hitungan terpisah.
+- Uji 10 judul buatan (bukan data asli): "Rupiah melemah ke Rp18.400" netral, "Rupiah jeblok, hari berat" negatif. Model cenderung memberi netral: "Rupiah ambruk ke level terendah sepanjang sejarah" dan "Rupiah perkasa, dolar AS tak berdaya" juga netral. Waktu proses 111–127 ms per judul jika satu per satu, sekitar 52 ms per judul jika 10 sekaligus. Memuat model sekitar 17 detik, sekali saja. Hasil sama jika diulang.
+- Masalah: model ini dilatih dengan komentar dan ulasan, jadi kinerjanya pada judul berita baru diketahui setelah dibandingkan dengan label Ilham.
+- Berikutnya: Ilham memeriksa keputusan berstatus Usulan, lalu memberi izin crawling dari halaman 73.
 
 ### 2026-12-20, skrip Tahap 5 sampai 7 (hanya data buatan)
 - Dikerjakan: tiga skrip dan tesnya, serta pencarian model sentimen siap pakai. Tidak ada crawling, cleaning resmi, pelabelan, atau perhitungan pada data asli. `HASIL.md` tidak diubah.

@@ -6,6 +6,7 @@ import contextlib
 import importlib.util
 import io
 import random
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -22,6 +23,12 @@ KATA = {"positif": ["perkasa", "tangguh", "kokoh", "bangkit"], "netral": ["melem
 UMUM = {"positif": 70, "netral": 230, "negatif": 100}
 KAMUS = [("perkasa", "positif", 1), ("buruk", "negatif", -1), ("ambruk", "negatif", -2), ("dolar ambruk", "netral", 0),
          ("jangan panik", "netral", 0), ("panik", "negatif", -1), ("tidak", "negasi", 0), ("jangan", "negasi", 0), ("gila", "ambigu", 0), ("🔥", "positif", 1)]
+
+
+def tiruan_siap_pakai(judul):
+    """Pengganti model IndoRoBERTa di tes, supaya cepat dan tidak perlu torch. Sengaja menganggap "melemah" negatif."""
+    return ["positive" if re.search("perkasa|tangguh|kokoh|bangkit", j, re.I)
+            else "negative" if re.search("ambruk|anjlok|rontok|hancur|melemah|turun", j, re.I) else "neutral" for j in judul]
 
 
 def buat_data(folder, komposisi, acak=0.1):
@@ -48,7 +55,12 @@ class Dasar(unittest.TestCase):
         self.addCleanup(sementara.cleanup)
         self.bersih, self.tabel = Path(sementara.name) / "bersih", Path(sementara.name) / "tabel"
         self.bersih.mkdir()
-        for nama, nilai in [("FOLDER_BERSIH", self.bersih), ("FOLDER_TABEL", self.tabel)]:
+        self.dibaca_model = []          # semua judul yang pernah ditunjukkan ke model siap pakai
+
+        def tiruan(judul):
+            self.dibaca_model += list(judul)
+            return tiruan_siap_pakai(judul)
+        for nama, nilai in [("FOLDER_BERSIH", self.bersih), ("FOLDER_TABEL", self.tabel), ("label_asli_siap_pakai", tiruan)]:
             tambalan = mock.patch.object(sentimen, nama, nilai)
             tambalan.start()
             self.addCleanup(tambalan.stop)
@@ -176,7 +188,9 @@ class TesModel(Dasar):
         buat_data(self.bersih, UMUM)
         self.jalankan("--bandingkan")
         tabel = self.baca("model_pengembangan.csv").set_index("model")
-        self.assertEqual(set(tabel.index), {"Kamus", "Naive Bayes", "SVM", "Selalu kelas terbanyak"})
+        self.assertEqual(set(tabel.index), {"Kamus", "Naive Bayes", "SVM", sentimen.SIAP_PAKAI, "Selalu kelas terbanyak"})
+        # Tiruan model siap pakai menganggap "melemah" negatif, padahal menurut panduan netral, jadi nilainya lebih rendah
+        self.assertLess(tabel.loc[sentimen.SIAP_PAKAI, "macro_f1"], tabel["macro_f1"].max())
         self.assertEqual((tabel["peran"] == "terpilih").sum(), 1)
         terpilih = tabel[tabel["peran"] == "terpilih"].iloc[0]
         self.assertEqual(terpilih["macro_f1"], tabel.drop("Selalu kelas terbanyak")["macro_f1"].max())
@@ -244,6 +258,67 @@ class TesModel(Dasar):
             self.assertEqual(self.jalankan("--bandingkan"), 1)
             self.assertIn("positif", self.layar)
             self.assertFalse((self.tabel / "model_pengembangan.csv").exists())
+
+
+class TesSiapPakai(Dasar):
+    def test_label_inggris_dipetakan(self):
+        with mock.patch.object(sentimen, "label_asli_siap_pakai", lambda j: ["positive", "neutral", "negative"]):
+            self.assertEqual(sentimen.tebak(sentimen.SIAP_PAKAI, None, ["a", "b", "c"]), ["positif", "netral", "negatif"])
+        with mock.patch.object(sentimen, "label_asli_siap_pakai", lambda j: ["LABEL_0"] * len(j)):
+            with self.assertRaisesRegex(sentimen.Berhenti, "LABEL_0"):
+                sentimen.tebak(sentimen.SIAP_PAKAI, None, ["a"])
+
+    def test_tidak_belajar_dari_label_kita(self):
+        latih = pd.DataFrame({"judul": ["Rupiah melemah"] * 4, "label": ["positif"] * 4})
+        self.assertEqual(sentimen.tebak(sentimen.SIAP_PAKAI, latih, ["Rupiah melemah"]), ["negatif"])
+
+    def test_data_uji_tidak_pernah_dibaca_saat_memilih(self):
+        buat_data(self.bersih, UMUM)
+        self.assertEqual(self.jalankan("--bandingkan"), 0)
+        bagian = pd.read_csv(self.bersih / "pembagian_label.csv", encoding="utf-8-sig")
+        self.assertEqual(sorted(self.dibaca_model), sorted(bagian.query("bagian == 'pengembangan'")["judul"]))
+
+    def test_terpilih_lalu_dipakai_untuk_uji_dan_semua_judul(self):
+        buat_data(self.bersih, UMUM)
+        label = pd.read_excel(self.bersih / "label_ilham.xlsx", dtype=str).set_index("judul")["label"]
+        inggris = {"positif": "positive", "netral": "neutral", "negatif": "negative"}
+        sempurna = lambda judul: [inggris[label.get(j, "netral")] for j in judul]   # tiruan yang selalu benar
+        with mock.patch.object(sentimen, "label_asli_siap_pakai", sempurna):
+            self.jalankan("--bandingkan")
+            tabel = pd.read_csv(self.tabel / "model_pengembangan.csv", encoding="utf-8-sig").set_index("model")
+            self.assertEqual(tabel.loc[sentimen.SIAP_PAKAI, "peran"], "terpilih")
+            self.assertEqual(self.jalankan("--uji"), 0)
+            self.assertEqual(pd.read_csv(self.tabel / "model_uji.csv", encoding="utf-8-sig").set_index("ukuran").loc["macro_f1", "nilai"], "1.0")
+            self.assertEqual(self.jalankan("--labeli"), 0)
+        self.assertIn(f"dilabeli oleh {sentimen.SIAP_PAKAI}", self.layar)
+
+    def test_model_belum_diunduh(self):
+        buat_data(self.bersih, UMUM)
+
+        def belum_ada(judul):
+            raise OSError("tidak ada di cache")
+        with mock.patch.object(sentimen, "label_asli_siap_pakai", belum_ada):
+            self.assertEqual(self.jalankan("--bandingkan"), 1)
+        self.assertIn("--unduh-model", self.layar)
+        self.assertFalse((self.tabel / "model_pengembangan.csv").exists())
+
+
+def model_asli_tersedia():
+    try:
+        from huggingface_hub import try_to_load_from_cache
+        return isinstance(try_to_load_from_cache(sentimen.MODEL_SIAP_PAKAI, "model.safetensors", revision=sentimen.REVISI_SIAP_PAKAI), str)
+    except ImportError:
+        return False
+
+
+@unittest.skipUnless(model_asli_tersedia(), "model siap pakai belum diunduh")
+class TesModelAsli(unittest.TestCase):
+    def test_label_dan_hasil_yang_sama_jika_diulang(self):
+        judul = ["Rupiah perkasa", "Rupiah ditutup di Rp17.000", "Rupiah ambruk"]
+        pertama = sentimen.label_asli_siap_pakai(judul)
+        self.assertEqual(pertama, sentimen.label_asli_siap_pakai(judul))
+        self.assertTrue(set(pertama) <= set(sentimen.PETA_SIAP_PAKAI))
+        self.assertEqual(set(sentimen.muat_siap_pakai()[1].config.id2label.values()), set(sentimen.PETA_SIAP_PAKAI))
 
 
 class TesLabeliSemua(Dasar):

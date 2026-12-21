@@ -11,3 +11,8 @@ ipykernel==7.4.0
 requests==2.34.2
 beautifulsoup4==4.15.0
 openpyxl==3.1.5
+# torch versi CPU hanya ada di indeks PyTorch, jadi alamatnya dicantumkan di sini
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu
+transformers==5.27.1
+huggingface_hub==2.8.0
