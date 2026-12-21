@@ -95,9 +95,9 @@ class TesCnbc(unittest.TestCase):
         self.assertEqual(tabel.loc[2, "paling_awal"], "2025-12-01 08:00:00")
         self.assertEqual(cnbc.judul_ganda(df), 2)
 
-    def penuh(self, folder, *jawaban):
+    def penuh(self, folder, *jawaban, sampai=None):
         self.mentah = Path(folder) / "cnbc"
-        return self.jalankan(["--penuh"], *jawaban)[:3]
+        return self.jalankan(["--penuh"] + (["--sampai-halaman", str(sampai)] if sampai else []), *jawaban)[:3]
 
     def log(self):
         return cnbc.baca_csv(self.mentah / "log.csv")
@@ -108,7 +108,7 @@ class TesCnbc(unittest.TestCase):
             kode, diminta, jeda = self.penuh(folder, H1, batas, LAMA, BARU, H1)
             # Halaman 2 masih memuat 5 Januari, jadi halaman 3 tetap dibuka. Setelah itu halaman 1 dan 2 diulang
             self.assertEqual((kode, diminta), (0, [1, 2, 3, 1, 2]))
-            self.assertTrue(all(30 <= j <= 45 for j in jeda) and len(jeda) == 4)
+            self.assertTrue(all(60 <= j <= 90 for j in jeda) and len(jeda) == 4)
             self.assertGreater(len(set(jeda)), 1)   # jedanya acak, bukan satu angka
             self.assertEqual([f.name for f in sorted(self.mentah.glob("halaman_*.csv"))],
                              ["halaman_001.csv", "halaman_001_ulang.csv", "halaman_002.csv", "halaman_002_ulang.csv", "halaman_003.csv"])
@@ -123,44 +123,59 @@ class TesCnbc(unittest.TestCase):
             self.assertEqual(self.penuh(folder, H1, LAMA, BARU, BARU)[0], 0)
             self.assertIn("terlewat", self.layar)
 
-    def test_penuh_istirahat_setiap_50_halaman(self):
+    def test_penuh_istirahat_15_menit_dan_ringkasan_setiap_25_halaman(self):
         with tempfile.TemporaryDirectory() as folder:
-            kode, diminta, jeda = self.penuh(folder, *[H1] * 101, LAMA, BARU, H1)
-            self.assertEqual((kode, len(diminta)), (0, 104))
-            self.assertEqual([i + 1 for i, j in enumerate(jeda) if j == 600], [50, 100])   # sebelum halaman 51 dan 101
+            kode, diminta, jeda = self.penuh(folder, *[H1] * 51, LAMA, BARU, H1)
+            self.assertEqual((kode, len(diminta)), (0, 54))
+            self.assertEqual([i + 1 for i, j in enumerate(jeda) if j == 900], [25, 50])    # sebelum halaman 26 dan 51
+            ringkasan = self.log()[self.log()["status"].str.startswith("ringkasan")]
+            self.assertEqual(ringkasan["halaman"].tolist()[:2], ["25", "50"])
+            self.assertIn("terbit tertua 2026-12-17 09:00:00", ringkasan["status"].iloc[0])
+            self.assertIn("ringkasan akhir", ringkasan["status"].iloc[-1])
 
     def test_penuh_langsung_berhenti_jika_ditolak_dan_bisa_dilanjutkan(self):
         for buruk in [(403, ""), (429, ""), (503, ""), (200, "<title>Just a moment</title>"), (200, "<html></html>")]:
             with tempfile.TemporaryDirectory() as folder:
                 self.assertEqual(self.penuh(folder, H1, buruk)[:2], (1, [1, 2]))
                 self.assertEqual(self.penuh(folder, LAMA, BARU, H1)[:2], (0, [2, 1, 2]))   # halaman 1 tidak diminta dua kali
-                self.assertEqual(list(self.log()["status"])[2:], ["berhasil"] * 3)
+                status = [s for s in self.log()["status"] if not s.startswith("ringkasan")]
+                self.assertEqual(status[2:], ["berhasil"] * 3)
 
-    def test_penuh_koneksi_ditutup_menunggu_5_menit_lalu_diulang_sekali(self):
+    def test_penuh_koneksi_ditutup_menunggu_10_menit_lalu_diulang_sekali(self):
         with tempfile.TemporaryDirectory() as folder:
             kode, diminta, jeda = self.penuh(folder, H1, PUTUS, LAMA, BARU, H1)
-            self.assertEqual((kode, diminta, jeda[1]), (0, [1, 2, 2, 1, 2], 300))
+            self.assertEqual((kode, diminta, jeda[1]), (0, [1, 2, 2, 1, 2], 600))
         for kedua in [PUTUS, (403, ""), (429, "")]:   # gagal lagi berarti berhenti total
             with tempfile.TemporaryDirectory() as folder:
                 self.assertEqual(self.penuh(folder, H1, PUTUS, kedua)[:2], (1, [1, 2, 2]))
                 self.assertIn("ConnectionResetError", self.log()["status"].iloc[1])
 
-    def test_penuh_berhenti_pada_koneksi_ditutup_ketiga_dalam_satu_malam(self):
+    def test_penuh_berhenti_pada_koneksi_ditutup_kedua_dalam_sesi(self):
         with tempfile.TemporaryDirectory() as folder:
-            # Dua kali ditutup dan selalu berhasil saat diulang. Yang ketiga tidak diulang lagi
-            self.assertEqual(self.penuh(folder, PUTUS, H1, PUTUS, H1, PUTUS)[:2], (1, [1, 1, 2, 2, 3]))
-            self.assertIn("3 kali", self.layar)
-            self.assertEqual(self.penuh(folder)[:2], (1, []))   # dijalankan lagi malam itu juga tetap berhenti
+            # Yang pertama berhasil saat diulang. Yang kedua langsung berhenti tanpa diulang
+            self.assertEqual(self.penuh(folder, PUTUS, H1, PUTUS)[:2], (1, [1, 1, 2]))
+            self.assertIn("2 kali", self.layar)
+            self.assertIn("ringkasan akhir", self.log()["status"].iloc[-1])
 
-    def test_penuh_menghitung_koneksi_ditutup_dari_log_malam_yang_sama_saja(self):
-        waktu = lambda jam: (datetime.now() - timedelta(hours=jam)).strftime("%Y-%m-%d %H:%M:%S")
-        for jam, harapan in [(1, (1, [1])), (30, (0, [1, 1, 2, 1, 2]))]:
-            with tempfile.TemporaryDirectory() as folder:
-                file = Path(folder) / "cnbc" / "log.csv"
-                file.parent.mkdir()
-                file.write_text("waktu_jalan,halaman,status,judul_terbaca,artikel_di_halaman\n"
-                                + f'{waktu(jam)},24,"koneksi putus: (a, b)",0,0\n' * 2, encoding="utf-8-sig")
-                self.assertEqual(self.penuh(folder, PUTUS, H1, LAMA, BARU, H1)[:2], harapan)
+    def test_penuh_koneksi_ditutup_sebelum_sesi_ini_tidak_dihitung(self):
+        waktu = (datetime.now() - timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "cnbc" / "log.csv"
+            file.parent.mkdir()
+            file.write_text("waktu_jalan,halaman,status,judul_terbaca,artikel_di_halaman\n"
+                            + f'{waktu},73,"koneksi putus: (a, b)",0,0\n' * 3, encoding="utf-8-sig")
+            self.assertEqual(self.penuh(folder, PUTUS, H1, LAMA, BARU, H1)[:2], (0, [1, 1, 2, 1, 2]))
+
+    def test_penuh_berhenti_di_batas_halaman_tanpa_ambil_ulang(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(self.penuh(folder, H1, H1, sampai=2)[:2], (0, [1, 2]))
+            self.assertIn("tidak diambil ulang", self.layar)
+            # Melanjutkan: halaman yang sudah ada tidak diminta lagi, dan yang diminta hanya sampai batas
+            self.assertEqual(self.penuh(folder, H1, H1, sampai=4)[:2], (0, [3, 4]))
+            # Walaupun 5 Januari sudah terlewat, halaman terbaru tetap tidak diambil ulang jika ada batas
+            self.assertEqual(self.penuh(folder, LAMA, sampai=9)[:2], (0, [5]))
+            self.assertFalse(list(self.mentah.glob("*_ulang.csv")))
+            self.assertEqual(self.penuh(folder, BARU, H1)[:2], (0, [1, 2]))           # sesi terakhir, tanpa batas
 
 
 if __name__ == "__main__":

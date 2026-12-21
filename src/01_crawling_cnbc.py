@@ -3,6 +3,8 @@
 Cara pakai (PowerShell, dari folder proyek):
   .\\.venv\\Scripts\\python.exe src\\01_crawling_cnbc.py --halaman 1 175 350    ambil halaman uji
   .\\.venv\\Scripts\\python.exe src\\01_crawling_cnbc.py --penuh                ambil semua sampai 5 Januari 2026
+  .\\.venv\\Scripts\\python.exe src\\01_crawling_cnbc.py --penuh --sampai-halaman 152
+                                                       berhenti di halaman 152, tanpa mengambil ulang halaman terbaru
   .\\.venv\\Scripts\\python.exe src\\01_crawling_cnbc.py --ringkas              ringkas hasil uji coba
 
 Yang diambil hanya judul, tanggal terbit, kategori, dan URL. Isi berita tidak dibuka.
@@ -12,7 +14,7 @@ import random
 import re
 import sys
 import time
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -27,13 +29,12 @@ ALAMAT = "https://www.cnbcindonesia.com/tag/rupiah"
 JEDA = 10                        # detik antarhalaman untuk --halaman
 MAKS_HALAMAN = 3                 # untuk --halaman, yang hanya dipakai saat uji coba
 
-# Aturan Ilham untuk --penuh (20 Desember 2026), supaya lebih ringan bagi situs
-JEDA_PENUH = (30, 45)            # detik, acak
-ISTIRAHAT_SETIAP = 50            # halaman
-LAMA_ISTIRAHAT = 10 * 60
-JEDA_PUTUS = 5 * 60              # menunggu sebelum satu-satunya percobaan ulang
-MAKS_PUTUS = 3                   # dalam satu malam. Sesering ini bisa berarti situs memang menolak
-SATU_MALAM = timedelta(hours=12)
+# Aturan Ilham untuk --penuh (21 Desember 2026), supaya lebih ringan bagi situs
+JEDA_PENUH = (60, 90)            # detik, acak
+ISTIRAHAT_SETIAP = 25            # halaman. Setiap kali juga ditulis ringkasan ke log
+LAMA_ISTIRAHAT = 15 * 60
+JEDA_PUTUS = 10 * 60             # menunggu sebelum satu-satunya percobaan ulang
+MAKS_PUTUS = 2                   # dalam satu sesi (satu kali skrip dijalankan). Sesering ini bisa berarti situs memang menolak
 HALAMAN_TERBARU = (1, 2)         # diambil ulang di akhir, karena berita baru muncul selama pengambilan
 AWAL_PERIODE = "2026-01-05 00:00:00"
 BATAS_PENGAMAN = 320             # perkiraan akhir di halaman 231, jadi lebih dari ini berarti ada yang salah
@@ -118,22 +119,22 @@ def catat_log(nomor, status, jumlah=0, artikel=0):
                    }]).to_csv(file_log, mode="a", index=False, header=baru, encoding="utf-8-sig" if baru else "utf-8")
 
 
-def putus_malam_ini():
-    """Dihitung dari log, jadi menjalankan ulang skrip tidak mengulang hitungannya dari nol."""
+def putus_sesi(sejak):
+    """Berapa kali koneksi ditutup sejak sesi ini dimulai, dihitung dari log."""
     file_log = FOLDER_MENTAH / "log.csv"
     if not file_log.exists():
         return 0
     log = baca_csv(file_log)
-    baru = pd.to_datetime(log["waktu_jalan"]) > datetime.now() - SATU_MALAM
+    baru = pd.to_datetime(log["waktu_jalan"]) >= sejak
     return int((log["status"].str.startswith("koneksi putus") & baru).sum())
 
 
-def unduh_sabar(nomor):
-    """Jika koneksi ditutup: tunggu 5 menit, lalu coba satu kali lagi."""
+def unduh_sabar(nomor, sejak):
+    """Jika koneksi ditutup: tunggu 10 menit, lalu coba satu kali lagi. Yang kedua dalam satu sesi tidak diulang."""
     try:
         return unduh(nomor)
     except KoneksiPutus as galat:
-        if putus_malam_ini() + 1 >= MAKS_PUTUS:
+        if putus_sesi(sejak) + 1 >= MAKS_PUTUS:
             raise
         catat_log(nomor, str(galat))
         print(f"Halaman {nomor}: {galat}. Diulang sekali setelah {JEDA_PUTUS // 60} menit.", flush=True)
@@ -141,19 +142,18 @@ def unduh_sabar(nomor):
         return unduh(nomor)
 
 
-def ambil_penuh():
+def ambil_penuh(sampai=None):
     """Ambil dari halaman 1 sampai seluruh isi halaman terbit sebelum 5 Januari 2026, lalu ulangi halaman terbaru.
 
-    Setiap halaman langsung disimpan. Jika terhenti, jalankan lagi: halaman yang sudah ada dilewati.
+    Setiap halaman langsung disimpan. Jika terhenti, jalankan lagi (hanya dengan izin Ilham): halaman yang sudah ada dilewati.
+    Dengan `sampai`, pengambilan berhenti di halaman itu dan halaman terbaru tidak diambil ulang. Itu dikerjakan di sesi terakhir.
     """
     FOLDER_MENTAH.mkdir(parents=True, exist_ok=True)
-    if putus_malam_ini() >= MAKS_PUTUS:
-        print(f"Tidak dijalankan: koneksi sudah ditutup {MAKS_PUTUS} kali malam ini.")
-        return False
-    jumlah_diminta = 0
+    sejak = datetime.now().replace(microsecond=0)
+    jumlah_diminta, tertua, terakhir = 0, None, None
 
     def ambil_halaman(nomor, akhiran=""):
-        nonlocal jumlah_diminta
+        nonlocal jumlah_diminta, tertua, terakhir
         file = FOLDER_MENTAH / f"halaman_{nomor:03d}{akhiran}.csv"
         if file.exists():
             return baca_csv(file)
@@ -163,25 +163,39 @@ def ambil_penuh():
         elif jumlah_diminta:
             time.sleep(random.uniform(*JEDA_PENUH))
         jumlah_diminta += 1
-        isi = unduh_sabar(nomor)
+        isi = unduh_sabar(nomor, sejak)
         df = pd.DataFrame(baca_halaman(isi, nomor))
         if df.empty:
             raise Ditolak("tidak ada judul yang terbaca")
         df.to_csv(file, index=False, encoding="utf-8-sig")
         catat_log(nomor, "berhasil", len(df), isi.count(b"<article"))
         print(f"Halaman {nomor}: {len(df)} judul, {df['tanggal_terbit'].min()} sampai {df['tanggal_terbit'].max()}", flush=True)
+        if not akhiran:
+            terakhir, tertua = nomor, min(filter(None, [tertua, df["tanggal_terbit"].min()]))
+        if jumlah_diminta % ISTIRAHAT_SETIAP == 0:
+            tulis_ringkasan(f"{jumlah_diminta} halaman sesi ini")
         return df
+
+    def tulis_ringkasan(keterangan):
+        if terakhir:
+            catat_log(terakhir, f"ringkasan {keterangan}: halaman terakhir {terakhir}, terbit tertua {tertua}")
+            print(f"Ringkasan {keterangan}: halaman terakhir {terakhir}, terbit tertua {tertua}", flush=True)
 
     url_lama = set()
     try:
-        for nomor in range(1, BATAS_PENGAMAN + 1):
+        for nomor in range(1, min(sampai or BATAS_PENGAMAN, BATAS_PENGAMAN) + 1):
             df = ambil_halaman(nomor)
             url_lama |= set(df["url"])
             if df["tanggal_terbit"].max() < AWAL_PERIODE:
                 break
         else:
-            print(f"Berhenti: sudah {BATAS_PENGAMAN} halaman, tetapi 5 Januari belum terlewati.")
-            return False
+            if not sampai:
+                print(f"Berhenti: sudah {BATAS_PENGAMAN} halaman, tetapi 5 Januari belum terlewati.")
+                return False
+        if sampai:
+            tulis_ringkasan("akhir")
+            print(f"Selesai sampai halaman {nomor}. Halaman terbaru tidak diambil ulang di sesi ini.", flush=True)
+            return True
         print(f"Halaman {nomor} seluruhnya lebih lama dari 5 Januari 2026. Halaman terbaru diambil ulang.", flush=True)
         # Disimpan di file terpisah, karena data mentah tidak boleh diubah. URL ganda dibuang saat cleaning
         url_baru = set()
@@ -190,11 +204,13 @@ def ambil_penuh():
     except Ditolak as galat:
         catat_log(nomor, str(galat))
         print(f"Berhenti di halaman {nomor}: {galat}", flush=True)
-        if putus_malam_ini() >= MAKS_PUTUS:
-            print(f"Koneksi sudah ditutup {MAKS_PUTUS} kali malam ini. Jangan dilanjutkan malam ini.", flush=True)
+        if putus_sesi(sejak) >= MAKS_PUTUS:
+            print(f"Koneksi sudah ditutup {MAKS_PUTUS} kali dalam sesi ini. Jangan dilanjutkan tanpa izin Ilham.", flush=True)
+        tulis_ringkasan("akhir")
         return False
     if not url_baru & url_lama:   # tidak bersambung dengan pengambilan sebelumnya
         print("Perhatian: mungkin ada berita terbaru yang terlewat di antara dua pengambilan.", flush=True)
+    tulis_ringkasan("akhir")
     print("Selesai.", flush=True)
     return True
 
@@ -225,6 +241,7 @@ def main(argumen=None):
     parser = argparse.ArgumentParser(description="Mengambil judul berita rupiah dari CNBC Indonesia.")
     parser.add_argument("--halaman", nargs="+", type=int, help=f"nomor halaman, maksimal {MAKS_HALAMAN}")
     parser.add_argument("--penuh", action="store_true", help="ambil semua halaman sampai 5 Januari 2026")
+    parser.add_argument("--sampai-halaman", type=int, help="dengan --penuh: berhenti di halaman ini, tanpa mengambil ulang halaman terbaru")
     parser.add_argument("--ringkas", action="store_true", help="ringkas hasil uji coba")
     pilihan = parser.parse_args(argumen)
     if pilihan.ringkas:
@@ -239,7 +256,7 @@ def main(argumen=None):
         print(f"Judul ganda: {judul_ganda(df)}. Perkiraan halaman 5 Januari 2026: {perkirakan_halaman(tabel)}")
         return 0
     if pilihan.penuh:
-        return 0 if ambil_penuh() else 1
+        return 0 if ambil_penuh(pilihan.sampai_halaman) else 1
     if not pilihan.halaman:
         parser.error("sebutkan --penuh, --halaman, atau --ringkas")
     if len(pilihan.halaman) > MAKS_HALAMAN:

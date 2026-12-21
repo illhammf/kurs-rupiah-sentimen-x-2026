@@ -64,10 +64,10 @@ Centang tugas hanya jika keluarannya benar-benar ada dan sudah dicek. Jika gagal
 ## 4. Pengambilan data
 
 - Skrip: `src/01_crawling_cnbc.py --penuh`, memakai `requests` dan BeautifulSoup. Dimulai dari halaman 1 sampai seluruh isi halaman terbit sebelum 5 Januari 2026.
-- Jeda acak 30–45 detik antarhalaman, dan istirahat 10 menit setiap 50 halaman. Setiap halaman disimpan ke `data/mentah/cnbc/halaman_NNN.csv`, jadi pengambilan bisa dilanjutkan jika terhenti.
+- Jeda acak 60–90 detik antarhalaman, dan istirahat 15 menit setiap 25 halaman. Setiap 25 halaman, ringkasan (halaman terakhir dan tanggal terbit tertua) ditulis ke `log.csv`. Jumlah halaman per sesi dibatasi Ilham lewat `--sampai-halaman`. Setiap halaman disimpan ke `data/mentah/cnbc/halaman_NNN.csv`, jadi pengambilan bisa dilanjutkan jika terhenti.
 - Tanggal terbit diambil dari URL (WIB), karena halaman hanya menampilkan "2 hari yang lalu".
-- Jika muncul 403, 429, atau verifikasi: langsung berhenti dan laporkan. Jika koneksi ditutup: tunggu 5 menit, coba satu kali lagi, lalu berhenti jika gagal. Jika koneksi ditutup 3 kali dalam satu malam: berhenti. Jangan menyamar sebagai browser, memakai proxy, mengganti alamat IP, atau mengakali pembatasan.
-- Setelah sampai Januari, halaman 1 dan 2 diambil ulang ke file terpisah (`halaman_001_ulang.csv`) untuk berita terbaru.
+- Jika muncul 403, 429, atau verifikasi: langsung berhenti dan laporkan. Jika koneksi ditutup: tunggu 10 menit, coba halaman itu satu kali lagi, lalu berhenti total jika gagal. Jika koneksi ditutup 2 kali dalam satu sesi (satu kali skrip dijalankan): berhenti, walaupun percobaan ulangnya berhasil. Setelah berhenti, jangan dijalankan lagi tanpa izin Ilham. Jangan menyamar sebagai browser, memakai proxy, mengganti alamat IP, mengubah identitas program, atau mengakali pembatasan.
+- Halaman 1 dan 2 diambil ulang ke file terpisah (`halaman_001_ulang.csv`) untuk berita terbaru, hanya di sesi terakhir setelah sampai Januari. Dengan `--sampai-halaman`, langkah ini tidak dijalankan.
 - `robots.txt` situs itu mengizinkan semua halaman untuk program umum. Disclaimer-nya hanya mengizinkan pemakaian pribadi nonkomersial, jadi daftar judul tidak disebarkan dan sumbernya selalu disebut.
 - Jangan mengambil data lagi tanpa izin Ilham pada sesi itu.
 

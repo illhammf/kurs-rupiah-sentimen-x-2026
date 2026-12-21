@@ -8,9 +8,10 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 ## Status saat ini
 
-- **Tahap aktif:** 3. Pengambilan penuh CNBC Indonesia (72 halaman tersimpan, perkiraan akhir di halaman 215 sampai 231)
-- **Langkah berikutnya:** ⛔ pengambilan dilanjutkan dari halaman 73 setelah Ilham mengizinkan, tidak pada malam 20 Desember. Cleaning resmi menunggu perintah Ilham. Skrip Tahap 5 sampai 7, termasuk model siap pakai dan analisis harian cadangan, sudah siap, tetapi baru diuji dengan data buatan
-- **Hambatan:** koneksi ditutup server 3 kali dalam satu malam (halaman 24, 65, dan 73), jadi pengambilan berhenti sesuai syarat Ilham. Data mencakup 19 Agustus sampai 19 Desember 2026, yaitu 17 minggu (34 sampai 50), di bawah syarat 30 minggu
+- **Tahap aktif:** 3. Pengambilan penuh CNBC Indonesia (152 halaman tersimpan, perkiraan kasar akhir sekitar halaman 230)
+- **Langkah berikutnya:** ⛔ Ilham memutuskan: lanjut crawling dari halaman 153 sampai Januari (paling lambat 22 Desember), atau berhenti dan memakai aturan cadangan (a) untuk minggu 19 sampai 50. Cleaning resmi, lembar label, dan sentimen menunggu perintah Ilham
+- **Data sekarang:** 4 Mei sampai 19 Desember 2026. Minggu lengkap 32 (minggu 19 sampai 50), 30 di antaranya punya minimal 20 judul sesuai topik. Minggu 33 (15 judul) dan 36 (16 judul) kurang. Minggu 18 baru terambil sebagian. Angka ini dihitung di memori, cleaning resmi belum dijalankan
+- **Hambatan:** tidak ada. Sesi 21 Desember berjalan tanpa koneksi ditutup, tanpa 403, 429, atau verifikasi
 - **Tenggat UAS:** sekitar 3 Januari 2027
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -60,10 +61,10 @@ Judul berita CNBC Indonesia (**dipakai**):
 - [x] Perubahan kurs mingguan dihitung (`src/02_kurs_mingguan.py`, `hasil/tabel/kurs_mingguan.csv`). Tidak ada minggu tanpa data
 
 ### Tahap 3. Pengambilan penuh CNBC Indonesia
-- [x] Mode `--penuh` dibuat: satu file per halaman, bisa dilanjutkan, 13 tes tanpa internet
-- [ ] Semua halaman sampai sebelum 5 Januari 2026 diambil. Selesai: 72 halaman, terhenti di halaman 73
+- [x] Mode `--penuh` dibuat: satu file per halaman, bisa dilanjutkan, batas halaman per sesi, ringkasan log setiap 25 halaman, 14 tes tanpa internet
+- [ ] Semua halaman sampai sebelum 5 Januari 2026 diambil. Selesai: 152 halaman, sampai berita 4 Mei 2026
 - [ ] Halaman 1 dan 2 diambil ulang untuk berita terbaru sampai 20 Desember
-- [ ] ⛔ Kelengkapan data diperiksa
+- [ ] ⛔ Kelengkapan data diperiksa. Pemeriksaan sementara 21 Desember: 30 minggu lengkap dengan minimal 20 judul, menunggu keputusan Ilham
 
 ### Tahap 4. Cleaning
 - [x] `src/02_cleaning.py` dibuat dan dites, belum dijalankan pada data lengkap
@@ -188,6 +189,7 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-21 | Analisis harian memakai kode uji statistik yang sama (`06_statistik.py --harian`). Hasilnya di `hasil/tabel/harian/`, dengan keputusan metode yang dikunci terpisah | Aturan pemilihan metode, HAC, dan uji kepekaan dijamin sama. Hasil mingguan tidak tertimpa | Disetujui |
 | 2026-12-21 | **Analisis mingguan adalah analisis utama.** Analisis harian HANYA dijalankan jika data mingguan kurang dari 30 minggu lengkap. Jika mingguan cukup, harian tidak dijalankan dan tidak dilaporkan | Permintaan Ilham, dicatat sebelum ada data yang dianalisis. Ditegakkan oleh skrip: `05_harian.py` dan `06_statistik.py --harian` menolak berjalan jika `data_mingguan.csv` sudah mencapai 30 minggu lengkap | Disetujui |
 | 2026-12-21 | Keterbatasan ditambah: JISDOR dihitung dari transaksi 09.00–15.00 WIB dan terbit pukul 15.15 WIB, sehingga berita pagi bisa membahas pergerakan hari sebelumnya | Permintaan Ilham. Jamnya dicek di halaman informasi kurs bi.go.id | Disetujui |
+| 2026-12-21 | Crawling dilanjutkan dari halaman 73, maksimal 80 halaman (sampai 152). Jeda acak 60–90 detik, istirahat 15 menit setiap 25 halaman, ringkasan ke log setiap 25 halaman. Koneksi ditutup: tunggu 10 menit, coba sekali lagi, berhenti total jika gagal. Ditutup 2 kali dalam sesi: berhenti walaupun percobaan ulangnya berhasil. 403, 429, atau verifikasi: langsung berhenti. Halaman terbaru baru diambil ulang di sesi terakhir | Syarat dari Ilham, lebih ringan bagi situs daripada aturan 20 Desember. Sesi = satu kali skrip dijalankan, jadi kejadian semalam tidak ikut dihitung | Disetujui |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan dan filenya dihapus)
 
@@ -215,6 +217,37 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-21, Tahap 3 (crawling halaman 73 sampai 152)
+- Dikerjakan: skrip crawling disesuaikan dengan syarat Ilham, lalu crawling dijalankan dari halaman 73 sampai batas halaman 152, pukul 07.44 sampai 10.05 WIB. Halaman 1 dan 2 tidak diambil ulang. Cleaning resmi, lembar label, dan sentimen tidak dijalankan. `HASIL.md` tidak diubah, karena angka di bawah belum berasal dari file di `hasil/`.
+- File diubah: `src/01_crawling_cnbc.py`, `tests/test_crawling_cnbc.py`, `CLAUDE.md` (bagian 4), `notebook/analisis_kurs_sentimen_2026.ipynb` (sel 4 tidak menampilkan baris ringkasan sebagai permintaan gagal), `PROGRES.md`. File baru: halaman 73 sampai 152 di `data/mentah/cnbc/` (tidak masuk git).
+- Perubahan skrip: jeda acak 60–90 detik, istirahat 15 menit setiap 25 halaman, ringkasan ke `log.csv` setiap 25 halaman dan di akhir, argumen `--sampai-halaman`. Jika koneksi ditutup: tunggu 10 menit dan coba sekali. Jika ditutup 2 kali dalam satu sesi: berhenti. Kejadian sesi sebelumnya tidak dihitung. Identitas program tidak diubah.
+- Hasil cek: 14 tes crawling lulus. Skrip dirusak dengan sengaja sebanyak 8 cara di salinan, semuanya tertangkap tes.
+- Crawling: 80 halaman berhasil, 10 judul per halaman. Koneksi tidak pernah ditutup, dan tidak ada 403, 429, atau verifikasi. Ringkasan log: halaman 97 (tertua 29 Juni), 122 (2 Juni), 147 (6 Mei), akhir 152 (4 Mei 2026 01.14).
+- Data sementara, dihitung di memori dengan `02_cleaning.py` tanpa menulis file:
+
+| Langkah | Sisa judul |
+|---|---|
+| Judul mentah (152 halaman) | 1.520 |
+| Buang URL ganda | 1.518 |
+| Buang di luar periode | 1.518 |
+| Hapus awalan "Video:" (509 judul) | 1.518 |
+| Buang judul ganda | 1.516 |
+| Buang di luar topik (374 judul) | 1.142 |
+
+| Minggu | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Judul | 50 (sebagian) | 48 | 93 | 35 | 65 | 65 | 29 | 32 | 27 | 34 | 22 | 21 | 28 | 25 | 29 | **15** |
+
+| Minggu | 34 | 35 | 36 | 37 | 38 | 39 | 40 | 41 | 42 | 43 | 44 | 45 | 46 | 47 | 48 | 49 | 50 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Judul | 31 | 26 | **16** | 20 | 39 | 46 | 26 | 31 | 22 | 32 | 32 | 36 | 34 | 34 | 35 | 29 | 35 |
+
+- Minggu lengkap: 32 (minggu 19 sampai 50). Yang punya minimal 20 judul: 30. Kurang: minggu 33 (17–23 Agustus, 15 judul) dan 36 (7–13 September, 16 judul). Minggu 18 (4–10 Mei) baru terambil sebagian. Minggu 34 sampai 50 sama dengan hitungan 20 Desember.
+- Urutan halaman: berita baru paling jauh tertinggal sekitar 3 hari dari urutannya. Halaman 148 sampai 152 tidak memuat berita 11 Mei atau sesudahnya, jadi minggu 19 dianggap lengkap. Pergeseran terbesar (46 hari di halaman 63) berupa berita lama yang muncul lebih awal, dan itu tidak membuat minggu mana pun kurang.
+- Masalah: jumlahnya pas di batas. Minggu 37 tepat 20 judul. Jika satu judulnya dibuang saat Ilham meninjau judul di luar topik atau saat melabeli "buang", minggu dengan minimal 20 judul menjadi 29. Menurut skrip, minggu lengkap tetap 32, karena minggu yang kurang dari 20 judul hanya diberi tanda. Uji kepekaan tanpa minggu bertanda akan memakai 30 minggu atau kurang.
+- Perkiraan kasar jika lanjut sampai Januari: sekitar 80 halaman lagi (laju 152 halaman untuk 229 hari), sekitar 2,5 jam dengan jeda yang sama.
+- Berikutnya: ⛔ keputusan Ilham, lanjut crawling dari halaman 153 atau memakai aturan cadangan (a).
 
 ### 2026-12-21, pengecekan analisis harian (hanya data buatan)
 - Dikerjakan: lima usulan diubah menjadi Disetujui. Dua keputusan baru dicatat sebagai Disetujui sebelum ada data yang dianalisis: analisis mingguan adalah analisis utama, dan analisis harian hanya dijalankan jika data mingguan kurang dari 30 minggu lengkap. Keterbatasan jam terbit JISDOR ditambahkan. Pengecekan yang menolak analisis harian dibuat. Tidak ada crawling dan tidak ada perhitungan pada data asli. `HASIL.md` tidak diubah.
