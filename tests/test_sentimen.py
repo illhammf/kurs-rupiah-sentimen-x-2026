@@ -136,6 +136,29 @@ class TesKappa(Dasar):
         self.assertEqual(self.jalankan("--kappa"), 0)
         self.assertIn("tidak bisa dihitung", self.layar)
 
+    def test_label_tambahan_ikut_kappa_dan_sampel_400_dilaporkan_terpisah(self):
+        # Pelabel kedua mengerjakan 20 judul sampel dan 10 judul di luar sampel, yang label AI-nya ada di file tambahan
+        buat_data(self.bersih, {"positif": 10, "netral": 60, "negatif": 25, "buang": 5})
+        a = self.tulis_pelabel2(["netral"] * 20)
+        tambahan = pd.DataFrame({"no": [str(n) for n in range(401, 411)], "judul": [f"Judul tambahan {n}" for n in range(10)],
+                                 "label": ["negatif"] * 5 + ["netral"] * 5, "ragu": ""})
+        tambahan.to_excel(self.bersih / "label_tambahan_ai.xlsx", index=False)
+        dua = pd.read_excel(self.bersih / "label_pelabel2.xlsx", dtype=str, keep_default_na=False)
+        pd.concat([dua, tambahan.assign(label="negatif")]).to_excel(self.bersih / "label_pelabel2.xlsx", index=False)
+        self.assertEqual(self.jalankan("--kappa"), 0)
+        tabel = self.baca("kappa.csv")
+        self.assertEqual(tabel["jumlah_judul"].iloc[0], 30)
+        self.assertEqual(tabel["jumlah_sama"].iloc[0], a.count("netral") + 5)
+        sampel = tabel[tabel["cakupan"].str.contains("sampel 400")]
+        self.assertEqual(sampel["jumlah_judul"].iloc[0], 20)
+        self.assertEqual(sampel["jumlah_sama"].iloc[0], a.count("netral"))
+
+    def test_judul_pelabel2_tanpa_label_ai_ditolak(self):
+        buat_data(self.bersih, {"netral": 20, "negatif": 10})
+        df = pd.read_excel(self.bersih / "label_ilham.xlsx", dtype=str, keep_default_na=False).head(3)
+        df.assign(no=["901", "902", "903"]).to_excel(self.bersih / "label_pelabel2.xlsx", index=False)
+        self.assertEqual(self.jalankan("--kappa"), 1)
+
     def test_baris_yang_tergeser_ketahuan(self):
         buat_data(self.bersih, {"netral": 20, "negatif": 10})
         df = pd.read_excel(self.bersih / "label_ilham.xlsx", dtype=str, keep_default_na=False).head(10)

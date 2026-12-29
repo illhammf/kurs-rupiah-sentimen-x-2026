@@ -45,6 +45,7 @@ BAGIAN_UJI = 150 / 400                 # 250 pengembangan dan 150 uji jika ke-40
 BATAS_F1 = 0.60                        # batas kerja proyek ini, bukan standar baku
 MIN_PER_KELAS = 4                      # di bawah ini, satu kelas tidak bisa dibagi ke pengembangan dan uji
 SEDIKIT = 20
+LABEL_TAMBAHAN = "label_tambahan_ai.xlsx"
 
 # Model siap pakai: https://huggingface.co/w11wo/indonesian-roberta-base-sentiment-classifier (lisensi MIT).
 # Revisinya dipatok supaya hasilnya tetap sama walaupun pembuatnya memperbarui model.
@@ -109,13 +110,24 @@ def tafsir_kappa(nilai):
 
 def hitung_kappa():
     a = baca_lembar("label_ilham.xlsx")
+    sampel_400 = set(a["no"])
+    # Pelabel kedua mengerjakan sebagian judul di luar 400 sampel. Label AI untuk judul itu ada di file tambahan
+    # dan hanya dipakai untuk kappa. Pemilihan model tetap memakai label_ilham.xlsx saja (lihat baca_label).
+    if (FOLDER_BERSIH / LABEL_TAMBAHAN).exists():
+        a = pd.concat([a, baca_lembar(LABEL_TAMBAHAN)], ignore_index=True)
+        if a["no"].duplicated().any():
+            raise Berhenti(f"{LABEL_TAMBAHAN}: ada nomor yang sudah dipakai di label_ilham.xlsx.")
     b = baca_lembar("label_pelabel2.xlsx")
     dua = b.merge(a, on="no", how="left", suffixes=("_2", "_1"))
     if (dua["judul_1"] != dua["judul_2"]).any():
-        raise Berhenti("label_pelabel2.xlsx: ada judul yang tidak sama dengan judul bernomor sama di label_ilham.xlsx.")
+        raise Berhenti("label_pelabel2.xlsx: ada judul yang tidak sama dengan judul bernomor sama di lembar label AI.")
     baris = []
     tanpa_buang = dua[(dua["label_1"] != "buang") & (dua["label_2"] != "buang")]
-    for cakupan, df in [("semua judul, 4 label", dua), ("tanpa judul yang dibuang, 3 label", tanpa_buang)]:
+    cakupan_kappa = [("semua judul, 4 label", dua), ("tanpa judul yang dibuang, 3 label", tanpa_buang)]
+    di_sampel = dua[dua["no"].isin(sampel_400)]
+    if len(di_sampel) < len(dua):      # pembanding: hanya label yang benar-benar dipakai untuk memilih model
+        cakupan_kappa.append(("hanya judul dari sampel 400, 4 label", di_sampel))
+    for cakupan, df in cakupan_kappa:
         sama = (df["label_1"] == df["label_2"]).sum()
         # Jika hanya ada satu label, kesepakatan karena kebetulan sudah 100%, jadi kappa tidak punya arti
         satu_label = len({*df["label_1"], *df["label_2"]}) < 2

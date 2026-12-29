@@ -6,7 +6,7 @@ Panduan kerja Claude Code untuk proyek UAS Statistika. Baca file ini, `PROGRES.m
 
 - **Judul (dikunci):** Analisis Hubungan Perubahan Kurs Rupiah terhadap Dolar AS dengan Sentimen Pemberitaan CNBC Indonesia Sepanjang Tahun 2026
 - **Objek:** judul berita CNBC Indonesia. Dosen sudah menyetujui perubahan dari pengguna X. Jangan mengubah judul atau sumber lagi tanpa permintaan Ilham.
-- **Penyusun:** Ilham Firmansyah, mahasiswa Teknik Informatika, semester 5
+- **Penyusun (Kelompok 1):** Ilham Firmansyah, mahasiswa Teknik Informatika, semester 5, dan Rio Darmawanto (pelabel kedua)
 - **Mata kuliah:** Statistika (Proyek UAS)
 - **Bidang profesi:** Data Analyst bidang ekonomi
 - **Tujuan:** mengetahui apakah perubahan kurs mingguan berhubungan dengan sentimen pemberitaan CNBC Indonesia, seberapa kuat, dan ke arah mana.

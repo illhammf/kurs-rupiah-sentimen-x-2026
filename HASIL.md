@@ -46,16 +46,24 @@ BELUM ADA. Diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah di
 
 | Model | Macro-F1 pengembangan | Sumber |
 |---|---|---|
-| Naive Bayes + TF-IDF | BELUM ADA | |
-| SVM + TF-IDF | BELUM ADA | |
-| Model siap pakai (nama: BELUM ADA) | BELUM ADA | |
-| Kamus sentimen | BELUM ADA | |
+| Naive Bayes + TF-IDF | 0,322 | `hasil/tabel/model_pengembangan.csv` |
+| SVM + TF-IDF | 0,504 | `hasil/tabel/model_pengembangan.csv` |
+| Model siap pakai (w11wo/indonesian-roberta-base-sentiment-classifier) | 0,442 | `hasil/tabel/model_pengembangan.csv` |
+| Kamus sentimen (terpilih) | 0,627 (akurasi 0,726; F1 positif 0,520, netral 0,822, negatif 0,539) | `hasil/tabel/model_pengembangan.csv` |
+| Patokan: selalu kelas terbanyak | 0,254 (akurasi 0,617) | `hasil/tabel/model_pengembangan.csv` |
+
+Dihitung pada 248 judul pengembangan. Data uji: 148 judul. 4 dari 400 judul berlabel buang dikeluarkan (`hasil/tabel/label_manual.csv`).
 
 | Model terpilih pada data uji | Nilai | Sumber |
 |---|---|---|
 | Akurasi | BELUM ADA | |
 | Macro-F1 | BELUM ADA | |
-| Cohen's kappa antarpelabel | BELUM ADA | |
+
+| Kesepakatan label AI dan Rio (manusia) | Judul | Sama | Cohen's kappa | Sumber |
+|---|---|---|---|---|
+| Semua judul, 4 label (utama) | 100 | 80 (80,0%) | 0,675, kuat | `hasil/tabel/kappa.csv` |
+| Tanpa judul "buang", 3 label | 97 | 80 (82,5%) | 0,711, kuat | `hasil/tabel/kappa.csv` |
+| Hanya judul dari sampel 400 | 45 | 37 (82,2%) | 0,704, kuat | `hasil/tabel/kappa.csv` |
 
 ## 3. Statistik deskriptif
 

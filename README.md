@@ -1,10 +1,10 @@
 # Analisis Hubungan Perubahan Kurs Rupiah terhadap Dolar AS dengan Sentimen Pemberitaan CNBC Indonesia Sepanjang Tahun 2026
 
 Proyek UAS mata kuliah Statistika
-**Penyusun:** Ilham Firmansyah, Teknik Informatika semester 5
+**Penyusun (Kelompok 1):** Ilham Firmansyah (Teknik Informatika semester 5) dan Rio Darmawanto
 **Bidang profesi:** Data Analyst bidang ekonomi
 
-> **Status per 29 Desember 2026:** data berita dan data kurs sudah terkumpul dan bersih. 400 judul sampel sudah diberi label sentimen. **Model sentimen, korelasi, dan regresi belum dihitung.** Semua angka hasil uji di README ini masih ditulis `BELUM ADA` sampai skripnya dijalankan. Satu-satunya rujukan angka adalah [HASIL.md](HASIL.md).
+> **Status per 29 Desember 2026:** data berita dan data kurs sudah terkumpul dan bersih. 400 judul sampel sudah diberi label sentimen. Kappa sudah dihitung dan empat model sudah dibandingkan. **Pengujian akhir model, korelasi, dan regresi belum dijalankan.** Angka yang belum ada ditulis `BELUM ADA` sampai skripnya dijalankan. Satu-satunya rujukan angka adalah [HASIL.md](HASIL.md).
 
 ---
 
@@ -45,8 +45,9 @@ Proyek ini menguji satu pertanyaan: **apakah besar perubahan kurs rupiah terhada
 | Minggu | 50 (43 minggu dengan minimal 20 judul, 7 minggu diberi tanda) | [judul_per_minggu.csv](hasil/tabel/judul_per_minggu.csv) |
 | Hari kurs JISDOR | 236 hari (29 Desember 2025 sampai 18 Desember 2026) | `data/kurs/jisdor.csv` |
 | Judul sampel yang sudah dilabeli | 400 | `data/bersih/label_ilham.xlsx` |
-| Tes otomatis | 139 tes, semuanya lulus | folder [tests/](tests/) |
-| Kinerja model sentimen | BELUM ADA | |
+| Tes otomatis | 141 tes, semuanya lulus | folder [tests/](tests/) |
+| Kesepakatan label AI dan manusia | Cohen's kappa 0,675 (kuat), 100 judul | [kappa.csv](hasil/tabel/kappa.csv) |
+| Model terpilih sementara | Kamus, macro-F1 0,627 pada data pengembangan. Belum diuji | [model_pengembangan.csv](hasil/tabel/model_pengembangan.csv) |
 | Korelasi kurs dan sentimen | BELUM ADA | |
 | Regresi | BELUM ADA | |
 
@@ -63,7 +64,7 @@ Angka ditulis dengan format Indonesia: titik untuk ribuan (1.617) dan koma untuk
 | 2 | Data kurs JISDOR | ✅ Selesai. 50 minggu, tidak ada yang kosong |
 | 3 | Pengambilan penuh berita CNBC Indonesia | ✅ Selesai. 217 halaman, tidak ada pengambilan data lagi |
 | 4 | Cleaning | ✅ Selesai. Data bersih disetujui Ilham pada 29 Desember 2026 |
-| 5 | Sentimen | ⏳ Berjalan. 400 judul sudah dilabeli, menunggu pelabel kedua |
+| 5 | Sentimen | ⏳ Berjalan. Kappa dan perbandingan model selesai, menunggu persetujuan model sebelum diuji |
 | 6 | Data mingguan (X dan Y) | ⬜ Skrip siap dan teruji, belum dijalankan pada data asli |
 | 7 | Analisis statistik | ⬜ Skrip siap dan teruji, belum dijalankan pada data asli |
 | 8 | Visualisasi | ⏳ Sebagian. Skrip siap dan teruji, 4 dari 8 grafik sudah dibuat dari data asli. 4 sisanya menunggu Tahap 5 sampai 7 |
@@ -74,9 +75,9 @@ Angka ditulis dengan format Indonesia: titik untuk ribuan (1.617) dan koma untuk
 
 Tanda ⛔ berarti pekerjaan berhenti dan menunggu persetujuan Ilham.
 
-1. ⛔ **Seorang manusia mengisi `data/bersih/label_pelabel2.xlsx`** (100 judul) tanpa melihat label di `label_ilham.xlsx`. Lembar ini tidak boleh diisi AI, supaya Cohen's kappa benar-benar mengukur kesepakatan AI dengan manusia.
-2. `04_sentimen.py --kappa`: menghitung kesepakatan kedua pelabel.
-3. `04_sentimen.py --bandingkan`: membandingkan empat model pada data pengembangan.
+1. ✅ Rio Darmawanto melabeli 100 judul tanpa melihat label AI.
+2. ✅ `04_sentimen.py --kappa`: kappa 0,675.
+3. ✅ `04_sentimen.py --bandingkan`: membandingkan empat model pada data pengembangan.
 4. `04_sentimen.py --uji`: menguji model terpilih satu kali pada data uji. Jika macro-F1 di bawah 0,60, pekerjaan berhenti untuk didiskusikan.
 5. ⛔ Model disetujui Ilham, lalu `04_sentimen.py --labeli` memberi label pada 1.617 judul.
 6. `05_mingguan.py`: menghitung skor sentimen per minggu dan menggabungkannya dengan perubahan kurs.
@@ -227,7 +228,7 @@ flowchart TD
 | 2 | [02_kurs_mingguan.py](src/02_kurs_mingguan.py) | `Informasi Kurs Jisdor.xlsx` | `data/kurs/jisdor.csv`, [kurs_mingguan.csv](hasil/tabel/kurs_mingguan.csv) | Selesai |
 | 3 | [02_cleaning.py](src/02_cleaning.py) | `data/mentah/cnbc/` | `judul_bersih.csv`, `judul_dibuang.csv`, [alur_cleaning.csv](hasil/tabel/alur_cleaning.csv), [judul_per_minggu.csv](hasil/tabel/judul_per_minggu.csv) | Selesai |
 | 4 | [03_lembar_label.py](src/03_lembar_label.py) | `judul_bersih.csv` | `label_ilham.xlsx`, `label_pelabel2.xlsx`, `kunci_label.csv` | Selesai |
-| 5 | [04_sentimen.py](src/04_sentimen.py) | Lembar label, kamus, model siap pakai | `kappa.csv`, `label_manual.csv`, `pembagian_label.csv`, `model_pengembangan.csv`, `model_uji.csv`, `confusion_matrix.csv`, `judul_sentimen.csv` | Siap, belum dijalankan |
+| 5 | [04_sentimen.py](src/04_sentimen.py) | Lembar label, kamus, model siap pakai | `kappa.csv`, `label_manual.csv`, `pembagian_label.csv`, `model_pengembangan.csv`, `model_uji.csv`, `confusion_matrix.csv`, `judul_sentimen.csv` | Kappa dan perbandingan model selesai, pengujian menunggu persetujuan |
 | 6 | [05_mingguan.py](src/05_mingguan.py) | `judul_sentimen.csv`, `kurs_mingguan.csv` | `data/bersih/data_mingguan.csv` | Siap, belum dijalankan |
 | 7 | [06_statistik.py](src/06_statistik.py) | `data_mingguan.csv` | `deskriptif.csv`, `uji_normalitas.csv`, `minggu_berpengaruh.csv`, `keputusan_metode.csv`, `korelasi.csv`, `regresi.csv`, `korelasi_pelengkap.csv`, `uji_kepekaan.csv` | Siap, belum dijalankan |
 | 8 | [07_visualisasi.py](src/07_visualisasi.py) | Tabel di `hasil/tabel/`, `judul_bersih.csv`, `data_mingguan.csv` | 8 grafik PNG 300 dpi di [hasil/grafik/](hasil/grafik/) | Selesai untuk 4 grafik. 4 lainnya dibuat otomatis setelah Tahap 5 sampai 7 |
@@ -323,7 +324,7 @@ Alasannya: variabel X adalah perubahan kurs. Jika kata "melemah" otomatis diangg
 **Sampel yang dilabeli:**
 
 - 400 judul dipilih acak dan merata, 8 judul per minggu, dengan `random_state=42`.
-- 100 di antaranya (2 per minggu) juga dilabeli pelabel kedua.
+- Pelabel kedua, Rio Darmawanto, melabeli 100 judul (2 per minggu). Lembar yang ia terima tertimpa versi lama, jadi hanya 45 judulnya yang termasuk 400 sampel. 55 judul lainnya dilabeli agen AI terpisah yang tidak melihat label Rio, khusus untuk menghitung kappa.
 - Lembar label hanya berisi nomor, judul, label, dan kolom "ragu". Tanggal, kurs, skor kamus, dan prediksi model tidak ditampilkan supaya tidak memengaruhi pelabel.
 - Nomor dipasangkan kembali ke data lewat `kunci_label.csv`, yang tidak dibuka saat melabeli.
 - Dua judul yang maknanya sudah dibahas sebelumnya tidak boleh masuk sampel.
@@ -524,8 +525,6 @@ Aturan yang dipakai di semua grafik:
 
 | Hasil | Status |
 |---|---|
-| Cohen's kappa antarpelabel | BELUM ADA, menunggu `label_pelabel2.xlsx` diisi manusia |
-| Macro-F1 empat model pada data pengembangan | BELUM ADA |
 | Akurasi, macro-F1, dan confusion matrix pada data uji | BELUM ADA |
 | Skor sentimen mingguan (Y) | BELUM ADA |
 | Statistik deskriptif, normalitas, dan pencilan | BELUM ADA |
@@ -590,7 +589,7 @@ kurs-rupiah-sentimen-x-2026/
 ├── docs/
 │   └── riwayat-sumber-data.md
 ├── src/                      skrip berurutan 01 sampai 07
-├── tests/                    139 tes otomatis
+├── tests/                    141 tes otomatis
 ├── notebook/
 │   ├── analisis_kurs_sentimen_2026.ipynb
 │   └── Crawling data dan Sentimen Analysis.ipynb   (notebook dosen, referensi)
@@ -669,7 +668,7 @@ Semua tes memakai data buatan dan tidak membuka internet.
 - **Hasil bisa diulang.** Semua pengacakan memakai `random_state=42`, dan model siap pakai dipatok pada satu revisi.
 - **Aturan ditetapkan sebelum hasil terlihat.** Batas 20 judul, aturan judul ganda, aturan cadangan, dan aturan pemilihan metode dicatat beserta jamnya di `PROGRES.md` sebelum sentimen dihitung.
 - **Skrip menegakkan aturan sendiri.** `--uji` menolak berjalan dua kali, keputusan metode statistik dikunci di file, dan analisis harian menolak berjalan jika data mingguan sudah cukup.
-- **Tes otomatis.** Ada 139 tes di 9 file. Untuk bagian yang penting, skrip sengaja dirusak dengan beberapa cara di salinan terpisah, dan tes dicek bisa menangkap semua kerusakan itu. Contohnya, skrip crawling dirusak 10 cara dan semuanya tertangkap.
+- **Tes otomatis.** Ada 141 tes di 9 file. Untuk bagian yang penting, skrip sengaja dirusak dengan beberapa cara di salinan terpisah, dan tes dicek bisa menangkap semua kerusakan itu. Contohnya, skrip crawling dirusak 10 cara dan semuanya tertangkap.
 - **Tidak ada angka karangan.** Angka yang belum dihitung ditulis `BELUM ADA`. Angka di laporan dan PPT harus berasal dari file di `hasil/` yang dibuat skrip, dan dicatat lebih dulu di `HASIL.md`.
 
 ---

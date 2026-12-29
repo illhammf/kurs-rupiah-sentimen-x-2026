@@ -8,11 +8,10 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 ## Status saat ini
 
-- **Tahap aktif:** 5. Data bersih disetujui, 400 judul sudah dilabeli Claude atas permintaan Ilham. Sambil menunggu pelabel kedua, Tahap 8 dikerjakan sebagian: 4 dari 8 grafik sudah dibuat dari data asli
-- **Langkah berikutnya:** ⛔ Ilham menutup tab `label_ilham.xlsx` dan `label_pelabel2.xlsx` di VS Code tanpa menyimpan, lalu Claude memulihkan kedua lembar (lihat Hambatan). Setelah itu ⛔ manusia (sebaiknya Ilham) mengisi `label_pelabel2.xlsx` (100 judul) di Excel, LibreOffice, atau WPS, bukan di VS Code, tanpa melihat `label_ilham.xlsx`. Lalu kappa dihitung dan empat model dibandingkan. Sentimen dan korelasi belum dihitung
+- **Tahap aktif:** 5. Kappa sudah dihitung dan empat model sudah dibandingkan. Tahap 8 sebagian: 4 dari 8 grafik dari data asli
+- **Langkah berikutnya:** ⛔ Ilham memutuskan model terpilih (Kamus): langsung diuji pada data uji, atau kamus dilengkapi dulu dari data pengembangan. `--uji` hanya boleh sekali. Sentimen semua judul dan korelasi belum dihitung
 - **Data sekarang:** 5 Januari sampai 20 Desember 2026, judul tetap. 1.617 judul bersih, 50 minggu lengkap. 43 minggu punya minimal 20 judul. 7 minggu kurang (1, 7, 8, 11, 12, 33, 36) dan diberi tanda di Tahap 6. Aturan judul ganda diperbarui 21 Desember pukul 16.40. Aturan cadangan tidak dipakai
-- **Hambatan pelabel kedua:** ⛔ Rio Darmawanto (anggota kelompok) sudah melabeli 100 judul, tetapi dari lembar lama. Hanya 45 judulnya yang juga ada di 400 judul berlabel Claude. Cara menghitung kappa menunggu keputusan Ilham. Kappa belum dihitung
-- **Hambatan:** ⛔ `label_ilham.xlsx` dan `label_pelabel2.xlsx` di `data/bersih/` tertimpa versi lama yang kosong (sampel 21 Desember) pukul 13.14 dan 13.21, kemungkinan besar oleh ekstensi xlsx VS Code yang masih membuka file lama. `kunci_label.csv` tetap benar, dan label Claude aman di cadangan. Skrip pemulihan sudah diuji pada salinan dan menunggu kedua tab ditutup
+- **Hambatan:** tidak ada. Lembar label sudah dipulihkan 29 Desember pukul 22.41. File xlsx tidak lagi dibuka di VS Code
 - **Tenggat UAS:** sekitar 3 Januari 2027
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -79,8 +78,8 @@ Judul berita CNBC Indonesia (**dipakai**):
 - [x] Model siap pakai w11wo terpasang sebagai pembanding keempat, dicoba pada 10 judul buatan
 - [x] Lembar label dibuat: `label_ilham.xlsx` (400 judul, 8 per minggu) dan `label_pelabel2.xlsx` (100 dari 400 itu, 2 per minggu), tanpa tanggal, kurs, atau skor kamus. Dibuat ulang 29 Desember setelah peninjauan
 - [x] 400 judul dilabeli, oleh Claude atas permintaan Ilham (bukan Ilham)
-- [ ] Manusia melabeli 100 judul di `label_pelabel2.xlsx`, Cohen's kappa dihitung
-- [ ] Empat model (termasuk kamus) dibandingkan pada data pengembangan
+- [x] Manusia (Rio Darmawanto) melabeli 100 judul, Cohen's kappa dihitung: 0,675 (`hasil/tabel/kappa.csv`)
+- [x] Empat model (termasuk kamus) dibandingkan pada data pengembangan. Terpilih: Kamus, macro-F1 0,627 (`hasil/tabel/model_pengembangan.csv`)
 - [ ] Model terpilih diuji satu kali pada data uji
 - [ ] ⛔ Model disetujui, lalu seluruh judul diberi label
 
@@ -198,6 +197,7 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-29 | Syarat 30% judul tidak netral bukan syarat berhenti. Proporsi judul tidak netral dilaporkan sebagai hasil dan dibahas di keterbatasan | Sumber sudah dikunci dan disetujui dosen, dan tenggat tinggal beberapa hari. Saran Claude, dijawab Ilham "gasss kamu kerjakan". Dicatat pukul 12.34 WIB, sebelum ada label yang dibuat | Disetujui |
 | 2026-12-29 | Peninjauan `judul_dibuang.csv` dikerjakan Claude atas permintaan Ilham, dan data bersih disetujui Ilham ("tinjau judul_dibuang, setujui"). Patokan: judul tetap dipakai hanya jika tegas membahas nilai rupiah terhadap dolar AS, termasuk harga dolar AS di money changer dan "dolar mahal" bagi warga RI. 5 judul dikembalikan lewat `KEPUTUSAN_MANUAL`: 728770, 732803, 738935, 739785, 749158. Judul "dolar ngamuk" tanpa kaitan tegas dengan rupiah tetap dibuang | Semua 568 judul yang dibuang dibaca. IHSG (171) dan uang fisik (3) semuanya benar dibuang | Disetujui |
 | 2026-12-29 | **Pelabelan 400 judul dikerjakan Claude Code, bukan Ilham**, atas permintaan Ilham ("tolong kamu labeli semuanyaa"). Ini mengganti aturan `CLAUDE.md` bagian 6. Claude hanya membaca nomor dan judul di lembar label, memakai `PANDUAN_LABEL.md`, tanpa membuka `kunci_label.csv`. **Lembar pelabel kedua (100 judul) tetap diisi manusia**, sebaiknya Ilham sendiri, jadi Cohen's kappa mengukur kesepakatan Claude dengan manusia. Wajib ditulis apa adanya di laporan bagian Metode | Jika Claude juga mengisi lembar kedua, kappa hanya membandingkan Claude dengan dirinya sendiri dan menjadi data yang dikarang. Dicatat pukul 12.34 WIB, sebelum pelabelan | Disetujui |
+| 2026-12-29 | **Kappa dihitung dari 100 judul yang dilabeli Rio Darmawanto** (sampel acak 21 Desember, 2 judul per minggu). 45 judul memakai label Claude yang sudah ada di 400 sampel. 55 judul lain dilabeli agen Claude baru yang hanya menerima nomor, judul, dan `PANDUAN_LABEL.md`, tanpa label Rio. Kappa utama memakai 100 judul, kappa 45 judul dilaporkan sebagai pembanding. 55 label tambahan tidak dipakai untuk memilih atau menguji model | Rio mengerjakan lembar yang tertimpa versi lama. Ilham memilih cara ini (pilihan A) dan mengonfirmasi bahwa nomor Rio adalah urutan baris `label_pelabel2.xlsx`. Dicatat pukul 22.41, sebelum kappa dihitung | Disetujui |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan dan filenya dihapus)
 
@@ -225,6 +225,14 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-29, Tahap 5 (pemulihan, kappa, perbandingan model)
+- Dikerjakan: Ilham menutup semua tab dan mengonfirmasi Rio bekerja menurut urutan baris. Kedua lembar dipulihkan pukul 22.41. Aturan kappa dicatat di tabel Keputusan sebelum dihitung. 55 judul Rio di luar 400 sampel dilabeli agen Claude terpisah (netral 27, negatif 16, positif 10, buang 2, ragu 15). Lalu `--kappa` dan `--bandingkan` dijalankan. Data uji belum dipakai.
+- File diubah: `src/04_sentimen.py` (`--kappa` membaca `label_tambahan_ai.xlsx` jika ada, dan melaporkan judul dari sampel 400 secara terpisah), `tests/test_sentimen.py` (2 tes baru), `HASIL.md`, `README.md`, `CLAUDE.md`, `PROGRES.md`. Dibuat: `kappa.csv`, `label_manual.csv`, `model_pengembangan.csv`. Tidak masuk git: `label_ilham.xlsx`, `label_pelabel2.xlsx` (label Rio disalin tanpa diubah), `label_tambahan_ai.xlsx`, `pembagian_label.csv`, `data/bersih/cadangan/`.
+- Hasil cek: 141 tes lulus. Kappa 0,675 (80 dari 100 sama), 0,711 tanpa judul "buang" (97 judul), 0,704 hanya judul dari sampel 400 (45 judul). Tidak ada label yang berlawanan langsung (positif lawan negatif). Tidak ada label yang diubah setelah kappa terlihat.
+- Independensi: agen hanya membuka panduan dan daftar 55 judul, dan tidak melihat label Rio. Konteks proyek (`CLAUDE.md`, nama Rio) masuk otomatis. Agen ini Opus 5.6, sedangkan 400 label dibuat model Claude sebelumnya.
+- Masalah: kamus dan label utama sama-sama disusun Claude, jadi macro-F1 kamus bisa terlalu optimistis. Terhadap label Rio, kamus cocok pada 65 dari 100 judul (hitungan pemeriksaan, bukan keluaran skrip di `hasil/`). Data pengembangan 248 dan uji 148 judul, karena 4 judul "buang" dikeluarkan.
+- Berikutnya: ⛔ Ilham memutuskan model sebelum `--uji`.
 
 ### 2026-12-29, Tahap 5 (pemeriksaan label pelabel kedua)
 - Dikerjakan: `label_pelabel2_rio.xlsx` diperiksa. Pelabel kedua adalah Rio Darmawanto, anggota kelompok 1 bersama Ilham. Kappa, sentimen, dan korelasi belum dihitung.

@@ -1,0 +1,4 @@
+﻿cakupan,jumlah_judul,jumlah_sama,kesepakatan_persen,kappa,tafsir
+"semua judul, 4 label",100,80,80.0,0.67500812479688,kuat
+"tanpa judul yang dibuang, 3 label",97,80,82.4742268041237,0.7106002106002106,kuat
+"hanya judul dari sampel 400, 4 label",45,37,82.22222222222221,0.7044334975369457,kuat
