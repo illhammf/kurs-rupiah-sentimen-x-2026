@@ -8,10 +8,10 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 ## Status saat ini
 
-- **Tahap aktif:** 5. Data bersih disetujui, 400 judul sudah dilabeli Claude atas permintaan Ilham
-- **Langkah berikutnya:** ⛔ manusia (sebaiknya Ilham) mengisi `label_pelabel2.xlsx` (100 judul) tanpa melihat `label_ilham.xlsx`, lalu kappa dihitung dan empat model dibandingkan. Sentimen dan korelasi belum dihitung
+- **Tahap aktif:** 5. Data bersih disetujui, 400 judul sudah dilabeli Claude atas permintaan Ilham. Sambil menunggu pelabel kedua, Tahap 8 dikerjakan sebagian: 4 dari 8 grafik sudah dibuat dari data asli
+- **Langkah berikutnya:** ⛔ Ilham menutup tab `label_ilham.xlsx` dan `label_pelabel2.xlsx` di VS Code tanpa menyimpan, lalu Claude memulihkan kedua lembar (lihat Hambatan). Setelah itu ⛔ manusia (sebaiknya Ilham) mengisi `label_pelabel2.xlsx` (100 judul) di Excel, LibreOffice, atau WPS, bukan di VS Code, tanpa melihat `label_ilham.xlsx`. Lalu kappa dihitung dan empat model dibandingkan. Sentimen dan korelasi belum dihitung
 - **Data sekarang:** 5 Januari sampai 20 Desember 2026, judul tetap. 1.617 judul bersih, 50 minggu lengkap. 43 minggu punya minimal 20 judul. 7 minggu kurang (1, 7, 8, 11, 12, 33, 36) dan diberi tanda di Tahap 6. Aturan judul ganda diperbarui 21 Desember pukul 16.40. Aturan cadangan tidak dipakai
-- **Hambatan:** tidak ada. Kedua sesi crawling 21 Desember berjalan tanpa koneksi ditutup, tanpa 403, 429, atau verifikasi
+- **Hambatan:** ⛔ `label_ilham.xlsx` dan `label_pelabel2.xlsx` di `data/bersih/` tertimpa versi lama yang kosong (sampel 21 Desember) pukul 13.14 dan 13.21, kemungkinan besar oleh ekstensi xlsx VS Code yang masih membuka file lama. `kunci_label.csv` tetap benar, dan label Claude aman di cadangan. Skrip pemulihan sudah diuji pada salinan dan menunggu kedua tab ditutup
 - **Tenggat UAS:** sekitar 3 Januari 2027
 - **Tanggal presentasi:** BELUM DIISI
 
@@ -101,12 +101,13 @@ Judul berita CNBC Indonesia (**dipakai**):
 - [ ] ⛔ Interpretasi dibahas dan dipahami Ilham
 
 ### Tahap 8. Visualisasi
-- [ ] Alur cleaning
-- [ ] Tren kurs dan skor sentimen
-- [ ] Komposisi tiga sentimen per minggu
-- [ ] Scatter plot dengan garis regresi
-- [ ] Confusion matrix
-- [ ] Word cloud
+- [x] Alur cleaning (`hasil/grafik/alur_cleaning.png`, data asli)
+- [ ] Tren kurs dan skor sentimen. Kode siap dan teruji dengan data buatan, menunggu `data_mingguan.csv`
+- [ ] Komposisi tiga sentimen per minggu. Kode siap dan teruji dengan data buatan, menunggu `data_mingguan.csv`
+- [ ] Scatter plot dengan garis regresi. Kode siap dan teruji dengan data buatan, menunggu `data_mingguan.csv` dan `06_statistik.py --uji`
+- [ ] Confusion matrix. Kode siap dan teruji dengan data buatan, menunggu `04_sentimen.py --uji`
+- [x] Word cloud (`hasil/grafik/word_cloud.png`, data asli)
+- [x] Tambahan untuk slide data: judul per minggu dan kurs mingguan (`judul_per_minggu.png`, `kurs_mingguan.png`, data asli)
 
 ### Tahap 9. Laporan
 - [ ] Format dari dosen dikonfirmasi
@@ -223,6 +224,21 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-29, Tahap 5 (lembar label tertimpa versi lama)
+- Ditemukan: saat menyiapkan panduan pelabel kedua, nomor di `label_pelabel2.xlsx` dicocokkan dengan `kunci_label.csv`. Hanya 6 dari 100 judul yang cocok. Pemeriksaan lanjut: kedua lembar label di `data/bersih/` sama persis isinya dengan lembar lama yang dipindahkan pukul 12.29 (sampel 21 Desember dari 1.612 judul bersih). Judulnya 400 dari 400 sama, nomornya 400 dari 400 cocok dengan kunci lama, labelnya kosong, dan lembar "keterangan" tidak ada. Waktu ubahnya 13.14 (`label_ilham.xlsx`) dan 13.21 (`label_pelabel2.xlsx`), padahal tidak ada skrip Claude yang menulis xlsx pada jam itu. Kedua file sedang terbuka sebagai tab di VS Code Ilham, jadi penyebab paling mungkin adalah ekstensi xlsx yang menyimpan isi lama yang masih dipegangnya.
+- Yang masih benar: `kunci_label.csv` (12.35) sama persis dengan sampel yang dibuat ulang `pilih_sampel()` dari 1.617 judul bersih. Label Claude tersimpan di cadangan `label_claude.csv` (scratchpad sesi). Kecocokannya dengan sampel baru sudah dicek: keempat judul berlabel buang di sampel baru semuanya rupiah terhadap mata uang lain (euro, shekel, riyal, ringgit/SGD), sedangkan nomor yang sama di sampel lama adalah judul rupiah terhadap dolar AS biasa. Judul berlabel negatif yang memuat kata keras: 37% di sampel baru, 14% di sampel lama.
+- Pengaman yang sudah ada: `baca_label` menolak label yang judulnya tidak cocok dengan kunci, dan `hitung_kappa` menolak jika judul di kedua lembar berbeda. Jadi lembar basi tidak akan diam-diam menghasilkan kappa yang salah, tetapi label manusia yang diisi di lembar basi akan sia-sia.
+- Disiapkan: skrip pemulihan di scratchpad. Skrip berhenti jika salah satu lembar sudah berisi label, atau jika sampel yang dibuat ulang tidak sama dengan kunci. Lembar basi dicadangkan dulu, lalu kedua lembar dibuat ulang dengan `tulis_excel()` dari `03_lembar_label.py`, label Claude ditulis ulang, dan hasilnya dibaca dengan `baca_label`. Uji pada salinan: 400 label kembali (netral 244, negatif 105, positif 47, buang 4, ragu 36), `label_pelabel2.xlsx` berisi 100 judul yang benar, kosong, dan dropdown-nya ada. Jika dijalankan kedua kali, skrip menolak. File asli belum diubah.
+- Berikutnya: ⛔ Ilham menutup kedua tab di VS Code tanpa menyimpan, lalu Claude menjalankan pemulihan pada `data/bersih/`. Lembar label tidak lagi dibuka di VS Code.
+
+### 2026-12-29, Tahap 8 (visualisasi, sebagian)
+- Dikerjakan: atas permintaan Ilham ("gass buatkan 07_visualisasi.py dulu"), `src/07_visualisasi.py` dibuat dengan tes lebih dulu. Skrip membuat 8 grafik PNG 300 dpi dari file hasil skrip lain. Grafik yang datanya belum ada dilewati dengan pesan. Dijalankan pada data asli: 4 grafik dibuat (alur cleaning, judul per minggu, kurs mingguan, word cloud), 4 dilewati karena `data_mingguan.csv`, `confusion_matrix.csv`, dan `model_uji.csv` belum ada. Sentimen dan korelasi tidak dihitung. Tidak ada pengambilan data.
+- File dibuat atau diubah: `src/07_visualisasi.py` (baru), `tests/test_visualisasi.py` (baru, 38 tes), `hasil/grafik/` (4 PNG), `README.md` (status Tahap 8, bagian 7.6 grafik, cara menjalankan), `HASIL.md` (kurs akhir minggu 1), `PROGRES.md`.
+- Aturan grafik: angka dan label dibaca dari file. Tren kurs dan sentimen memakai dua panel bertumpuk, bukan dua sumbu y. Warna sentimen biru (positif), abu-abu (netral), merah (negatif), dicek dengan pemeriksa palet buta warna. Minggu bertanda digambar segitiga oranye dan diberi nomor. Scatter tidak menampilkan garis regresi dan nilai korelasi sebelum `06_statistik.py --uji`, supaya keputusan linear dan pencilan tidak dipengaruhi hasil uji. Word cloud memakai aturan yang sama dengan notebook (tanpa rupiah, dolar, dollar; Sastrawi), dan teksnya hanya untuk word cloud.
+- Hasil cek: 139 tes lulus (101 lama, 38 baru). Keempat grafik asli dilihat satu per satu. Dua masalah tata letak ditemukan dan diperbaiki dengan tes lebih dulu: label "Buang di luar 5 Januari - 20 Desember 2026" terpotong di tepi kiri (margin kiri kini diukur dari label terpanjang), dan label Rp16.834 keluar dari area grafik kurs (label ujung kini rata kiri dan rata kanan). Ukuran tulisan kini diukur pada 300 dpi, sama dengan PNG. Angka di grafik cocok dengan `HASIL.md`: 7 minggu di bawah 20 judul, median 30,5, kurs Rp16.834 (minggu 1) dan Rp18.423 (minggu 50). Kata besar "ihsg" di word cloud dicek: 321 judul bersih memuatnya, dan semuanya juga menyebut rupiah, dolar, atau kurs, jadi sesuai kriteria. Empat grafik lain baru dicek dengan data buatan.
+- Masalah: tidak ada.
+- Berikutnya: ⛔ manusia mengisi `label_pelabel2.xlsx`. Setelah Tahap 5 sampai 7 selesai, `07_visualisasi.py` dijalankan ulang untuk membuat 4 grafik sisanya.
 
 ### 2026-12-29, dokumentasi (README utama)
 - Dikerjakan: atas permintaan Ilham, `README.md` dibuat sebagai pintu masuk repo. Isinya: ringkasan, status tiap tahap, latar belakang, tujuan, hipotesis, data, etika, alur skrip, metode rinci, hasil sementara, keputusan penting, keterbatasan, struktur folder, cara menjalankan, integritas, istilah, dan pengungkapan penggunaan AI. Semua angka dicocokkan ulang dengan file sumbernya. Tidak ada pengambilan data, dan sentimen serta korelasi tidak dihitung.

@@ -39,6 +39,7 @@ BELUM ADA. Diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah di
 | Pembanding minggu 1 | Rp16.725 (2 Januari 2026) | `hasil/tabel/kurs_mingguan.csv` |
 | Minggu dengan perubahan kurs (dari 50) | 50, tidak ada yang kosong | `hasil/tabel/kurs_mingguan.csv` |
 | Hari kurs per minggu | 2 sampai 5. 12 minggu punya kurang dari 5 hari kurs karena libur | `hasil/tabel/kurs_mingguan.csv` |
+| Kurs akhir minggu 1 | Rp16.834 (9 Januari 2026) | `hasil/tabel/kurs_mingguan.csv` |
 | Kurs akhir minggu 50 | Rp18.423 (18 Desember 2026), sama dengan akhir minggu 49 (11 Desember), jadi perubahan minggu 50 tepat 0% | `hasil/tabel/kurs_mingguan.csv`, dicek ke `data/kurs/jisdor.csv` |
 
 ## 2. Model sentimen

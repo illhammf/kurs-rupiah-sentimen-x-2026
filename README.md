@@ -45,7 +45,7 @@ Proyek ini menguji satu pertanyaan: **apakah besar perubahan kurs rupiah terhada
 | Minggu | 50 (43 minggu dengan minimal 20 judul, 7 minggu diberi tanda) | [judul_per_minggu.csv](hasil/tabel/judul_per_minggu.csv) |
 | Hari kurs JISDOR | 236 hari (29 Desember 2025 sampai 18 Desember 2026) | `data/kurs/jisdor.csv` |
 | Judul sampel yang sudah dilabeli | 400 | `data/bersih/label_ilham.xlsx` |
-| Tes otomatis | 101 tes, semuanya lulus | folder [tests/](tests/) |
+| Tes otomatis | 139 tes, semuanya lulus | folder [tests/](tests/) |
 | Kinerja model sentimen | BELUM ADA | |
 | Korelasi kurs dan sentimen | BELUM ADA | |
 | Regresi | BELUM ADA | |
@@ -66,7 +66,7 @@ Angka ditulis dengan format Indonesia: titik untuk ribuan (1.617) dan koma untuk
 | 5 | Sentimen | ⏳ Berjalan. 400 judul sudah dilabeli, menunggu pelabel kedua |
 | 6 | Data mingguan (X dan Y) | ⬜ Skrip siap dan teruji, belum dijalankan pada data asli |
 | 7 | Analisis statistik | ⬜ Skrip siap dan teruji, belum dijalankan pada data asli |
-| 8 | Visualisasi | ⬜ Belum |
+| 8 | Visualisasi | ⏳ Sebagian. Skrip siap dan teruji, 4 dari 8 grafik sudah dibuat dari data asli. 4 sisanya menunggu Tahap 5 sampai 7 |
 | 9 | Laporan | ⬜ Belum |
 | 10 | Presentasi | ⬜ Belum |
 
@@ -218,7 +218,7 @@ flowchart TD
     F -->|05_mingguan.py| G["data_mingguan.csv<br/>X dan Y, 50 minggu"]
     L --> G
     G -->|06_statistik.py: periksa, lalu uji| H["Deskriptif, korelasi,<br/>regresi, uji kepekaan"]
-    H --> I["Grafik, laporan, PPT"]
+    H -->|07_visualisasi.py| I["Grafik, laporan, PPT"]
 ```
 
 | No | Skrip | Masukan | Keluaran | Status |
@@ -230,7 +230,7 @@ flowchart TD
 | 5 | [04_sentimen.py](src/04_sentimen.py) | Lembar label, kamus, model siap pakai | `kappa.csv`, `label_manual.csv`, `pembagian_label.csv`, `model_pengembangan.csv`, `model_uji.csv`, `confusion_matrix.csv`, `judul_sentimen.csv` | Siap, belum dijalankan |
 | 6 | [05_mingguan.py](src/05_mingguan.py) | `judul_sentimen.csv`, `kurs_mingguan.csv` | `data/bersih/data_mingguan.csv` | Siap, belum dijalankan |
 | 7 | [06_statistik.py](src/06_statistik.py) | `data_mingguan.csv` | `deskriptif.csv`, `uji_normalitas.csv`, `minggu_berpengaruh.csv`, `keputusan_metode.csv`, `korelasi.csv`, `regresi.csv`, `korelasi_pelengkap.csv`, `uji_kepekaan.csv` | Siap, belum dijalankan |
-| 8 | `07_visualisasi.py` | Tabel di `hasil/tabel/` | Grafik PNG 300 dpi di `hasil/grafik/` | Belum dibuat |
+| 8 | [07_visualisasi.py](src/07_visualisasi.py) | Tabel di `hasil/tabel/`, `judul_bersih.csv`, `data_mingguan.csv` | 8 grafik PNG 300 dpi di [hasil/grafik/](hasil/grafik/) | Selesai untuk 4 grafik. 4 lainnya dibuat otomatis setelah Tahap 5 sampai 7 |
 | Cadangan | [05_harian.py](src/05_harian.py), `06_statistik.py --harian` | | | **Tidak dipakai**, lihat [6.8](#68-analisis-harian-cadangan-tidak-dipakai) |
 
 Notebook [analisis_kurs_sentimen_2026.ipynb](notebook/analisis_kurs_sentimen_2026.ipynb) menampilkan alur yang sama secara berurutan: persiapan, pengambilan data, data mentah, cleaning, word cloud, kurs (X), sentimen (Y), uji statistik, lalu kesimpulan. Notebook dosen, `Crawling data dan Sentimen Analysis.ipynb`, disimpan sebagai referensi dan tidak diubah.
@@ -498,7 +498,29 @@ Dilabeli Claude Code atas permintaan Ilham, lihat [6.4](#64-pelabelan-sentimen).
 - Judul yang tidak netral: 152 dari 396 (38,4%), tanpa menghitung judul yang dibuang.
 - Kelas positif paling sedikit, jadi F1 kelas positif kemungkinan paling mudah berubah.
 
-### 7.6 Yang belum ada
+### 7.6 Grafik yang sudah dibuat
+
+`07_visualisasi.py` membaca file hasil skrip lain, lalu membuat grafik PNG 300 dpi di [hasil/grafik/](hasil/grafik/). Semua angka dan label di grafik diambil dari file, tidak diketik manual. Grafik yang datanya belum ada dilewati dengan pesan, jadi skrip ini aman dijalankan kapan saja.
+
+| Grafik | Isi | Sumber data | Status |
+|---|---|---|---|
+| [alur_cleaning.png](hasil/grafik/alur_cleaning.png) | Jumlah judul setelah setiap langkah cleaning | `alur_cleaning.csv` | ✅ Dari data asli |
+| [judul_per_minggu.png](hasil/grafik/judul_per_minggu.png) | Judul per minggu. Minggu di bawah 20 judul berwarna oranye | `judul_per_minggu.csv` | ✅ Dari data asli |
+| [kurs_mingguan.png](hasil/grafik/kurs_mingguan.png) | Kurs JISDOR akhir minggu, Rp16.834 (minggu 1) sampai Rp18.423 (minggu 50) | `kurs_mingguan.csv` | ✅ Dari data asli |
+| [word_cloud.png](hasil/grafik/word_cloud.png) | Kata yang sering muncul di 1.617 judul | `judul_bersih.csv` | ✅ Dari data asli |
+| `tren_kurs_sentimen.png` | Perubahan kurs (panel atas) dan skor sentimen (panel bawah) per minggu | `data_mingguan.csv` | BELUM ADA |
+| `komposisi_sentimen.png` | Persentase positif, netral, dan negatif per minggu | `data_mingguan.csv` | BELUM ADA |
+| `scatter_kurs_sentimen.png` | X terhadap Y, minggu bertanda digambar segitiga | `data_mingguan.csv`, `regresi.csv`, `korelasi.csv`, `minggu_berpengaruh.csv` | BELUM ADA |
+| `confusion_matrix.png` | Kinerja model terpilih pada data uji | `confusion_matrix.csv`, `model_uji.csv` | BELUM ADA |
+
+Aturan yang dipakai di semua grafik:
+
+- **Tidak ada grafik dengan dua sumbu y.** Perubahan kurs (%) dan skor sentimen (−100 sampai 100) skalanya berbeda, jadi keduanya digambar di dua panel bertumpuk dengan sumbu minggu yang sama.
+- **Warna punya arti tetap.** Positif biru, netral abu-abu, negatif merah. Minggu yang diberi tanda berwarna oranye dan berbentuk segitiga, jadi tetap terbaca tanpa melihat warna. Pasangan warnanya sudah dicek aman untuk pembaca buta warna.
+- **Scatter sebelum uji tidak menampilkan garis regresi dan nilai korelasi.** Ilham menilai linearitas dan pencilan dari titik-titiknya saja, sebelum melihat hasil uji. Garis dan nilainya baru muncul setelah `06_statistik.py --uji`.
+- **Word cloud hanya untuk gambaran.** Teksnya diubah ke huruf kecil, tanpa simbol, angka, dan kata umum, lalu diubah ke kata dasar dengan Sastrawi. Kata "rupiah", "dolar", dan "dollar" tidak ditampilkan karena muncul di hampir semua judul. Teks ini **tidak** dipakai untuk model sentimen. Kata besar "ihsg" berasal dari judul yang membahas rupiah dan IHSG sekaligus. Judul yang hanya tentang IHSG sudah dibuang saat cleaning.
+
+### 7.7 Yang belum ada
 
 | Hasil | Status |
 |---|---|
@@ -508,7 +530,7 @@ Dilabeli Claude Code atas permintaan Ilham, lihat [6.4](#64-pelabelan-sentimen).
 | Skor sentimen mingguan (Y) | BELUM ADA |
 | Statistik deskriptif, normalitas, dan pencilan | BELUM ADA |
 | Korelasi utama, regresi, korelasi pelengkap, dan uji kepekaan | BELUM ADA |
-| Grafik | BELUM ADA |
+| Grafik tren, komposisi, scatter, dan confusion matrix | BELUM ADA, dibuat otomatis setelah Tahap 5 sampai 7 selesai |
 
 ---
 
@@ -567,14 +589,14 @@ kurs-rupiah-sentimen-x-2026/
 │   └── uji_coba_cnbc/        hasil uji coba 3 halaman di Tahap 1
 ├── docs/
 │   └── riwayat-sumber-data.md
-├── src/                      skrip berurutan 01 sampai 06
-├── tests/                    101 tes otomatis
+├── src/                      skrip berurutan 01 sampai 07
+├── tests/                    139 tes otomatis
 ├── notebook/
 │   ├── analisis_kurs_sentimen_2026.ipynb
 │   └── Crawling data dan Sentimen Analysis.ipynb   (notebook dosen, referensi)
 ├── hasil/
 │   ├── tabel/                CSV hasil skrip
-│   └── grafik/               PNG 300 dpi (belum ada)
+│   └── grafik/               PNG 300 dpi (4 dari 8 grafik sudah ada)
 ├── laporan/                  laporan akhir (belum ada)
 └── presentasi/               PPT dan catatan bicara (belum ada)
 ```
@@ -622,6 +644,9 @@ Folder `data/` tidak disertakan di repo karena izin pemakaian data CNBC Indonesi
 # Tahap 7. Statistik, dua langkah
 .\.venv\Scripts\python.exe src\06_statistik.py --periksa
 .\.venv\Scripts\python.exe src\06_statistik.py --uji --linear <ya|tidak> --pencilan <ya|tidak>
+
+# Tahap 8. Grafik. Boleh dijalankan kapan saja, grafik yang datanya belum ada dilewati
+.\.venv\Scripts\python.exe src\07_visualisasi.py
 ```
 
 Nilai `--linear` dan `--pencilan` diputuskan Ilham setelah melihat scatter plot dan hasil `--periksa`. Setelah dicatat, keputusan itu tidak bisa diganti.
@@ -644,7 +669,7 @@ Semua tes memakai data buatan dan tidak membuka internet.
 - **Hasil bisa diulang.** Semua pengacakan memakai `random_state=42`, dan model siap pakai dipatok pada satu revisi.
 - **Aturan ditetapkan sebelum hasil terlihat.** Batas 20 judul, aturan judul ganda, aturan cadangan, dan aturan pemilihan metode dicatat beserta jamnya di `PROGRES.md` sebelum sentimen dihitung.
 - **Skrip menegakkan aturan sendiri.** `--uji` menolak berjalan dua kali, keputusan metode statistik dikunci di file, dan analisis harian menolak berjalan jika data mingguan sudah cukup.
-- **Tes otomatis.** Ada 101 tes di 8 file. Untuk bagian yang penting, skrip sengaja dirusak dengan beberapa cara di salinan terpisah, dan tes dicek bisa menangkap semua kerusakan itu. Contohnya, skrip crawling dirusak 10 cara dan semuanya tertangkap.
+- **Tes otomatis.** Ada 139 tes di 9 file. Untuk bagian yang penting, skrip sengaja dirusak dengan beberapa cara di salinan terpisah, dan tes dicek bisa menangkap semua kerusakan itu. Contohnya, skrip crawling dirusak 10 cara dan semuanya tertangkap.
 - **Tidak ada angka karangan.** Angka yang belum dihitung ditulis `BELUM ADA`. Angka di laporan dan PPT harus berasal dari file di `hasil/` yang dibuat skrip, dan dicatat lebih dulu di `HASIL.md`.
 
 ---
