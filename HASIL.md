@@ -23,10 +23,13 @@ BELUM ADA. Diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah di
 | Judul yang awalan "Video:"-nya dihapus | 742 | `hasil/tabel/alur_cleaning.csv` |
 | Setelah buang judul ganda (teks sama persis dan terbit di hari yang sama) | 2.151 (1 dibuang) | `hasil/tabel/alur_cleaning.csv` |
 | Setelah buang di luar topik (judul akhir) | 1.617 (534 dibuang; 5 judul dikembalikan saat peninjauan) | `hasil/tabel/alur_cleaning.csv` |
+| Alasan judul di luar topik | Tidak menyebut rupiah atau dolar AS 290, hanya IHSG 171, dolar AS tanpa kaitan dengan rupiah 58, hanya rupiah terhadap mata uang lain 12, uang fisik 3 | `data/bersih/judul_dibuang.csv` |
+| Kategori judul bersih | Market 1.102, Research 288, News 198, Opini 15, My Money 8, Tech 5, Sharia 1 | `data/bersih/judul_bersih.csv` |
 | Judul per minggu: median (minimum–maksimum) | 30,5 (9–93) | `hasil/tabel/judul_per_minggu.csv` |
 | Minggu dengan kurang dari 20 judul | 7: minggu 1, 7, 8, 11, 12, 33, 36 | `hasil/tabel/judul_per_minggu.csv` |
 | Minggu yang dianalisis (dari 50) | BELUM ADA. Semua 50 minggu punya judul dan kurs, jumlah akhirnya ditetapkan di Tahap 6 | |
 | Sampel label | 400 judul (8 per minggu), dilabeli Claude Code atas permintaan Ilham. 100 di antaranya untuk pelabel kedua manusia (2 per minggu) | `data/bersih/kunci_label.csv` |
+| Label 400 judul (sementara) | Netral 244, negatif 105, positif 47, buang 4. Ragu 36. Tidak netral 152 dari 396 (38,4%) tanpa yang dibuang | `data/bersih/label_ilham.xlsx`. Angka resminya dari `hasil/tabel/label_manual.csv` setelah `--bandingkan` |
 
 | Data kurs JISDOR | Nilai | Sumber |
 |---|---|---|
@@ -35,6 +38,8 @@ BELUM ADA. Diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah di
 | Hari kerja tanpa kurs | 19, semuanya libur nasional atau cuti bersama | Dicocokkan dengan [SKB 3 Menteri 2026](https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2026) |
 | Pembanding minggu 1 | Rp16.725 (2 Januari 2026) | `hasil/tabel/kurs_mingguan.csv` |
 | Minggu dengan perubahan kurs (dari 50) | 50, tidak ada yang kosong | `hasil/tabel/kurs_mingguan.csv` |
+| Hari kurs per minggu | 2 sampai 5. 12 minggu punya kurang dari 5 hari kurs karena libur | `hasil/tabel/kurs_mingguan.csv` |
+| Kurs akhir minggu 50 | Rp18.423 (18 Desember 2026), sama dengan akhir minggu 49 (11 Desember), jadi perubahan minggu 50 tepat 0% | `hasil/tabel/kurs_mingguan.csv`, dicek ke `data/kurs/jisdor.csv` |
 
 ## 2. Model sentimen
 

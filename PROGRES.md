@@ -224,6 +224,13 @@ Entri terbaru di atas. Salin format ini:
 - Berikutnya:
 ```
 
+### 2026-12-29, dokumentasi (README utama)
+- Dikerjakan: atas permintaan Ilham, `README.md` dibuat sebagai pintu masuk repo. Isinya: ringkasan, status tiap tahap, latar belakang, tujuan, hipotesis, data, etika, alur skrip, metode rinci, hasil sementara, keputusan penting, keterbatasan, struktur folder, cara menjalankan, integritas, istilah, dan pengungkapan penggunaan AI. Semua angka dicocokkan ulang dengan file sumbernya. Tidak ada pengambilan data, dan sentimen serta korelasi tidak dihitung.
+- File dibuat atau diubah: `README.md` (baru), `HASIL.md` (bagian 1: alasan judul di luar topik, kategori judul bersih, label 400 judul sementara, hari kurs per minggu, kurs akhir minggu 50), `PROGRES.md`.
+- Hasil cek: 101 tes lulus. Saat angka dicocokkan, ditemukan kategori ketujuh "Sharia" (1 judul), sehingga jumlah semua kategori tepat 1.617. Perubahan kurs minggu 50 tepat 0% dan sudah dicek ke data harian: kurs 11 dan 18 Desember sama-sama Rp18.423.
+- Masalah: menjelang sesi ini `label_ilham.xlsx` sempat terbuka di editor Ilham. Jika label Claude sudah terlihat, Ilham tidak lagi independen sebagai pelabel kedua. Pilihannya, teman yang belum melihat label mengisi `label_pelabel2.xlsx`, atau hal ini ditulis apa adanya di keterbatasan.
+- Berikutnya: ⛔ manusia mengisi `label_pelabel2.xlsx` tanpa melihat `label_ilham.xlsx`.
+
 ### 2026-12-29, Tahap 4 dan 5 (peninjauan judul dibuang, data bersih disetujui, 400 judul dilabeli Claude)
 - Dikerjakan: atas permintaan Ilham ("tolong kamu labeli semuanyaa", "tinjau judul_dibuang setujui"), Claude meninjau `judul_dibuang.csv` dan melabeli 400 judul. Tiga keputusan dicatat pukul 12.34, sebelum ada label yang dibuat. Cleaning dijalankan ulang, lembar label dibuat ulang, lalu dilabeli. Sentimen dan korelasi tidak dihitung. Tidak ada pengambilan data.
 - File diubah: `src/02_cleaning.py` (5 judul di `KEPUTUSAN_MANUAL`), `tests/test_cleaning_label.py`, `CLAUDE.md` (bagian 6), `PROGRES.md`, `HASIL.md` (bagian 1), `hasil/tabel/alur_cleaning.csv`, `hasil/tabel/judul_per_minggu.csv`. Dibuat ulang, tidak masuk git: `judul_bersih.csv`, `judul_dibuang.csv`, `label_ilham.xlsx` (sudah berlabel, ditambah lembar "keterangan"), `label_pelabel2.xlsx` (kosong), `kunci_label.csv`.
