@@ -64,6 +64,18 @@ class TesTopik(unittest.TestCase):
         bersih, dibuang, _ = cleaning.bersihkan(pd.DataFrame([berita("Rupiah A", nomor=nomor), berita("Rupiah B", nomor="1")]))
         self.assertEqual((list(bersih["id_berita"]), list(dibuang["alasan"])), (["1"], [cleaning.KEPUTUSAN_MANUAL[nomor]]))
 
+    def test_judul_yang_dikembalikan_saat_peninjauan_tetap_dipakai(self):
+        # Judul buatan yang mirip aslinya: pola otomatis membuangnya, peninjauan 29 Desember memakainya
+        contoh = {"749158": "AS Serang Iran, Segini Harga Dolar AS di Money Changer",
+                  "732803": "Beli Dolar AS Mau Dibatasi, Segini Harga di Money Changer",
+                  "738935": "Dolar AS-Singapura & Ringgit Makin Mahal, Segini di Money Changer",
+                  "739785": "Warga RI Ngirit Beli Buah, Biang Keroknya Dolar Mahal",
+                  "728770": "Asia Campur Aduk, Rupiah Beda Arah vs Won Cs"}
+        self.assertTrue(all(cleaning.alasan_dibuang(j) for j in contoh.values()))
+        mentah = pd.DataFrame([berita(j, nomor=n) for n, j in contoh.items()] + [berita("Dolar Ngamuk", nomor="1")])
+        bersih, dibuang, _ = cleaning.bersihkan(mentah)
+        self.assertEqual((sorted(bersih["id_berita"]), list(dibuang["id_berita"])), (sorted(contoh), ["1"]))
+
     def test_awalan_video(self):
         for judul in ["Video:Rupiah Naik", "Video: Rupiah Naik", "Video; Rupiah  Naik", "VIDEO : Rupiah Naik"]:
             self.assertEqual(cleaning.tanpa_awalan(judul), "Rupiah Naik", judul)

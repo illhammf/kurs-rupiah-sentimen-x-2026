@@ -40,10 +40,17 @@ POLA_PASANGAN_LAIN = re.compile(
     rf"|^(?!.*rupiah).*\b{MATA_UANG_LAIN}\b.*\brp\.? ?\d",   # misalnya "1 SGD Setara Rp 14.240"
     re.IGNORECASE)
 POLA_UANG_FISIK = re.compile(r"rupiah (?:ber)?tanda ?tangan|rupiah(?: baru)? dicetak|rupiah palsu|uang (?:palsu|kertas|logam)", re.IGNORECASE)
-# Judul yang sudah dibaca satu per satu dan tidak bisa ditangkap pola di atas
+# Judul yang sudah dibaca satu per satu dan tidak bisa ditangkap pola di atas.
+# Alasan kosong berarti judul tetap dipakai walaupun pola membuangnya (peninjauan judul_dibuang.csv, 29 Desember):
+# harga dolar AS di money changer dan "dolar mahal" bagi warga RI adalah nilai rupiah terhadap dolar AS
 KEPUTUSAN_MANUAL = {
     "763692": "hanya rupiah terhadap mata uang lain",   # transaksi rupiah-dolar Singapura
     "795026": "hanya rupiah terhadap mata uang lain",   # dolar Singapura terhadap rupiah
+    "728770": "",   # arah rupiah dibanding won dkk., bukan kurs rupiah terhadap won
+    "732803": "",   # harga dolar AS di money changer
+    "738935": "",   # harga dolar AS (dan mata uang lain) di money changer
+    "739785": "",   # dolar mahal bagi warga RI
+    "749158": "",   # harga dolar AS di money changer
 }
 AWALAN_VIDEO = re.compile(r"^\s*video\s*[:;]\s*", re.IGNORECASE)
 

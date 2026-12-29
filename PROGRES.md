@@ -8,9 +8,9 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 ## Status saat ini
 
-- **Tahap aktif:** 4 dan 5. Crawling selesai sampai Januari, cleaning resmi sudah dijalankan, lembar label siap
-- **Langkah berikutnya:** ⛔ Ilham meninjau `data/bersih/judul_dibuang.csv` dan menyetujui data bersih. Ilham melabeli 400 judul di `label_ilham.xlsx` tanpa membuka `kunci_label.csv`, dan pelabel kedua melabeli `label_pelabel2.xlsx`. Sentimen dan korelasi belum dihitung
-- **Data sekarang:** 5 Januari sampai 20 Desember 2026, judul tetap. 1.612 judul bersih, 50 minggu lengkap. 43 minggu punya minimal 20 judul. 7 minggu kurang (1, 7, 8, 11, 12, 33, 36) dan diberi tanda di Tahap 6. Aturan judul ganda diperbarui 21 Desember pukul 16.40. Aturan cadangan tidak dipakai
+- **Tahap aktif:** 5. Data bersih disetujui, 400 judul sudah dilabeli Claude atas permintaan Ilham
+- **Langkah berikutnya:** ⛔ manusia (sebaiknya Ilham) mengisi `label_pelabel2.xlsx` (100 judul) tanpa melihat `label_ilham.xlsx`, lalu kappa dihitung dan empat model dibandingkan. Sentimen dan korelasi belum dihitung
+- **Data sekarang:** 5 Januari sampai 20 Desember 2026, judul tetap. 1.617 judul bersih, 50 minggu lengkap. 43 minggu punya minimal 20 judul. 7 minggu kurang (1, 7, 8, 11, 12, 33, 36) dan diberi tanda di Tahap 6. Aturan judul ganda diperbarui 21 Desember pukul 16.40. Aturan cadangan tidak dipakai
 - **Hambatan:** tidak ada. Kedua sesi crawling 21 Desember berjalan tanpa koneksi ditutup, tanpa 403, 429, atau verifikasi
 - **Tenggat UAS:** sekitar 3 Januari 2027
 - **Tanggal presentasi:** BELUM DIISI
@@ -68,17 +68,17 @@ Judul berita CNBC Indonesia (**dipakai**):
 
 ### Tahap 4. Cleaning
 - [x] `src/02_cleaning.py` dibuat, dites, dan dijalankan pada data lengkap (21 Desember)
-- [ ] Judul yang dibuang karena di luar topik ditinjau Ilham (`data/bersih/judul_dibuang.csv`)
+- [x] Judul yang dibuang ditinjau (`data/bersih/judul_dibuang.csv`): dibaca Claude atas permintaan Ilham, 5 judul dikembalikan
 - [x] `hasil/tabel/alur_cleaning.csv` dibuat
 - [x] Jumlah judul bersih per minggu dicek (minimal 20): 43 dari 50 minggu cukup (`hasil/tabel/judul_per_minggu.csv`)
-- [ ] ⛔ Data bersih disetujui
+- [x] ⛔ Data bersih disetujui Ilham (29 Desember, "tinjau judul_dibuang, setujui")
 
 ### Tahap 5. Sentimen
 - [x] `src/04_sentimen.py` dibuat dan diuji dengan data buatan. Belum dijalankan pada data asli
 - [x] Model siap pakai w11wo terpasang sebagai pembanding keempat, dicoba pada 10 judul buatan
-- [x] Lembar label dibuat: `label_ilham.xlsx` (400 judul, 8 per minggu) dan `label_pelabel2.xlsx` (100 dari 400 itu, 2 per minggu), tanpa tanggal, kurs, atau skor kamus
-- [ ] Ilham selesai melabeli 400 judul
-- [ ] Orang kedua melabeli 100 judul, Cohen's kappa dihitung
+- [x] Lembar label dibuat: `label_ilham.xlsx` (400 judul, 8 per minggu) dan `label_pelabel2.xlsx` (100 dari 400 itu, 2 per minggu), tanpa tanggal, kurs, atau skor kamus. Dibuat ulang 29 Desember setelah peninjauan
+- [x] 400 judul dilabeli, oleh Claude atas permintaan Ilham (bukan Ilham)
+- [ ] Manusia melabeli 100 judul di `label_pelabel2.xlsx`, Cohen's kappa dihitung
 - [ ] Empat model (termasuk kamus) dibandingkan pada data pengembangan
 - [ ] Model terpilih diuji satu kali pada data uji
 - [ ] ⛔ Model disetujui, lalu seluruh judul diberi label
@@ -193,6 +193,9 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-21 | **Aturan jika crawling berhenti di tengah:** periode analisis dimulai dari minggu lengkap paling awal sampai minggu 50, dan judul disesuaikan dengan periodenya | Permintaan Ilham. Dicatat pukul 13.56 WIB, sebelum crawling dari halaman 153 dimulai dan sebelum sentimen dihitung, supaya periodenya tidak dipilih berdasarkan hasil. Memperjelas aturan cadangan (a) | Disetujui |
 | 2026-12-21 | Sesi crawling terakhir: dari halaman 153, maksimal 90 halaman (sampai 242), syarat sama dengan sesi pagi. Berhenti lebih awal jika seluruh isi satu halaman lebih lama dari 5 Januari 2026. Setelah itu halaman terbaru diambil ulang mulai halaman 1, maksimal 5 halaman, sampai bersambung dengan data yang sudah ada (ada URL yang sama). URL ganda dan berita setelah 20 Desember dibuang saat cleaning | Permintaan Ilham. Batas 22 Desember untuk crawling, jadi pengambilan ulang dikerjakan di sesi ini walaupun memakai batas halaman | Disetujui |
 | 2026-12-21 | **Aturan judul ganda diubah:** judul dianggap ganda hanya jika teksnya sama persis (setelah awalan "Video:" dihapus, huruf besar-kecil dibedakan) DAN terbit di hari yang sama. Yang terbit lebih dulu dipertahankan | Permintaan Ilham. Judul yang sama tetapi terbit berbulan-bulan kemudian adalah berita lain dengan judul berulang. Dicatat pukul 16.40 WIB, sebelum sentimen dihitung dan sebelum cleaning dijalankan ulang. Pada data asli, membedakan huruf besar-kecil tidak mengubah hasil (1 judul ganda pada kedua cara) | Disetujui |
+| 2026-12-29 | Syarat 30% judul tidak netral bukan syarat berhenti. Proporsi judul tidak netral dilaporkan sebagai hasil dan dibahas di keterbatasan | Sumber sudah dikunci dan disetujui dosen, dan tenggat tinggal beberapa hari. Saran Claude, dijawab Ilham "gasss kamu kerjakan". Dicatat pukul 12.34 WIB, sebelum ada label yang dibuat | Disetujui |
+| 2026-12-29 | Peninjauan `judul_dibuang.csv` dikerjakan Claude atas permintaan Ilham, dan data bersih disetujui Ilham ("tinjau judul_dibuang, setujui"). Patokan: judul tetap dipakai hanya jika tegas membahas nilai rupiah terhadap dolar AS, termasuk harga dolar AS di money changer dan "dolar mahal" bagi warga RI. 5 judul dikembalikan lewat `KEPUTUSAN_MANUAL`: 728770, 732803, 738935, 739785, 749158. Judul "dolar ngamuk" tanpa kaitan tegas dengan rupiah tetap dibuang | Semua 568 judul yang dibuang dibaca. IHSG (171) dan uang fisik (3) semuanya benar dibuang | Disetujui |
+| 2026-12-29 | **Pelabelan 400 judul dikerjakan Claude Code, bukan Ilham**, atas permintaan Ilham ("tolong kamu labeli semuanyaa"). Ini mengganti aturan `CLAUDE.md` bagian 6. Claude hanya membaca nomor dan judul di lembar label, memakai `PANDUAN_LABEL.md`, tanpa membuka `kunci_label.csv`. **Lembar pelabel kedua (100 judul) tetap diisi manusia**, sebaiknya Ilham sendiri, jadi Cohen's kappa mengukur kesepakatan Claude dengan manusia. Wajib ditulis apa adanya di laporan bagian Metode | Jika Claude juga mengisi lembar kedua, kappa hanya membandingkan Claude dengan dirinya sendiri dan menjadi data yang dikarang. Dicatat pukul 12.34 WIB, sebelum pelabelan | Disetujui |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan dan filenya dihapus)
 
@@ -220,6 +223,23 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-29, Tahap 4 dan 5 (peninjauan judul dibuang, data bersih disetujui, 400 judul dilabeli Claude)
+- Dikerjakan: atas permintaan Ilham ("tolong kamu labeli semuanyaa", "tinjau judul_dibuang setujui"), Claude meninjau `judul_dibuang.csv` dan melabeli 400 judul. Tiga keputusan dicatat pukul 12.34, sebelum ada label yang dibuat. Cleaning dijalankan ulang, lembar label dibuat ulang, lalu dilabeli. Sentimen dan korelasi tidak dihitung. Tidak ada pengambilan data.
+- File diubah: `src/02_cleaning.py` (5 judul di `KEPUTUSAN_MANUAL`), `tests/test_cleaning_label.py`, `CLAUDE.md` (bagian 6), `PROGRES.md`, `HASIL.md` (bagian 1), `hasil/tabel/alur_cleaning.csv`, `hasil/tabel/judul_per_minggu.csv`. Dibuat ulang, tidak masuk git: `judul_bersih.csv`, `judul_dibuang.csv`, `label_ilham.xlsx` (sudah berlabel, ditambah lembar "keterangan"), `label_pelabel2.xlsx` (kosong), `kunci_label.csv`.
+- Peninjauan: semua 568 judul yang dibuang dibaca. Penyaringan otomatis sudah tepat untuk IHSG (171), uang fisik (3), dan hampir semua judul lain. 5 judul dikembalikan karena tegas membahas nilai rupiah terhadap dolar AS: 3 judul harga dolar AS di money changer, 1 judul "dolar mahal" bagi warga RI, dan 1 judul arah rupiah dibanding won dkk. Judul "dolar ngamuk" tanpa kaitan tegas dengan rupiah, dan judul "mata uang Asia" yang tidak menyebut rupiah, tetap dibuang.
+- Cleaning: judul bersih 1.612 menjadi 1.617. Minggu 16, 18, 21, 22, dan 27 masing-masing bertambah 1 judul. Minggu yang kurang dari 20 judul tetap 7 (1, 7, 8, 11, 12, 33, 36).
+- Hasil cek: 101 tes lulus (100 lama, 1 baru). Lembar label lama dicek masih kosong sebelum diganti, lalu dipindahkan ke folder sementara di luar proyek.
+- Pelabelan: Claude hanya membaca nomor dan judul dari `label_ilham.xlsx`, tanpa tanggal, kurs, prediksi model, skor kamus, atau `kunci_label.csv`. Hasil: netral 244, negatif 105, positif 47, buang 4. 36 ditandai ragu. Judul tidak netral 152 dari 396 (38,4%, tanpa yang dibuang). Label terbaca oleh `04_sentimen.py` (fungsi `baca_label`, tanpa menghitung sentimen): 400 baris cocok dengan kunci.
+- Patokan yang dipakai Claude, sebagai tafsiran `PANDUAN_LABEL.md`:
+  - netral: kata biasa tentang arah kurs, termasuk tertekan, dalam tekanan, koreksi, loyo, lesu, tembus, dan naik tajam;
+  - negatif: kata keras tentang rupiah (anjlok, ambruk, ambles, terpuruk, terperosok, tak berdaya, keok, takluk, jatuh, hancur), rekor terlemah atau terburuk, biang kerok, kekhawatiran (khawatir, cemas, waspada, terancam, mengancam), dan dolar yang digambarkan dramatis (menggila, mengamuk, perkasa);
+  - positif: kata yang mengapresiasi rupiah (perkasa, kokoh, bangkit, berpesta, menang), rekor penguatan, optimisme, nada menenangkan ("aman", "tak perlu panik"), dan dolar yang digambarkan terpuruk atau terkapar;
+  - kata keras tentang IHSG, minyak, atau mata uang lain tidak dihitung, karena yang dinilai adalah nada terhadap rupiah;
+  - buang: rupiah terhadap euro, shekel, riyal, atau ringgit dan SGD.
+- Keterbatasan baru: label utama dibuat AI, bukan manusia. Claude juga menyusun kamus sentimen, jadi model kamus mungkin tampak lebih cocok dengan label ini daripada dengan label manusia. Kappa terhadap pelabel manusia menjadi pemeriksaan utamanya.
+- Tidak dikerjakan: `label_pelabel2.xlsx` sengaja dibiarkan kosong. Jika Claude juga mengisinya, kappa hanya membandingkan Claude dengan dirinya sendiri.
+- Berikutnya: ⛔ manusia mengisi `label_pelabel2.xlsx` tanpa melihat `label_ilham.xlsx`.
 
 ### 2026-12-21, Tahap 4 dan 5 (aturan judul ganda diubah, cleaning dan lembar label dibuat ulang)
 - Dikerjakan: aturan judul ganda dicatat sebagai Disetujui pukul 16.40, sebelum cleaning dijalankan ulang dan sebelum sentimen dihitung. Judul ganda = teks sama persis (setelah awalan "Video:" dihapus) DAN terbit di hari yang sama. Cleaning resmi dijalankan ulang, lalu lembar label dibuat ulang dengan `random_state=42`. Tidak ada pengambilan data dan sentimen tidak dihitung.
