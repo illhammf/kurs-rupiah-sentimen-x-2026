@@ -11,6 +11,7 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 - **Tahap aktif:** 5. Data bersih disetujui, 400 judul sudah dilabeli Claude atas permintaan Ilham. Sambil menunggu pelabel kedua, Tahap 8 dikerjakan sebagian: 4 dari 8 grafik sudah dibuat dari data asli
 - **Langkah berikutnya:** ⛔ Ilham menutup tab `label_ilham.xlsx` dan `label_pelabel2.xlsx` di VS Code tanpa menyimpan, lalu Claude memulihkan kedua lembar (lihat Hambatan). Setelah itu ⛔ manusia (sebaiknya Ilham) mengisi `label_pelabel2.xlsx` (100 judul) di Excel, LibreOffice, atau WPS, bukan di VS Code, tanpa melihat `label_ilham.xlsx`. Lalu kappa dihitung dan empat model dibandingkan. Sentimen dan korelasi belum dihitung
 - **Data sekarang:** 5 Januari sampai 20 Desember 2026, judul tetap. 1.617 judul bersih, 50 minggu lengkap. 43 minggu punya minimal 20 judul. 7 minggu kurang (1, 7, 8, 11, 12, 33, 36) dan diberi tanda di Tahap 6. Aturan judul ganda diperbarui 21 Desember pukul 16.40. Aturan cadangan tidak dipakai
+- **Hambatan pelabel kedua:** ⛔ Rio Darmawanto (anggota kelompok) sudah melabeli 100 judul, tetapi dari lembar lama. Hanya 45 judulnya yang juga ada di 400 judul berlabel Claude. Cara menghitung kappa menunggu keputusan Ilham. Kappa belum dihitung
 - **Hambatan:** ⛔ `label_ilham.xlsx` dan `label_pelabel2.xlsx` di `data/bersih/` tertimpa versi lama yang kosong (sampel 21 Desember) pukul 13.14 dan 13.21, kemungkinan besar oleh ekstensi xlsx VS Code yang masih membuka file lama. `kunci_label.csv` tetap benar, dan label Claude aman di cadangan. Skrip pemulihan sudah diuji pada salinan dan menunggu kedua tab ditutup
 - **Tenggat UAS:** sekitar 3 Januari 2027
 - **Tanggal presentasi:** BELUM DIISI
@@ -224,6 +225,16 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-29, Tahap 5 (pemeriksaan label pelabel kedua)
+- Dikerjakan: `label_pelabel2_rio.xlsx` diperiksa. Pelabel kedua adalah Rio Darmawanto, anggota kelompok 1 bersama Ilham. Kappa, sentimen, dan korelasi belum dihitung.
+- Isi file: 100 baris, kolom `no`, `label`, `ragu`, tanpa kolom judul. Netral 51, negatif 28, positif 21, ragu 33. Tidak ada label kosong atau nomor ganda.
+- Asal nomor: `no` berisi 1 sampai 100 berurutan, jadi nomor baris, bukan nomor di lembar. Empat kemungkinan diuji dengan kamus sentimen, tanpa memakai label Claude supaya pilihannya tidak dipengaruhi kappa. Hanya "baris ke-n di lembar lama 21 Desember" yang cocok: korelasi +0,41 (peluang acak di bawah 1/3.000). Tiga lainnya +0,05, −0,19, dan −0,10. Ini kesimpulan dari data dan perlu dikonfirmasi Rio.
+- Akibatnya: dari 100 judul Rio, 45 ada di 400 judul berlabel Claude dan 55 tidak ada.
+- Pemulihan lembar belum dijalankan pada `data/bersih/`, karena `label_ilham.xlsx` dan `label_pelabel2.xlsx` masih tercatat terbuka di VS Code, dan keduanya berubah lagi pukul 20.51 dan 21.54.
+- File dibuat: `data/bersih/cadangan/` (label Claude, kunci 21 Desember, dan file asli Rio). Tidak masuk git.
+- Catatan: Claude sudah melihat sebagian label Rio saat pemeriksaan ini, jadi sesi ini tidak boleh melabeli 55 judul sisanya.
+- Berikutnya: ⛔ Ilham memilih cara menghitung kappa dan menutup kedua tab.
 
 ### 2026-12-29, Tahap 5 (lembar label tertimpa versi lama)
 - Ditemukan: saat menyiapkan panduan pelabel kedua, nomor di `label_pelabel2.xlsx` dicocokkan dengan `kunci_label.csv`. Hanya 6 dari 100 judul yang cocok. Pemeriksaan lanjut: kedua lembar label di `data/bersih/` sama persis isinya dengan lembar lama yang dipindahkan pukul 12.29 (sampel 21 Desember dari 1.612 judul bersih). Judulnya 400 dari 400 sama, nomornya 400 dari 400 cocok dengan kunci lama, labelnya kosong, dan lembar "keterangan" tidak ada. Waktu ubahnya 13.14 (`label_ilham.xlsx`) dan 13.21 (`label_pelabel2.xlsx`), padahal tidak ada skrip Claude yang menulis xlsx pada jam itu. Kedua file sedang terbuka sebagai tab di VS Code Ilham, jadi penyebab paling mungkin adalah ekstensi xlsx yang menyimpan isi lama yang masih dipegangnya.
