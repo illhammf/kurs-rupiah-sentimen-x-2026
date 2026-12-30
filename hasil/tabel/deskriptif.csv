@@ -1,0 +1,6 @@
+﻿variabel,n,rata_rata,median,simpangan_baku,minimum,maksimum
+perubahan_kurs,50,0.194828,0.236,0.504772,-0.803,1.2631
+skor_sentimen,50,-18.3453,-18.9082,13.0462,-39.1304,20
+persen_positif,50,8.03017,7.69231,6.54692,0,33.3333
+persen_netral,50,65.5943,65.625,8.00894,44.4444,80
+persen_negatif,50,26.3755,26.9024,8.62038,10.5263,44.4444

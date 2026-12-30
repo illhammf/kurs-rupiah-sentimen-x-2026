@@ -8,12 +8,12 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 ## Status saat ini
 
-- **Tahap aktif:** 5. Model terpilih (Kamus) sudah diuji satu kali: macro-F1 0,729, di atas batas 0,60. Terhadap label manusia hanya 0,565. Tahap 8 sebagian: 5 dari 8 grafik dari data asli
-- **Langkah berikutnya:** ⛔ Ilham menyetujui model, lalu semua judul dilabeli (`--labeli`). Data uji sudah dipakai, jadi kamus, label, dan model tidak boleh diubah lagi. Sentimen semua judul dan korelasi belum dihitung
-- **Data sekarang:** 5 Januari sampai 20 Desember 2026, judul tetap. 1.617 judul bersih, 50 minggu lengkap. 43 minggu punya minimal 20 judul. 7 minggu kurang (1, 7, 8, 11, 12, 33, 36) dan diberi tanda di Tahap 6. Aturan judul ganda diperbarui 21 Desember pukul 16.40. Aturan cadangan tidak dipakai
+- **Tahap aktif:** 9. Draf laporan selesai di `laporan/laporan.md`, menunggu persetujuan Ilham. Tahap 5 sampai 8 sudah dihitung dari data asli. Hasil utama: Spearman −0,536, p < 0,001, H₀ ditolak
+- **Langkah berikutnya:** ⛔ Ilham membaca laporan, memahami interpretasinya, dan mengisi nama universitas dan dosen pengampu. Setelah disetujui, lanjut ke PPT. Kamus, label, model, dan metode korelasi tidak boleh diubah lagi
+- **Data sekarang:** 5 Januari sampai 20 Desember 2026, judul tetap. 1.617 judul bersih, 50 minggu lengkap. 43 minggu punya minimal 20 judul. 7 minggu kurang (1, 7, 8, 11, 12, 33, 36). Saat dianalisis menjadi 8 minggu bertanda, karena satu judul minggu 6 berlabel "buang". Aturan judul ganda diperbarui 21 Desember pukul 16.40. Aturan cadangan tidak dipakai
 - **Hambatan:** tidak ada. Lembar label sudah dipulihkan 29 Desember pukul 22.41. File xlsx tidak lagi dibuka di VS Code
 - **Tenggat UAS:** sekitar 3 Januari 2027
-- **Tanggal presentasi:** BELUM DIISI
+- **Tanggal presentasi:** 12 Januari 2027
 
 ### Jadwal menuju tenggat
 
@@ -82,39 +82,40 @@ Judul berita CNBC Indonesia (**dipakai**):
 - [x] Empat model (termasuk kamus) dibandingkan pada data pengembangan. Terpilih: Kamus, macro-F1 0,627, lalu 0,848 setelah dilengkapi 41 istilah (`hasil/tabel/model_pengembangan.csv`)
 - [x] Model terpilih diuji satu kali pada data uji: akurasi 0,784, macro-F1 0,729 (`hasil/tabel/model_uji.csv`)
 - [x] Model diperiksa dengan label manusia: macro-F1 0,565, kappa 0,372, 72 judul (`hasil/tabel/model_vs_pelabel2.csv`)
-- [ ] ⛔ Model disetujui, lalu seluruh judul diberi label
+- [x] ⛔ Model disetujui Ilham (30 Desember), lalu 1.613 judul diberi label (`data/bersih/judul_sentimen.csv`)
 
 ### Tahap 6. Data mingguan
-- [x] `src/05_mingguan.py` dibuat dan diuji dengan data buatan. Belum dijalankan pada data asli
-- [ ] Persentase tiga sentimen dan skor sentimen dihitung
-- [ ] Digabung dengan perubahan kurs menjadi `data/bersih/data_mingguan.csv`
-- [ ] Minggu bermasalah diberi tanda
+- [x] `src/05_mingguan.py` dibuat dan diuji dengan data buatan, lalu dijalankan pada data asli
+- [x] Persentase tiga sentimen dan skor sentimen dihitung
+- [x] Digabung dengan perubahan kurs menjadi `data/bersih/data_mingguan.csv`
+- [x] Minggu bermasalah diberi tanda: 8 minggu (1, 6, 7, 8, 11, 12, 33, 36)
 
 ### Tahap 7. Analisis statistik
-- [x] `src/06_statistik.py` dibuat dan diuji dengan data buatan. Belum dijalankan pada data asli
+- [x] `src/06_statistik.py` dibuat dan diuji dengan data buatan, lalu dijalankan pada data asli
 - [x] Cadangan analisis harian (`src/05_harian.py` dan `06_statistik.py --harian`) dibuat dan diuji dengan data buatan
-- [ ] Statistik deskriptif
-- [ ] Uji normalitas dan pemeriksaan pencilan
-- [ ] Korelasi utama
-- [ ] Regresi linear dan pemeriksaan residual
-- [ ] Korelasi pelengkap per sentimen
-- [ ] Uji kepekaan
+- [x] Statistik deskriptif (`deskriptif.csv`)
+- [x] Uji normalitas dan pemeriksaan pencilan (`uji_normalitas.csv`, `minggu_berpengaruh.csv`)
+- [x] Korelasi utama: Spearman −0,536 (`korelasi.csv`)
+- [x] Regresi linear dan pemeriksaan residual (`regresi.csv`)
+- [x] Korelasi pelengkap per sentimen (`korelasi_pelengkap.csv`)
+- [x] Uji kepekaan (`uji_kepekaan.csv`)
 - [ ] ⛔ Interpretasi dibahas dan dipahami Ilham
 
 ### Tahap 8. Visualisasi
 - [x] Alur cleaning (`hasil/grafik/alur_cleaning.png`, data asli)
-- [ ] Tren kurs dan skor sentimen. Kode siap dan teruji dengan data buatan, menunggu `data_mingguan.csv`
-- [ ] Komposisi tiga sentimen per minggu. Kode siap dan teruji dengan data buatan, menunggu `data_mingguan.csv`
-- [ ] Scatter plot dengan garis regresi. Kode siap dan teruji dengan data buatan, menunggu `data_mingguan.csv` dan `06_statistik.py --uji`
+- [x] Tren kurs dan skor sentimen (`hasil/grafik/tren_kurs_sentimen.png`, data asli)
+- [x] Komposisi tiga sentimen per minggu (`hasil/grafik/komposisi_sentimen.png`, data asli)
+- [x] Scatter plot dengan garis regresi (`hasil/grafik/scatter_kurs_sentimen.png`, data asli)
 - [x] Confusion matrix (`hasil/grafik/confusion_matrix.png`, data asli)
 - [x] Word cloud (`hasil/grafik/word_cloud.png`, data asli)
 - [x] Tambahan untuk slide data: judul per minggu dan kurs mingguan (`judul_per_minggu.png`, `kurs_mingguan.png`, data asli)
 
 ### Tahap 9. Laporan
-- [ ] Format dari dosen dikonfirmasi
-- [ ] Alasan ketertarikan ditulis Ilham
-- [ ] Draf laporan
-- [ ] Semua angka dicocokkan dengan `HASIL.md`
+- [x] Format ditentukan Ilham: Bab 1 sampai Bab 5 dan daftar pustaka. Batas halaman dari dosen belum diketahui
+- [x] Alasan ketertarikan ditulis dari jawaban Ilham (subbab 1.4)
+- [x] Draf laporan (`laporan/laporan.md`)
+- [x] Semua angka dicocokkan dengan `HASIL.md` dan file di `hasil/tabel/`
+- [ ] Nama universitas dan dosen pengampu diisi
 - [ ] ⛔ Laporan disetujui
 
 ### Tahap 10. Presentasi
@@ -201,6 +202,9 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-29 | **Kappa dihitung dari 100 judul yang dilabeli Rio Darmawanto** (sampel acak 21 Desember, 2 judul per minggu). 45 judul memakai label Claude yang sudah ada di 400 sampel. 55 judul lain dilabeli agen Claude baru yang hanya menerima nomor, judul, dan `PANDUAN_LABEL.md`, tanpa label Rio. Kappa utama memakai 100 judul, kappa 45 judul dilaporkan sebagai pembanding. 55 label tambahan tidak dipakai untuk memilih atau menguji model | Rio mengerjakan lembar yang tertimpa versi lama. Ilham memilih cara ini (pilihan A) dan mengonfirmasi bahwa nomor Rio adalah urutan baris `label_pelabel2.xlsx`. Dicatat pukul 22.41, sebelum kappa dihitung | Disetujui |
 | 2026-12-30 | **Kamus dilengkapi 41 istilah dari 248 judul pengembangan**, lalu model dibandingkan ulang dan diuji satu kali. Syarat istilah: muncul di judul pengembangan, sesuai `PANDUAN_LABEL.md`, dan minimal dua pertiga judul pengembangan yang memuatnya berlabel searah. Pengecualian: "dolar as loyo" dan "dolar as terpuruk" berbobot 0, mengikuti aturan panduan bahwa jatuhnya dolar tidak diberi bobot. Istilah lama dan bobotnya tidak diubah. Kamus sudah terpilih sebelum dilengkapi, jadi pilihan modelnya tidak bergantung pada tambahan ini | Ilham memilih pilihan A dan menyetujui pengujian langsung sesudahnya. Dicatat pukul 08.15, sebelum model dibandingkan ulang dan sebelum data uji dipakai | Disetujui |
 | 2026-12-30 | Model yang sudah diuji dicocokkan juga dengan label Rio (`04_sentimen.py --cek-pelabel2`), pada judul di luar data pengembangan. Hasilnya dilaporkan di samping hasil uji, tidak dipakai untuk memilih atau mengubah model | Label acuan dan kamus sama-sama disusun Claude, jadi kinerja terhadap manusia perlu diketahui. Angkanya sudah sempat dihitung tanpa skrip sebelum keputusan ini dicatat, dan skrip dibuat supaya sumbernya ada di `hasil/` | Usulan |
+| 2026-12-30 | **Model kamus disetujui untuk melabeli semua judul** (1.617, kecuali 4 berlabel "buang"), lalu data mingguan dan `06_statistik.py --periksa` dijalankan. Uji korelasi dan regresi tetap menunggu Ilham menilai scatter plot | Dijawab Ilham "Setuju, lanjutkan", setelah mengetahui macro-F1 0,729 pada data uji dan 0,565 terhadap label Rio. Dicatat pukul 09.21, sebelum semua judul dilabeli | Disetujui |
+| 2026-12-30 | Laporan ditulis lebih dulu dalam Markdown (`laporan/laporan.md`), sebelum uji korelasi dan regresi. Susunannya: Bab 1 Pendahuluan, Bab 2 Dasar Teori/Tinjauan Pustaka, Bab 3 Metodologi/Perancangan, Bab 4 Hasil dan Pembahasan, Bab 5 Kesimpulan, Daftar Pustaka. Bab 2 menjelaskan semua model yang disebut dosen di soal: Naive Bayes, Random Forest, Logistic Regression, SVM, Decision Tree, dan XGBoost | Permintaan Ilham. Ini mengganti kerangka laporan di `CLAUDE.md` bagian 11. Hasil yang belum dihitung tetap ditulis BELUM ADA | Disetujui |
+| 2026-12-30 | **Penilaian scatter plot oleh Ilham: pola kira-kira lurus (ya), ada pencilan berpengaruh (ya).** Jadi korelasi utamanya Spearman, dan Pearson menjadi pembanding | Tiga minggu melewati batas Cook's distance 4/n = 0,08: minggu 33 (0,279), 20 (0,126), dan 32 (0,092). Penilaian ini disarankan Claude dan dipilih Ilham. Dicatat pukul 09.40, sebelum nilai korelasi dan nilai p dihitung | Disetujui, dikunci |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan dan filenya dihapus)
 
@@ -228,6 +232,15 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-30, Tahap 5 sampai 9 (sentimen semua judul, uji statistik, grafik, dan draf laporan)
+- Dikerjakan: `--labeli` setelah model disetujui Ilham, data mingguan, `06_statistik.py --periksa`, penilaian scatter plot oleh Ilham, `--uji`, 3 grafik terakhir, `HASIL.md`, dan draf laporan. Lebih dari satu tahap dikerjakan sekaligus karena Ilham meminta laporan yang lengkap.
+- File dibuat atau diubah: `data/bersih/judul_sentimen.csv`, `data/bersih/data_mingguan.csv`, 8 file di `hasil/tabel/` (deskriptif, uji_normalitas, minggu_berpengaruh, keputusan_metode, korelasi, regresi, korelasi_pelengkap, uji_kepekaan), 3 grafik di `hasil/grafik/`, `laporan/laporan.md`, `HASIL.md`, `README.md`, `CLAUDE.md`, `PROGRES.md`. Kode dan tes tidak diubah.
+- Hasil: Spearman −0,536 (p < 0,001), H₀ ditolak. Regresi Y = −15,51 − 14,56X, R² 0,318. Kesimpulannya sama pada tiga uji kepekaan. Angka lengkap di `HASIL.md`.
+- Hasil cek: 143 tes lulus. Kamus tidak berubah sejak pengujian (SHA256 sama). X, Y, korelasi, dan regresi dihitung ulang terpisah, dan hasilnya sama. Angka hasil di laporan dan `HASIL.md` dicocokkan dengan CSV lewat skrip, dan semuanya cocok. Gambar, tabel, tautan, dan daftar pustaka juga dicek.
+- Referensi: DOI dicek di Crossref atau DataCite. Halaman akhir Landis, Breusch, Newey, dan Spearman (1904) tidak tampil di Crossref, jadi berasal dari pengetahuan umum Claude dan sebaiknya dicek sekali lagi.
+- Masalah: nama universitas dan dosen pengampu di sampul masih kosong. Laporan memuat NIM, sedangkan repo ini publik, jadi Ilham perlu memutuskan sebelum laporan di-push.
+- Berikutnya: ⛔ Ilham membaca laporan dan menyetujuinya, lalu PPT.
 
 ### 2026-12-30, Tahap 5 (kamus dilengkapi, model diuji satu kali, HASIL.md diperbarui)
 - Dikerjakan: kamus dilengkapi 41 istilah dari 248 judul pengembangan (541 menjadi 582), empat model dibandingkan ulang, lalu `--uji` dijalankan satu kali pukul 08.17. Model juga dicocokkan dengan label Rio. `HASIL.md` diisi dari semua yang sudah selesai. Sentimen semua judul dan korelasi belum dihitung. Tidak ada pengambilan data.
@@ -613,8 +626,10 @@ Entri terbaru di atas. Salin format ini:
 
 ## Pertanyaan terbuka
 
-- [ ] Kapan tanggal presentasinya? (Tenggat UAS: sekitar 3 Januari 2027)
-- [ ] Adakah format laporan, batas halaman, atau durasi presentasi dari dosen?
+- [x] Kapan tanggal presentasinya? 12 Januari 2027. Ilham menulis 2026, dianggap salah ketik karena datanya sampai Desember 2026
+- [ ] Adakah batas halaman laporan atau durasi presentasi dari dosen? Susunan babnya sudah ditentukan Ilham
+- [ ] Apa nama universitas dan dosen pengampu untuk sampul laporan?
+- [ ] Apakah Rio setuju dengan alasan ketertarikan di subbab 1.4, atau ingin menambahkan alasannya sendiri?
 - [ ] Apakah dosen punya kode analisis sentimen terpisah?
 - [ ] Adakah aturan dosen tentang mencantumkan penggunaan AI?
 - [x] Siapa yang bisa menjadi pelabel kedua? Rio Darmawanto, anggota kelompok 1

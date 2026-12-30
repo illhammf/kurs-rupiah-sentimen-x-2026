@@ -1,0 +1,5 @@
+﻿skenario,n,dikeluarkan,metode,koefisien,p_value,keputusan,sama_dengan_utama
+semua minggu (analisis utama),50,tidak ada,Spearman,-0.53626,5.97054e-05,H0 ditolak,ya
+tanpa minggu bertanda,42,"1, 6, 7, 8, 11, 12, 33, 36",Spearman,-0.579335,5.81979e-05,H0 ditolak,ya
+tanpa minggu berpengaruh,47,"20, 32, 33",Spearman,-0.498294,0.000364657,H0 ditolak,ya
+tanpa keduanya,40,"1, 6, 7, 8, 11, 12, 20, 32, 33, 36",Spearman,-0.579229,9.00014e-05,H0 ditolak,ya

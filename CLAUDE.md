@@ -6,7 +6,7 @@ Panduan kerja Claude Code untuk proyek UAS Statistika. Baca file ini, `PROGRES.m
 
 - **Judul (dikunci):** Analisis Hubungan Perubahan Kurs Rupiah terhadap Dolar AS dengan Sentimen Pemberitaan CNBC Indonesia Sepanjang Tahun 2026
 - **Objek:** judul berita CNBC Indonesia. Dosen sudah menyetujui perubahan dari pengguna X. Jangan mengubah judul atau sumber lagi tanpa permintaan Ilham.
-- **Penyusun (Kelompok 1):** Ilham Firmansyah, mahasiswa Teknik Informatika, semester 5, dan Rio Darmawanto (pelabel kedua)
+- **Penyusun (Kelompok 1):** Ilham Firmansyah, mahasiswa Teknik Informatika, semester 5, dan Rio Darmawanto, mahasiswa Sistem Informasi, semester 5 (pelabel kedua)
 - **Mata kuliah:** Statistika (Proyek UAS)
 - **Bidang profesi:** Data Analyst bidang ekonomi
 - **Tujuan:** mengetahui apakah perubahan kurs mingguan berhubungan dengan sentimen pemberitaan CNBC Indonesia, seberapa kuat, dan ke arah mana.
@@ -172,7 +172,7 @@ presentasi/       PPT dan catatan bicara
 
 Kerjakan setelah tahap statistik disetujui. Format laporan mengikuti ketentuan dosen. Jika belum ada, tanyakan.
 
-**Kerangka laporan:** Pendahuluan, Landasan Teori, Metode, Hasil dan Pembahasan, Kesimpulan dan Keterbatasan, Daftar Pustaka. Referensi harus nyata dan sudah dicek. Alasan ketertarikan pada bidang ditulis dari jawaban Ilham.
+**Kerangka laporan** (permintaan Ilham, 30 Desember 2026), ditulis di `laporan/laporan.md`: Bab 1 Pendahuluan, Bab 2 Dasar Teori dan Tinjauan Pustaka, Bab 3 Metodologi dan Perancangan, Bab 4 Hasil dan Pembahasan, Bab 5 Kesimpulan, Daftar Pustaka. Bab 2 menjelaskan semua algoritma yang disebut dosen (Naive Bayes, Random Forest, Logistic Regression, SVM, Decision Tree, XGBoost) dan menyebut mana yang dijalankan. Referensi harus nyata dan sudah dicek. Alasan ketertarikan pada bidang ditulis dari jawaban Ilham.
 
 **Kerangka PPT (10–12 slide, satu pesan per slide):**
 1. Judul

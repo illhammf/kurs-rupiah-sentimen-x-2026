@@ -1,10 +1,10 @@
 # Analisis Hubungan Perubahan Kurs Rupiah terhadap Dolar AS dengan Sentimen Pemberitaan CNBC Indonesia Sepanjang Tahun 2026
 
 Proyek UAS mata kuliah Statistika
-**Penyusun (Kelompok 1):** Ilham Firmansyah (Teknik Informatika semester 5) dan Rio Darmawanto
+**Penyusun (Kelompok 1):** Ilham Firmansyah (Teknik Informatika semester 5) dan Rio Darmawanto (Sistem Informasi semester 5)
 **Bidang profesi:** Data Analyst bidang ekonomi
 
-> **Status per 30 Desember 2026:** data berita dan data kurs sudah terkumpul dan bersih. Model sentimen sudah dipilih dan diuji. **Sentimen semua judul, korelasi, dan regresi belum dihitung.** Angka yang belum ada ditulis `BELUM ADA` sampai skripnya dijalankan. Satu-satunya rujukan angka adalah [HASIL.md](HASIL.md).
+> **Status per 30 Desember 2026:** analisis selesai, dan draf laporan menunggu persetujuan Ilham. **Hasil utama: perubahan kurs mingguan berhubungan negatif dengan skor sentimen judul berita (Spearman ρ = −0,536; p < 0,001; n = 50).** Presentasi belum dibuat. Satu-satunya rujukan angka adalah [HASIL.md](HASIL.md).
 
 ---
 
@@ -42,15 +42,15 @@ Proyek ini menguji satu pertanyaan: **apakah besar perubahan kurs rupiah terhada
 | Halaman berita yang diambil | 217, ditambah 1 halaman terbaru yang diambil ulang | `data/mentah/cnbc/log.csv` |
 | Judul mentah | 2.180 | [alur_cleaning.csv](hasil/tabel/alur_cleaning.csv) |
 | Judul bersih yang sesuai topik | 1.617 | [alur_cleaning.csv](hasil/tabel/alur_cleaning.csv) |
-| Minggu | 50 (43 minggu dengan minimal 20 judul, 7 minggu diberi tanda) | [judul_per_minggu.csv](hasil/tabel/judul_per_minggu.csv) |
+| Minggu yang dianalisis | 50, dan 8 di antaranya diberi tanda karena judulnya kurang dari 20 | [deskriptif.csv](hasil/tabel/deskriptif.csv), `data/bersih/data_mingguan.csv` |
 | Hari kurs JISDOR | 236 hari (29 Desember 2025 sampai 18 Desember 2026) | `data/kurs/jisdor.csv` |
 | Judul sampel yang sudah dilabeli | 400 | `data/bersih/label_ilham.xlsx` |
 | Tes otomatis | 143 tes, semuanya lulus | folder [tests/](tests/) |
 | Kesepakatan label AI dan manusia | Cohen's kappa 0,675 (kuat), 100 judul | [kappa.csv](hasil/tabel/kappa.csv) |
 | Model terpilih | Kamus sentimen. Pada 148 judul uji: akurasi 0,784, macro-F1 0,729 | [model_uji.csv](hasil/tabel/model_uji.csv) |
 | Model terpilih terhadap label manusia | Macro-F1 0,565 pada 72 judul | [model_vs_pelabel2.csv](hasil/tabel/model_vs_pelabel2.csv) |
-| Korelasi kurs dan sentimen | BELUM ADA | |
-| Regresi | BELUM ADA | |
+| Korelasi kurs dan sentimen (Spearman) | −0,536, p = 0,00006. H₀ ditolak | [korelasi.csv](hasil/tabel/korelasi.csv) |
+| Regresi | Y = −15,51 − 14,56X, R² = 0,318 | [regresi.csv](hasil/tabel/regresi.csv) |
 
 Angka ditulis dengan format Indonesia: titik untuk ribuan (1.617) dan koma untuk desimal (38,4%).
 
@@ -65,11 +65,11 @@ Angka ditulis dengan format Indonesia: titik untuk ribuan (1.617) dan koma untuk
 | 2 | Data kurs JISDOR | ✅ Selesai. 50 minggu, tidak ada yang kosong |
 | 3 | Pengambilan penuh berita CNBC Indonesia | ✅ Selesai. 217 halaman, tidak ada pengambilan data lagi |
 | 4 | Cleaning | ✅ Selesai. Data bersih disetujui Ilham pada 29 Desember 2026 |
-| 5 | Sentimen | ⏳ Berjalan. Model sudah diuji, menunggu persetujuan sebelum semua judul dilabeli |
-| 6 | Data mingguan (X dan Y) | ⬜ Skrip siap dan teruji, belum dijalankan pada data asli |
-| 7 | Analisis statistik | ⬜ Skrip siap dan teruji, belum dijalankan pada data asli |
-| 8 | Visualisasi | ⏳ Sebagian. Skrip siap dan teruji, 5 dari 8 grafik sudah dibuat dari data asli. 3 sisanya menunggu Tahap 5 sampai 7 |
-| 9 | Laporan | ⬜ Belum |
+| 5 | Sentimen | ✅ Selesai. 1.613 judul diberi sentimen dengan model kamus |
+| 6 | Data mingguan (X dan Y) | ✅ Selesai. 50 minggu, 8 diberi tanda |
+| 7 | Analisis statistik | ✅ Selesai dihitung. ⛔ Interpretasi menunggu dibahas dengan Ilham |
+| 8 | Visualisasi | ✅ Selesai. 8 grafik dari data asli |
+| 9 | Laporan | ⏳ Draf selesai. ⛔ Menunggu persetujuan Ilham |
 | 10 | Presentasi | ⬜ Belum |
 
 ### Langkah berikutnya
@@ -80,10 +80,12 @@ Tanda ⛔ berarti pekerjaan berhenti dan menunggu persetujuan Ilham.
 2. ✅ `04_sentimen.py --kappa`: kappa 0,675.
 3. ✅ `04_sentimen.py --bandingkan`: membandingkan empat model pada data pengembangan.
 4. ✅ `04_sentimen.py --uji`: model terpilih diuji satu kali pada data uji. Macro-F1 0,729, di atas batas 0,60.
-5. ⛔ Model disetujui Ilham, lalu `04_sentimen.py --labeli` memberi label pada 1.617 judul.
-6. `05_mingguan.py`: menghitung skor sentimen per minggu dan menggabungkannya dengan perubahan kurs.
-7. `06_statistik.py --periksa`, lalu ⛔ Ilham menilai scatter plot (pola linear atau tidak, ada pencilan berpengaruh atau tidak), lalu `06_statistik.py --uji`.
-8. Grafik, `HASIL.md`, laporan, dan PPT.
+5. ✅ Model disetujui Ilham, lalu `04_sentimen.py --labeli` memberi sentimen pada 1.613 judul.
+6. ✅ `05_mingguan.py`: menghitung skor sentimen per minggu dan menggabungkannya dengan perubahan kurs.
+7. ✅ `06_statistik.py --periksa`, penilaian scatter plot oleh Ilham (pola kira-kira lurus, ada pencilan berpengaruh), lalu `06_statistik.py --uji`.
+8. ✅ Grafik, `HASIL.md`, dan draf laporan.
+9. ⛔ Ilham membaca laporan dan memahami interpretasinya, lalu menyetujuinya.
+10. PPT, catatan bicara, dan latihan tanya jawab.
 
 ---
 
@@ -229,10 +231,10 @@ flowchart TD
 | 2 | [02_kurs_mingguan.py](src/02_kurs_mingguan.py) | `Informasi Kurs Jisdor.xlsx` | `data/kurs/jisdor.csv`, [kurs_mingguan.csv](hasil/tabel/kurs_mingguan.csv) | Selesai |
 | 3 | [02_cleaning.py](src/02_cleaning.py) | `data/mentah/cnbc/` | `judul_bersih.csv`, `judul_dibuang.csv`, [alur_cleaning.csv](hasil/tabel/alur_cleaning.csv), [judul_per_minggu.csv](hasil/tabel/judul_per_minggu.csv) | Selesai |
 | 4 | [03_lembar_label.py](src/03_lembar_label.py) | `judul_bersih.csv` | `label_ilham.xlsx`, `label_pelabel2.xlsx`, `kunci_label.csv` | Selesai |
-| 5 | [04_sentimen.py](src/04_sentimen.py) | Lembar label, kamus, model siap pakai | `kappa.csv`, `label_manual.csv`, `pembagian_label.csv`, `model_pengembangan.csv`, `model_uji.csv`, `confusion_matrix.csv`, `model_vs_pelabel2.csv`, `judul_sentimen.csv` | Pengujian model selesai, pelabelan semua judul menunggu persetujuan |
-| 6 | [05_mingguan.py](src/05_mingguan.py) | `judul_sentimen.csv`, `kurs_mingguan.csv` | `data/bersih/data_mingguan.csv` | Siap, belum dijalankan |
-| 7 | [06_statistik.py](src/06_statistik.py) | `data_mingguan.csv` | `deskriptif.csv`, `uji_normalitas.csv`, `minggu_berpengaruh.csv`, `keputusan_metode.csv`, `korelasi.csv`, `regresi.csv`, `korelasi_pelengkap.csv`, `uji_kepekaan.csv` | Siap, belum dijalankan |
-| 8 | [07_visualisasi.py](src/07_visualisasi.py) | Tabel di `hasil/tabel/`, `judul_bersih.csv`, `data_mingguan.csv` | 8 grafik PNG 300 dpi di [hasil/grafik/](hasil/grafik/) | Selesai untuk 5 grafik. 3 lainnya dibuat setelah Tahap 5 sampai 7 |
+| 5 | [04_sentimen.py](src/04_sentimen.py) | Lembar label, kamus, model siap pakai | `kappa.csv`, `label_manual.csv`, `pembagian_label.csv`, `model_pengembangan.csv`, `model_uji.csv`, `confusion_matrix.csv`, `model_vs_pelabel2.csv`, `judul_sentimen.csv` | Selesai |
+| 6 | [05_mingguan.py](src/05_mingguan.py) | `judul_sentimen.csv`, `kurs_mingguan.csv` | `data/bersih/data_mingguan.csv` | Selesai |
+| 7 | [06_statistik.py](src/06_statistik.py) | `data_mingguan.csv` | `deskriptif.csv`, `uji_normalitas.csv`, `minggu_berpengaruh.csv`, `keputusan_metode.csv`, `korelasi.csv`, `regresi.csv`, `korelasi_pelengkap.csv`, `uji_kepekaan.csv` | Selesai |
+| 8 | [07_visualisasi.py](src/07_visualisasi.py) | Tabel di `hasil/tabel/`, `judul_bersih.csv`, `data_mingguan.csv` | 8 grafik PNG 300 dpi di [hasil/grafik/](hasil/grafik/) | Selesai |
 | Cadangan | [05_harian.py](src/05_harian.py), `06_statistik.py --harian` | | | **Tidak dipakai**, lihat [6.8](#68-analisis-harian-cadangan-tidak-dipakai) |
 
 Notebook [analisis_kurs_sentimen_2026.ipynb](notebook/analisis_kurs_sentimen_2026.ipynb) menampilkan alur yang sama secara berurutan: persiapan, pengambilan data, data mentah, cleaning, word cloud, kurs (X), sentimen (Y), uji statistik, lalu kesimpulan. Notebook dosen, `Crawling data dan Sentimen Analysis.ipynb`, disimpan sebagai referensi dan tidak diubah.
@@ -426,7 +428,7 @@ Sebelum data lengkap terkumpul, sudah ditetapkan aturan cadangan: jika data ming
 
 ## 7. Hasil yang sudah didapat
 
-Bagian ini memuat hasil **persiapan data**. Hasil sentimen dan uji statistik belum ada.
+Bagian 7.1 sampai 7.6 memuat hasil persiapan data, model sentimen, dan grafik. Hasil sentimen dan uji statistik ada di bagian 7.7.
 
 ### 7.1 Pengambilan data
 
@@ -476,7 +478,8 @@ Angka **tebal** berarti kurang dari 20 judul, sehingga minggu itu diberi tanda.
 | Judul | 26 | **16** | 20 | 39 | 46 | 26 | 31 | 22 | 32 | 32 | 36 | 35 | 34 | 35 | 29 | 35 |
 
 - Median 30,5 judul per minggu, dengan rentang 9 (minggu 12) sampai 93 (minggu 20, 18–24 Mei).
-- 43 minggu punya minimal 20 judul. 7 minggu kurang: minggu 1, 7, 8, 11, 12, 33, dan 36.
+- Setelah cleaning, 43 minggu punya minimal 20 judul. 7 minggu kurang: minggu 1, 7, 8, 11, 12, 33, dan 36.
+- Saat dianalisis, minggu bertanda menjadi 8. Minggu 6 turun dari 20 menjadi 19 judul karena satu judulnya berlabel "buang".
 - Minggu 7, 11, dan 12 memang punya hari bursa lebih sedikit (3, 2, dan 3 hari kurs) karena libur nasional dan cuti bersama.
 
 Sumber: [hasil/tabel/judul_per_minggu.csv](hasil/tabel/judul_per_minggu.csv).
@@ -524,9 +527,9 @@ Nilai pada data pengembangan terlalu optimistis karena 41 istilah kamus berasal 
 | [judul_per_minggu.png](hasil/grafik/judul_per_minggu.png) | Judul per minggu. Minggu di bawah 20 judul berwarna oranye | `judul_per_minggu.csv` | ✅ Dari data asli |
 | [kurs_mingguan.png](hasil/grafik/kurs_mingguan.png) | Kurs JISDOR akhir minggu, Rp16.834 (minggu 1) sampai Rp18.423 (minggu 50) | `kurs_mingguan.csv` | ✅ Dari data asli |
 | [word_cloud.png](hasil/grafik/word_cloud.png) | Kata yang sering muncul di 1.617 judul | `judul_bersih.csv` | ✅ Dari data asli |
-| `tren_kurs_sentimen.png` | Perubahan kurs (panel atas) dan skor sentimen (panel bawah) per minggu | `data_mingguan.csv` | BELUM ADA |
-| `komposisi_sentimen.png` | Persentase positif, netral, dan negatif per minggu | `data_mingguan.csv` | BELUM ADA |
-| `scatter_kurs_sentimen.png` | X terhadap Y, minggu bertanda digambar segitiga | `data_mingguan.csv`, `regresi.csv`, `korelasi.csv`, `minggu_berpengaruh.csv` | BELUM ADA |
+| [tren_kurs_sentimen.png](hasil/grafik/tren_kurs_sentimen.png) | Perubahan kurs (panel atas) dan skor sentimen (panel bawah) per minggu | `data_mingguan.csv` | ✅ Dari data asli |
+| [komposisi_sentimen.png](hasil/grafik/komposisi_sentimen.png) | Persentase positif, netral, dan negatif per minggu | `data_mingguan.csv` | ✅ Dari data asli |
+| [scatter_kurs_sentimen.png](hasil/grafik/scatter_kurs_sentimen.png) | X terhadap Y dan garis regresi, minggu bertanda digambar segitiga | `data_mingguan.csv`, `regresi.csv`, `korelasi.csv`, `minggu_berpengaruh.csv` | ✅ Dari data asli |
 | [confusion_matrix.png](hasil/grafik/confusion_matrix.png) | Tebakan model terpilih dibanding label AI pada 148 judul uji | `confusion_matrix.csv`, `model_uji.csv` | ✅ Dari data asli |
 
 Aturan yang dipakai di semua grafik:
@@ -536,15 +539,21 @@ Aturan yang dipakai di semua grafik:
 - **Scatter sebelum uji tidak menampilkan garis regresi dan nilai korelasi.** Ilham menilai linearitas dan pencilan dari titik-titiknya saja, sebelum melihat hasil uji. Garis dan nilainya baru muncul setelah `06_statistik.py --uji`.
 - **Word cloud hanya untuk gambaran.** Teksnya diubah ke huruf kecil, tanpa simbol, angka, dan kata umum, lalu diubah ke kata dasar dengan Sastrawi. Kata "rupiah", "dolar", dan "dollar" tidak ditampilkan karena muncul di hampir semua judul. Teks ini **tidak** dipakai untuk model sentimen. Kata besar "ihsg" berasal dari judul yang membahas rupiah dan IHSG sekaligus. Judul yang hanya tentang IHSG sudah dibuang saat cleaning.
 
-### 7.7 Yang belum ada
+### 7.7 Hasil sentimen dan uji statistik
 
-| Hasil | Status |
-|---|---|
-| Sentimen semua judul (1.617) | BELUM ADA |
-| Skor sentimen mingguan (Y) | BELUM ADA |
-| Statistik deskriptif, normalitas, dan pencilan | BELUM ADA |
-| Korelasi utama, regresi, korelasi pelengkap, dan uji kepekaan | BELUM ADA |
-| Grafik tren, komposisi, dan scatter | BELUM ADA, dibuat otomatis setelah Tahap 5 sampai 7 selesai |
+**Sentimen 1.613 judul:** 122 positif (7,6%), 1.059 netral (65,7%), dan 432 negatif (26,8%). Skor sentimen mingguan rata-rata −18,35.
+
+| Uji | Hasil | Sumber |
+|---|---|---|
+| Korelasi utama (Spearman) | ρ = −0,536; p = 0,00006; n = 50. **H₀ ditolak** | [korelasi.csv](hasil/tabel/korelasi.csv) |
+| Korelasi pembanding (Pearson) | r = −0,564; p = 0,00002 | [korelasi.csv](hasil/tabel/korelasi.csv) |
+| Regresi linear | Y = −15,51 − 14,56X; interval kepercayaan 95% −20,76 sampai −8,37; R² = 0,318 | [regresi.csv](hasil/tabel/regresi.csv) |
+| Perubahan kurs dan % positif | −0,424; p = 0,002. H₀ ditolak | [korelasi_pelengkap.csv](hasil/tabel/korelasi_pelengkap.csv) |
+| Perubahan kurs dan % netral | −0,160; p = 0,267. Belum cukup bukti | [korelasi_pelengkap.csv](hasil/tabel/korelasi_pelengkap.csv) |
+| Perubahan kurs dan % negatif | 0,523; p = 0,0001. H₀ ditolak | [korelasi_pelengkap.csv](hasil/tabel/korelasi_pelengkap.csv) |
+| Uji kepekaan (tiga keadaan) | −0,498 sampai −0,579, kesimpulannya sama | [uji_kepekaan.csv](hasil/tabel/uji_kepekaan.csv) |
+
+**Artinya:** pada minggu ketika rupiah lebih melemah, judul berita CNBC Indonesia cenderung lebih bernada negatif. Kekuatan hubungannya sedang. Hasil ini menunjukkan hubungan, bukan sebab-akibat. Pembahasan lengkapnya ada di laporan, Bab 4.
 
 ---
 
@@ -576,7 +585,7 @@ Semua keputusan dicatat beserta waktunya di tabel Keputusan [PROGRES.md](PROGRES
 2. **Satu media.** Hasilnya tidak mewakili seluruh pemberitaan atau pendapat masyarakat.
 3. **Hanya berita bertag rupiah, dan hanya judulnya.** Isi berita tidak dinilai.
 4. **Kata keras terkait langsung dengan X.** Kata seperti "anjlok" cenderung muncul saat kurs turun tajam, jadi sebagian sentimen bisa terkait langsung dengan variabel X.
-5. **Judul per minggu sedikit.** Median 30,5 judul, dan 7 minggu kurang dari 20 judul, sehingga persentasenya mudah berubah.
+5. **Judul per minggu sedikit.** Median 30,5 judul, dan 8 minggu kurang dari 20 judul saat dianalisis, sehingga persentasenya mudah berubah.
 6. **Model sentimen bisa salah.** Pada data uji, 32 dari 148 judul salah terbaca. Judul positif paling sering terlewat, jadi skor sentimen bisa lebih rendah daripada penilaian manusia.
 7. **Faktor lain.** Peristiwa ekonomi lain dapat memengaruhi kurs dan nada berita sekaligus.
 8. **Waktu JISDOR.** JISDOR dihitung dari transaksi 09.00–15.00 WIB dan terbit 15.15 WIB, sehingga berita pagi bisa membahas pergerakan hari sebelumnya.
@@ -598,7 +607,7 @@ kurs-rupiah-sentimen-x-2026/
 ├── data/                     tidak masuk git, kecuali data/kamus/
 │   ├── mentah/cnbc/          halaman_001.csv sampai halaman_217.csv, halaman_001_ulang.csv, log.csv (tidak pernah diubah)
 │   ├── kurs/                 Informasi Kurs Jisdor.xlsx (asli, tidak pernah diubah) dan jisdor.csv
-│   ├── bersih/               judul_bersih.csv, judul_dibuang.csv, lembar label, kunci_label.csv
+│   ├── bersih/               judul_bersih.csv, judul_dibuang.csv, lembar label, kunci_label.csv, judul_sentimen.csv, data_mingguan.csv
 │   ├── kamus/                kamus_sentimen.csv (masuk git)
 │   └── uji_coba_cnbc/        hasil uji coba 3 halaman di Tahap 1
 ├── docs/
@@ -610,8 +619,8 @@ kurs-rupiah-sentimen-x-2026/
 │   └── Crawling data dan Sentimen Analysis.ipynb   (notebook dosen, referensi)
 ├── hasil/
 │   ├── tabel/                CSV hasil skrip
-│   └── grafik/               PNG 300 dpi (5 dari 8 grafik sudah ada)
-├── laporan/                  laporan akhir (belum ada)
+│   └── grafik/               PNG 300 dpi (8 grafik)
+├── laporan/                  laporan.md (draf, menunggu persetujuan)
 └── presentasi/               PPT dan catatan bicara (belum ada)
 ```
 

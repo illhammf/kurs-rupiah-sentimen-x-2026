@@ -1,0 +1,13 @@
+﻿ukuran,nilai
+persamaan,Y = -15.51 - 14.56X
+n,50
+konstanta_a,-15.5078
+koefisien_b,-14.5642
+batas_bawah_95,-20.7606
+batas_atas_95,-8.36777
+p_value_b,2.03704e-05
+r_kuadrat,0.317538
+galat_baku,biasa
+shapiro_residual_p,0.695438
+breusch_pagan_p,0.0720343
+durbin_watson,1.54194

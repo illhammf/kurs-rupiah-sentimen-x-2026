@@ -1,0 +1,4 @@
+﻿variabel,metode,koefisien,p_value,n,alpha,keputusan
+persen_positif,Spearman,-0.424499,0.00212287,50,0.0166667,H0 ditolak
+persen_netral,Spearman,-0.159962,0.267148,50,0.0166667,H0 gagal ditolak
+persen_negatif,Spearman,0.523449,9.59482e-05,50,0.0166667,H0 ditolak

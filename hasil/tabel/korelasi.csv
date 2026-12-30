@@ -1,0 +1,3 @@
+﻿metode,koefisien,p_value,n,alpha,peran,keputusan
+Pearson,-0.563505,2.03704e-05,50,0.05,pembanding,H0 ditolak
+Spearman,-0.53626,5.97054e-05,50,0.05,utama,H0 ditolak
