@@ -4,7 +4,7 @@ Proyek UAS mata kuliah Statistika
 **Penyusun (Kelompok 1):** Ilham Firmansyah (Teknik Informatika semester 5) dan Rio Darmawanto (Sistem Informasi semester 5)
 **Bidang profesi:** Data Analyst bidang ekonomi
 
-> **Status per 30 Desember 2026:** analisis selesai, dan draf laporan menunggu persetujuan Ilham. **Hasil utama: perubahan kurs mingguan berhubungan negatif dengan skor sentimen judul berita (Spearman ρ = −0,536; p < 0,001; n = 50).** Presentasi belum dibuat. Satu-satunya rujukan angka adalah [HASIL.md](HASIL.md).
+> **Status per 30 Desember 2026:** analisis dan laporan selesai. PPT sudah dibuat dan sedang dicek. **Hasil utama: perubahan kurs mingguan berhubungan negatif dengan skor sentimen judul berita (Spearman ρ = −0,536; p < 0,001; n = 50).** Satu-satunya rujukan angka adalah [HASIL.md](HASIL.md).
 
 ---
 
@@ -67,10 +67,10 @@ Angka ditulis dengan format Indonesia: titik untuk ribuan (1.617) dan koma untuk
 | 4 | Cleaning | ✅ Selesai. Data bersih disetujui Ilham pada 29 Desember 2026 |
 | 5 | Sentimen | ✅ Selesai. 1.613 judul diberi sentimen dengan model kamus |
 | 6 | Data mingguan (X dan Y) | ✅ Selesai. 50 minggu, 8 diberi tanda |
-| 7 | Analisis statistik | ✅ Selesai dihitung. ⛔ Interpretasi menunggu dibahas dengan Ilham |
+| 7 | Analisis statistik | ✅ Selesai dihitung. Interpretasi dilatih bersama persiapan presentasi |
 | 8 | Visualisasi | ✅ Selesai. 8 grafik dari data asli |
-| 9 | Laporan | ⏳ Draf selesai. ⛔ Menunggu persetujuan Ilham |
-| 10 | Presentasi | ⬜ Belum |
+| 9 | Laporan | ✅ Selesai. Disetujui Ilham pada 30 Desember 2026 |
+| 10 | Presentasi | ⏳ PPT 12 slide dan catatan bicara selesai. ⛔ Menunggu dicek dan dilatih |
 
 ### Langkah berikutnya
 
@@ -84,8 +84,9 @@ Tanda ⛔ berarti pekerjaan berhenti dan menunggu persetujuan Ilham.
 6. ✅ `05_mingguan.py`: menghitung skor sentimen per minggu dan menggabungkannya dengan perubahan kurs.
 7. ✅ `06_statistik.py --periksa`, penilaian scatter plot oleh Ilham (pola kira-kira lurus, ada pencilan berpengaruh), lalu `06_statistik.py --uji`.
 8. ✅ Grafik, `HASIL.md`, dan draf laporan.
-9. ⛔ Ilham membaca laporan dan memahami interpretasinya, lalu menyetujuinya.
-10. PPT, catatan bicara, dan latihan tanya jawab.
+9. ✅ Laporan disetujui Ilham.
+10. ✅ PPT, catatan bicara, dan daftar latihan tanya jawab dibuat.
+11. ⛔ Ilham dan Rio mengecek PPT dan berlatih. Presentasi tanggal 12 Januari 2027.
 
 ---
 
@@ -620,8 +621,8 @@ kurs-rupiah-sentimen-x-2026/
 ├── hasil/
 │   ├── tabel/                CSV hasil skrip
 │   └── grafik/               PNG 300 dpi (8 grafik)
-├── laporan/                  laporan.md (draf, menunggu persetujuan)
-└── presentasi/               PPT dan catatan bicara (belum ada)
+├── laporan/                  laporan.md
+└── presentasi/               presentasi_uas_statistika.pptx dan catatan_bicara.md
 ```
 
 ---

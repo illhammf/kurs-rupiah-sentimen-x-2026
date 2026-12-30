@@ -8,8 +8,8 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 ## Status saat ini
 
-- **Tahap aktif:** 9. Draf laporan selesai di `laporan/laporan.md`, menunggu persetujuan Ilham. Tahap 5 sampai 8 sudah dihitung dari data asli. Hasil utama: Spearman −0,536, p < 0,001, H₀ ditolak
-- **Langkah berikutnya:** ⛔ Ilham membaca laporan, memahami interpretasinya, dan mengisi nama universitas dan dosen pengampu. Setelah disetujui, lanjut ke PPT. Kamus, label, model, dan metode korelasi tidak boleh diubah lagi
+- **Tahap aktif:** 10. Laporan disetujui Ilham. PPT 12 slide dan catatan bicara selesai di `presentasi/`, menunggu dicek Ilham dan Rio. Hasil utama: Spearman −0,536, p < 0,001, H₀ ditolak
+- **Langkah berikutnya:** ⛔ Ilham dan Rio mengecek PPT, lalu berlatih dengan `presentasi/catatan_bicara.md` sampai paham interpretasinya. Kamus, label, model, dan metode korelasi tidak boleh diubah lagi
 - **Data sekarang:** 5 Januari sampai 20 Desember 2026, judul tetap. 1.617 judul bersih, 50 minggu lengkap. 43 minggu punya minimal 20 judul. 7 minggu kurang (1, 7, 8, 11, 12, 33, 36). Saat dianalisis menjadi 8 minggu bertanda, karena satu judul minggu 6 berlabel "buang". Aturan judul ganda diperbarui 21 Desember pukul 16.40. Aturan cadangan tidak dipakai
 - **Hambatan:** tidak ada. Lembar label sudah dipulihkan 29 Desember pukul 22.41. File xlsx tidak lagi dibuka di VS Code
 - **Tenggat UAS:** sekitar 3 Januari 2027
@@ -115,13 +115,14 @@ Judul berita CNBC Indonesia (**dipakai**):
 - [x] Alasan ketertarikan ditulis dari jawaban Ilham (subbab 1.4)
 - [x] Draf laporan (`laporan/laporan.md`)
 - [x] Semua angka dicocokkan dengan `HASIL.md` dan file di `hasil/tabel/`
-- [ ] Nama universitas dan dosen pengampu diisi
-- [ ] ⛔ Laporan disetujui
+- [x] Nama universitas dan dosen pengampu diisi
+- [x] ⛔ Laporan disetujui Ilham (30 Desember 2026)
 
 ### Tahap 10. Presentasi
-- [ ] PPT dibuat di `presentasi/`
-- [ ] Catatan bicara dan latihan tanya jawab
-- [ ] Semua angka dicocokkan dengan laporan
+- [x] PPT dibuat di `presentasi/presentasi_uas_statistika.pptx` (12 slide)
+- [x] Catatan bicara dan 19 latihan tanya jawab ditulis (`presentasi/catatan_bicara.md`, juga di Notes setiap slide)
+- [x] Semua angka dicocokkan dengan laporan
+- [ ] ⛔ PPT dicek, dan Ilham serta Rio sudah berlatih
 
 ## Keputusan
 
@@ -232,6 +233,14 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-30, Tahap 9 dan 10 (laporan disetujui, PPT, dan catatan bicara)
+- Dikerjakan: sampul laporan dilengkapi (Universitas Esa Unggul, Ir. Nixon Erzed, M.T.), lalu PPT 12 slide dan catatan bicara dibuat setelah Ilham menyetujui laporan.
+- File dibuat atau diubah: `presentasi/presentasi_uas_statistika.pptx`, `presentasi/catatan_bicara.md`, `laporan/laporan.md`, `README.md`, `PROGRES.md`.
+- Isi PPT: kerangka 11 slide di `CLAUDE.md`, ditambah satu slide karena cara menilai sentimen dan perbandingan algoritma dipisah. Grafiknya grafik asli PowerPoint, jadi bisa diedit. Warna dan tampilannya berbeda dari grafik di laporan, tetapi datanya sama.
+- Hasil cek: angka di slide dan catatan bicara dicocokkan dengan laporan dan `HASIL.md`. Data di 6 grafik sama dengan file hasil. Garis regresi dihitung PowerPoint dari 50 titik yang sama. Semua slide dilihat lewat PowerPoint.
+- Masalah: PPT memuat NIM, sama seperti laporan, jadi jangan di-push ke repo publik. Pembuat PPT hanya ada di folder sementara, sehingga perubahan berikutnya dilakukan langsung di PowerPoint.
+- Berikutnya: ⛔ Ilham dan Rio mengecek PPT dan berlatih.
 
 ### 2026-12-30, Tahap 5 sampai 9 (sentimen semua judul, uji statistik, grafik, dan draf laporan)
 - Dikerjakan: `--labeli` setelah model disetujui Ilham, data mingguan, `06_statistik.py --periksa`, penilaian scatter plot oleh Ilham, `--uji`, 3 grafik terakhir, `HASIL.md`, dan draf laporan. Lebih dari satu tahap dikerjakan sekaligus karena Ilham meminta laporan yang lengkap.
@@ -626,10 +635,10 @@ Entri terbaru di atas. Salin format ini:
 
 ## Pertanyaan terbuka
 
-- [x] Kapan tanggal presentasinya? 12 Januari 2027. Ilham menulis 2026, dianggap salah ketik karena datanya sampai Desember 2026
-- [ ] Adakah batas halaman laporan atau durasi presentasi dari dosen? Susunan babnya sudah ditentukan Ilham
-- [ ] Apa nama universitas dan dosen pengampu untuk sampul laporan?
-- [ ] Apakah Rio setuju dengan alasan ketertarikan di subbab 1.4, atau ingin menambahkan alasannya sendiri?
+- [x] Kapan tanggal presentasinya? 12 Januari 2027 (dikonfirmasi Ilham)
+- [x] Adakah batas halaman laporan atau durasi presentasi dari dosen? Tidak ada (disampaikan Ilham, 30 Desember 2026)
+- [x] Apa nama universitas dan dosen pengampu? Universitas Esa Unggul, Ir. Nixon Erzed, M.T.
+- [x] Apakah Rio setuju dengan alasan ketertarikan di subbab 1.4? Ya (disampaikan Ilham, 30 Desember 2026)
 - [ ] Apakah dosen punya kode analisis sentimen terpisah?
 - [ ] Adakah aturan dosen tentang mencantumkan penggunaan AI?
 - [x] Siapa yang bisa menjadi pelabel kedua? Rio Darmawanto, anggota kelompok 1
