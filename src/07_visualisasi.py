@@ -394,14 +394,14 @@ def grafik_confusion(matriks, model_uji):
     ax.set_xticks(range(len(tabel.columns)), tabel.columns)
     ax.set_yticks(range(len(tabel.index)), tabel.index)
     ax.set_xlabel("Tebakan model")
-    ax.set_ylabel("Label manual")
+    ax.set_ylabel("Label acuan (buatan AI)")
     for sisi in ax.spines.values():
         sisi.set_visible(False)
     rapikan(ax, grid=None)
     info = model_uji.set_index("ukuran")["nilai"]
     kepala(fig, f"Confusion matrix {info['model']} pada {angka(float(info['jumlah_judul_uji']))} judul uji",
            f"Akurasi {angka(float(info['akurasi']), 3)}, macro-F1 {angka(float(info['macro_f1']), 3)}. "
-           "Baris: label manual, kolom: tebakan model.", SUMBER_BERITA)
+           "Baris: label acuan buatan AI, kolom: tebakan model.", SUMBER_BERITA)
     return fig
 
 

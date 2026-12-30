@@ -1,0 +1,10 @@
+﻿ukuran,nilai
+model,Kamus
+jumlah_judul_pengembangan,248
+jumlah_judul_uji,148
+akurasi,0.7837837837837838
+macro_f1,0.7294681778552746
+f1_positif,0.6451612903225806
+f1_netral,0.8432432432432433
+f1_negatif,0.7
+memenuhi_batas_0.60,ya

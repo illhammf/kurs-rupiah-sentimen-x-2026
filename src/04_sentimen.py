@@ -5,6 +5,7 @@ Cara pakai (PowerShell, dari folder proyek), berurutan:
   .\\.venv\\Scripts\\python.exe src\\04_sentimen.py --kappa        kesepakatan Ilham dan pelabel kedua
   .\\.venv\\Scripts\\python.exe src\\04_sentimen.py --bandingkan   memilih model dengan data pengembangan
   .\\.venv\\Scripts\\python.exe src\\04_sentimen.py --uji          SEKALI SAJA: menguji model terpilih
+  .\\.venv\\Scripts\\python.exe src\\04_sentimen.py --cek-pelabel2 mencocokkan model yang sudah diuji dengan label manusia
   .\\.venv\\Scripts\\python.exe src\\04_sentimen.py --labeli       melabeli semua judul
 
 Keluaran:
@@ -14,6 +15,7 @@ Keluaran:
   hasil/tabel/model_pengembangan.csv   perbandingan model
   hasil/tabel/model_uji.csv            kinerja akhir model terpilih
   hasil/tabel/confusion_matrix.csv     baris: label manual, kolom: tebakan model
+  hasil/tabel/model_vs_pelabel2.csv    kecocokan model dengan label pelabel kedua (manusia)
   data/bersih/judul_sentimen.csv       semua judul beserta sentimennya
 """
 import argparse
@@ -335,11 +337,33 @@ def uji():
         print("\nMacro-F1 di bawah 0,60. Berhenti di sini dan diskusikan dulu. Model ini belum boleh dipakai.")
 
 
-def labeli():
+def baca_hasil_uji():
     file = FOLDER_TABEL / "model_uji.csv"
     if not file.exists():
         raise Berhenti("model belum diuji. Jalankan --uji dulu.")
-    hasil = baca_csv(file, dtype=str).set_index("ukuran")["nilai"]
+    return baca_csv(file, dtype=str).set_index("ukuran")["nilai"]
+
+
+def cek_pelabel2():
+    """Label acuan model dibuat AI. Di sini tebakan model dicocokkan dengan label manusia, hanya sebagai pemeriksaan:
+    hasilnya dilaporkan dan tidak dipakai untuk memilih atau mengubah model."""
+    nama = baca_hasil_uji()["model"]
+    bagian = baca_csv(FOLDER_BERSIH / "pembagian_label.csv", dtype=str)
+    latih = bagian[bagian["bagian"] == "pengembangan"]
+    manusia = baca_lembar("label_pelabel2.xlsx")
+    # Judul pengembangan dikeluarkan, karena model (termasuk istilah kamus) disusun dari judul itu
+    manusia = manusia[~manusia["no"].isin(latih["no"]) & (manusia["label"] != "buang")]
+    tebakan = tebak(nama, latih, manusia["judul"])
+    kappa = cohen_kappa_score(manusia["label"], tebakan)
+    tabel = pd.DataFrame({"model": nama, "jumlah_judul": len(manusia), "jumlah_sama": int((manusia["label"] == tebakan).sum()),
+                          **nilai_model(manusia["label"], tebakan), "kappa": kappa, "tafsir": tafsir_kappa(kappa)}.items(),
+                         columns=["ukuran", "nilai"])
+    tulis_csv(tabel, FOLDER_TABEL / "model_vs_pelabel2.csv")
+    print(tabel.to_string(index=False))
+
+
+def labeli():
+    hasil = baca_hasil_uji()
     if hasil["memenuhi_batas_0.60"] != "ya":
         raise Berhenti("macro-F1 data uji di bawah 0,60, jadi model ini belum boleh dipakai.")
     # Model dilatih dengan data yang sama seperti saat diuji, supaya kinerja yang dilaporkan memang milik model ini.
@@ -360,8 +384,9 @@ def labeli():
 
 
 def main(argumen=None):
-    perintah = {"unduh-model": unduh_siap_pakai, "kappa": hitung_kappa, "bandingkan": bandingkan, "uji": uji, "labeli": labeli}
-    parser = argparse.ArgumentParser(description="Tahap 5: sentimen. Urutannya --kappa, --bandingkan, --uji, --labeli.")
+    perintah = {"unduh-model": unduh_siap_pakai, "kappa": hitung_kappa, "bandingkan": bandingkan, "uji": uji,
+                "cek-pelabel2": cek_pelabel2, "labeli": labeli}
+    parser = argparse.ArgumentParser(description="Tahap 5: sentimen. Urutannya --kappa, --bandingkan, --uji, --cek-pelabel2, --labeli.")
     pilihan = parser.add_mutually_exclusive_group(required=True)
     for nama in perintah:
         pilihan.add_argument(f"--{nama}", action="store_const", const=nama, dest="dipilih")

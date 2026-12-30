@@ -8,8 +8,8 @@ Diperbarui Claude Code di akhir setiap sesi. Aturannya ada di `CLAUDE.md` bagian
 
 ## Status saat ini
 
-- **Tahap aktif:** 5. Kappa sudah dihitung dan empat model sudah dibandingkan. Tahap 8 sebagian: 4 dari 8 grafik dari data asli
-- **Langkah berikutnya:** ⛔ Ilham memutuskan model terpilih (Kamus): langsung diuji pada data uji, atau kamus dilengkapi dulu dari data pengembangan. `--uji` hanya boleh sekali. Sentimen semua judul dan korelasi belum dihitung
+- **Tahap aktif:** 5. Model terpilih (Kamus) sudah diuji satu kali: macro-F1 0,729, di atas batas 0,60. Terhadap label manusia hanya 0,565. Tahap 8 sebagian: 5 dari 8 grafik dari data asli
+- **Langkah berikutnya:** ⛔ Ilham menyetujui model, lalu semua judul dilabeli (`--labeli`). Data uji sudah dipakai, jadi kamus, label, dan model tidak boleh diubah lagi. Sentimen semua judul dan korelasi belum dihitung
 - **Data sekarang:** 5 Januari sampai 20 Desember 2026, judul tetap. 1.617 judul bersih, 50 minggu lengkap. 43 minggu punya minimal 20 judul. 7 minggu kurang (1, 7, 8, 11, 12, 33, 36) dan diberi tanda di Tahap 6. Aturan judul ganda diperbarui 21 Desember pukul 16.40. Aturan cadangan tidak dipakai
 - **Hambatan:** tidak ada. Lembar label sudah dipulihkan 29 Desember pukul 22.41. File xlsx tidak lagi dibuka di VS Code
 - **Tenggat UAS:** sekitar 3 Januari 2027
@@ -74,13 +74,14 @@ Judul berita CNBC Indonesia (**dipakai**):
 - [x] ⛔ Data bersih disetujui Ilham (29 Desember, "tinjau judul_dibuang, setujui")
 
 ### Tahap 5. Sentimen
-- [x] `src/04_sentimen.py` dibuat dan diuji dengan data buatan. Belum dijalankan pada data asli
+- [x] `src/04_sentimen.py` dibuat dan diuji dengan data buatan
 - [x] Model siap pakai w11wo terpasang sebagai pembanding keempat, dicoba pada 10 judul buatan
 - [x] Lembar label dibuat: `label_ilham.xlsx` (400 judul, 8 per minggu) dan `label_pelabel2.xlsx` (100 dari 400 itu, 2 per minggu), tanpa tanggal, kurs, atau skor kamus. Dibuat ulang 29 Desember setelah peninjauan
 - [x] 400 judul dilabeli, oleh Claude atas permintaan Ilham (bukan Ilham)
 - [x] Manusia (Rio Darmawanto) melabeli 100 judul, Cohen's kappa dihitung: 0,675 (`hasil/tabel/kappa.csv`)
-- [x] Empat model (termasuk kamus) dibandingkan pada data pengembangan. Terpilih: Kamus, macro-F1 0,627 (`hasil/tabel/model_pengembangan.csv`)
-- [ ] Model terpilih diuji satu kali pada data uji
+- [x] Empat model (termasuk kamus) dibandingkan pada data pengembangan. Terpilih: Kamus, macro-F1 0,627, lalu 0,848 setelah dilengkapi 41 istilah (`hasil/tabel/model_pengembangan.csv`)
+- [x] Model terpilih diuji satu kali pada data uji: akurasi 0,784, macro-F1 0,729 (`hasil/tabel/model_uji.csv`)
+- [x] Model diperiksa dengan label manusia: macro-F1 0,565, kappa 0,372, 72 judul (`hasil/tabel/model_vs_pelabel2.csv`)
 - [ ] ⛔ Model disetujui, lalu seluruh judul diberi label
 
 ### Tahap 6. Data mingguan
@@ -105,7 +106,7 @@ Judul berita CNBC Indonesia (**dipakai**):
 - [ ] Tren kurs dan skor sentimen. Kode siap dan teruji dengan data buatan, menunggu `data_mingguan.csv`
 - [ ] Komposisi tiga sentimen per minggu. Kode siap dan teruji dengan data buatan, menunggu `data_mingguan.csv`
 - [ ] Scatter plot dengan garis regresi. Kode siap dan teruji dengan data buatan, menunggu `data_mingguan.csv` dan `06_statistik.py --uji`
-- [ ] Confusion matrix. Kode siap dan teruji dengan data buatan, menunggu `04_sentimen.py --uji`
+- [x] Confusion matrix (`hasil/grafik/confusion_matrix.png`, data asli)
 - [x] Word cloud (`hasil/grafik/word_cloud.png`, data asli)
 - [x] Tambahan untuk slide data: judul per minggu dan kurs mingguan (`judul_per_minggu.png`, `kurs_mingguan.png`, data asli)
 
@@ -198,6 +199,8 @@ Keputusan berstatus "Usulan" perlu dikonfirmasi Ilham sebelum tahap terkait dimu
 | 2026-12-29 | Peninjauan `judul_dibuang.csv` dikerjakan Claude atas permintaan Ilham, dan data bersih disetujui Ilham ("tinjau judul_dibuang, setujui"). Patokan: judul tetap dipakai hanya jika tegas membahas nilai rupiah terhadap dolar AS, termasuk harga dolar AS di money changer dan "dolar mahal" bagi warga RI. 5 judul dikembalikan lewat `KEPUTUSAN_MANUAL`: 728770, 732803, 738935, 739785, 749158. Judul "dolar ngamuk" tanpa kaitan tegas dengan rupiah tetap dibuang | Semua 568 judul yang dibuang dibaca. IHSG (171) dan uang fisik (3) semuanya benar dibuang | Disetujui |
 | 2026-12-29 | **Pelabelan 400 judul dikerjakan Claude Code, bukan Ilham**, atas permintaan Ilham ("tolong kamu labeli semuanyaa"). Ini mengganti aturan `CLAUDE.md` bagian 6. Claude hanya membaca nomor dan judul di lembar label, memakai `PANDUAN_LABEL.md`, tanpa membuka `kunci_label.csv`. **Lembar pelabel kedua (100 judul) tetap diisi manusia**, sebaiknya Ilham sendiri, jadi Cohen's kappa mengukur kesepakatan Claude dengan manusia. Wajib ditulis apa adanya di laporan bagian Metode | Jika Claude juga mengisi lembar kedua, kappa hanya membandingkan Claude dengan dirinya sendiri dan menjadi data yang dikarang. Dicatat pukul 12.34 WIB, sebelum pelabelan | Disetujui |
 | 2026-12-29 | **Kappa dihitung dari 100 judul yang dilabeli Rio Darmawanto** (sampel acak 21 Desember, 2 judul per minggu). 45 judul memakai label Claude yang sudah ada di 400 sampel. 55 judul lain dilabeli agen Claude baru yang hanya menerima nomor, judul, dan `PANDUAN_LABEL.md`, tanpa label Rio. Kappa utama memakai 100 judul, kappa 45 judul dilaporkan sebagai pembanding. 55 label tambahan tidak dipakai untuk memilih atau menguji model | Rio mengerjakan lembar yang tertimpa versi lama. Ilham memilih cara ini (pilihan A) dan mengonfirmasi bahwa nomor Rio adalah urutan baris `label_pelabel2.xlsx`. Dicatat pukul 22.41, sebelum kappa dihitung | Disetujui |
+| 2026-12-30 | **Kamus dilengkapi 41 istilah dari 248 judul pengembangan**, lalu model dibandingkan ulang dan diuji satu kali. Syarat istilah: muncul di judul pengembangan, sesuai `PANDUAN_LABEL.md`, dan minimal dua pertiga judul pengembangan yang memuatnya berlabel searah. Pengecualian: "dolar as loyo" dan "dolar as terpuruk" berbobot 0, mengikuti aturan panduan bahwa jatuhnya dolar tidak diberi bobot. Istilah lama dan bobotnya tidak diubah. Kamus sudah terpilih sebelum dilengkapi, jadi pilihan modelnya tidak bergantung pada tambahan ini | Ilham memilih pilihan A dan menyetujui pengujian langsung sesudahnya. Dicatat pukul 08.15, sebelum model dibandingkan ulang dan sebelum data uji dipakai | Disetujui |
+| 2026-12-30 | Model yang sudah diuji dicocokkan juga dengan label Rio (`04_sentimen.py --cek-pelabel2`), pada judul di luar data pengembangan. Hasilnya dilaporkan di samping hasil uji, tidak dipakai untuk memilih atau mengubah model | Label acuan dan kamus sama-sama disusun Claude, jadi kinerja terhadap manusia perlu diketahui. Angkanya sudah sempat dihitung tanpa skrip sebelum keputusan ini dicatat, dan skrip dibuat supaya sumbernya ada di `hasil/` | Usulan |
 
 ### Pilihan pembagian jam (tidak berlaku lagi, crawling X dihentikan dan filenya dihapus)
 
@@ -225,6 +228,15 @@ Entri terbaru di atas. Salin format ini:
 - Masalah:
 - Berikutnya:
 ```
+
+### 2026-12-30, Tahap 5 (kamus dilengkapi, model diuji satu kali, HASIL.md diperbarui)
+- Dikerjakan: kamus dilengkapi 41 istilah dari 248 judul pengembangan (541 menjadi 582), empat model dibandingkan ulang, lalu `--uji` dijalankan satu kali pukul 08.17. Model juga dicocokkan dengan label Rio. `HASIL.md` diisi dari semua yang sudah selesai. Sentimen semua judul dan korelasi belum dihitung. Tidak ada pengambilan data.
+- File diubah: `data/kamus/kamus_sentimen.csv`, `src/04_sentimen.py` (perintah `--cek-pelabel2`), `src/07_visualisasi.py` (confusion matrix kini menyebut label acuan buatan AI, bukan "label manual"), `tests/test_sentimen.py`, `tests/test_visualisasi.py` (masing-masing 1 tes baru), `hasil/tabel/model_pengembangan.csv`, `HASIL.md`, `README.md`, `PROGRES.md`. Dibuat: `model_uji.csv`, `confusion_matrix.csv`, `model_vs_pelabel2.csv` di `hasil/tabel/`, dan `hasil/grafik/confusion_matrix.png`.
+- Hasil cek: 143 tes lulus. Pembagian 248 dan 148 judul tidak berubah. Saat melengkapi kamus, hanya judul pengembangan yang ditampilkan. Istilah yang hanya terlihat di daftar Rio tidak ditambahkan.
+- Kinerja: data pengembangan 0,848 (terlalu optimistis, karena istilahnya berasal dari judul yang sama), data uji 0,729, label Rio 0,565. Pada label Rio, hanya 4 dari 16 judul positif yang terbaca positif.
+- Sidik jari kamus saat diuji (SHA-256): `b6cfda768ad356f76c8d16217ac7b3362b81687c66fea3be729983ed0f1a91db`. Jika sidik jarinya berubah, kinerja yang dilaporkan bukan lagi milik kamus itu.
+- Masalah: batas 0,60 dibuat untuk label acuan, dan model memenuhinya. Terhadap label manusia, model berada di bawah angka itu. Kamus tidak boleh diperbaiki lagi untuk mengejar nilai ini, karena data uji sudah dipakai dan label Rio sudah dilihat.
+- Berikutnya: ⛔ Ilham menyetujui model, lalu `--labeli`, `05_mingguan.py`, dan `06_statistik.py --periksa`.
 
 ### 2026-12-29, Tahap 5 (pemulihan, kappa, perbandingan model)
 - Dikerjakan: Ilham menutup semua tab dan mengonfirmasi Rio bekerja menurut urutan baris. Kedua lembar dipulihkan pukul 22.41. Aturan kappa dicatat di tabel Keputusan sebelum dihitung. 55 judul Rio di luar 400 sampel dilabeli agen Claude terpisah (netral 27, negatif 16, positif 10, buang 2, ragu 15). Lalu `--kappa` dan `--bandingkan` dijalankan. Data uji belum dipakai.
@@ -605,6 +617,6 @@ Entri terbaru di atas. Salin format ini:
 - [ ] Adakah format laporan, batas halaman, atau durasi presentasi dari dosen?
 - [ ] Apakah dosen punya kode analisis sentimen terpisah?
 - [ ] Adakah aturan dosen tentang mencantumkan penggunaan AI?
-- [ ] Siapa yang bisa menjadi pelabel kedua?
+- [x] Siapa yang bisa menjadi pelabel kedua? Rio Darmawanto, anggota kelompok 1
 - [x] Apakah dosen mengizinkan objeknya berubah menjadi nada pemberitaan media, termasuk perubahan judul? Ya (disampaikan Ilham, 20 Desember 2026)
 - [x] "Rupiah ambruk" tanpa penilaian lain dilabeli apa? Negatif untuk judul berita (keputusan Ilham, 20 Desember 2026, menggantikan netral)

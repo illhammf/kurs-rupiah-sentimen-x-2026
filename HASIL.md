@@ -10,7 +10,14 @@ Satu-satunya rujukan angka untuk laporan dan PPT.
 
 ## Ringkasan
 
-BELUM ADA. Diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah dipahami.
+**Hasil akhir: BELUM ADA.** Hubungan kurs dan sentimen belum dihitung. Ringkasan akhir diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah dipahami.
+
+**Sementara, per 30 Desember 2026:**
+
+- Data siap: 1.617 judul bersih dan perubahan kurs untuk 50 minggu. 7 minggu punya kurang dari 20 judul.
+- Label AI dan label manusia (Rio) sama pada 80 dari 100 judul, Cohen's kappa 0,675 (kuat).
+- Model terpilih adalah kamus sentimen. Pada 148 judul uji, akurasinya 0,784 dan macro-F1-nya 0,729, di atas batas kerja 0,60.
+- Terhadap label manusia, model yang sama lebih lemah: macro-F1 0,565 pada 72 judul. Model terutama sering melewatkan judul positif.
 
 ## 1. Data dan cleaning
 
@@ -28,8 +35,9 @@ BELUM ADA. Diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah di
 | Judul per minggu: median (minimum–maksimum) | 30,5 (9–93) | `hasil/tabel/judul_per_minggu.csv` |
 | Minggu dengan kurang dari 20 judul | 7: minggu 1, 7, 8, 11, 12, 33, 36 | `hasil/tabel/judul_per_minggu.csv` |
 | Minggu yang dianalisis (dari 50) | BELUM ADA. Semua 50 minggu punya judul dan kurs, jumlah akhirnya ditetapkan di Tahap 6 | |
-| Sampel label | 400 judul (8 per minggu), dilabeli Claude Code atas permintaan Ilham. 100 di antaranya untuk pelabel kedua manusia (2 per minggu) | `data/bersih/kunci_label.csv` |
-| Label 400 judul (sementara) | Netral 244, negatif 105, positif 47, buang 4. Ragu 36. Tidak netral 152 dari 396 (38,4%) tanpa yang dibuang | `data/bersih/label_ilham.xlsx`. Angka resminya dari `hasil/tabel/label_manual.csv` setelah `--bandingkan` |
+| Sampel label | 400 judul (8 per minggu), dilabeli Claude Code (AI) atas permintaan Ilham | `data/bersih/kunci_label.csv` |
+| Judul yang dilabeli manusia | 100 judul (2 per minggu), dilabeli Rio Darmawanto. 45 termasuk 400 sampel. 55 lainnya di luar sampel, dan label AI-nya dibuat agen terpisah khusus untuk kappa | `data/bersih/label_pelabel2.xlsx`, `data/bersih/label_tambahan_ai.xlsx` |
+| Label 400 judul | Netral 244, negatif 105, positif 47, buang 4. Ragu 36. Tidak netral 152 dari 396 (38,4%) tanpa yang dibuang | `hasil/tabel/label_manual.csv` |
 
 | Data kurs JISDOR | Nilai | Sumber |
 |---|---|---|
@@ -44,20 +52,59 @@ BELUM ADA. Diisi setelah Tahap 7, maksimal 5 kalimat dengan bahasa yang mudah di
 
 ## 2. Model sentimen
 
-| Model | Macro-F1 pengembangan | Sumber |
-|---|---|---|
-| Naive Bayes + TF-IDF | 0,322 | `hasil/tabel/model_pengembangan.csv` |
-| SVM + TF-IDF | 0,504 | `hasil/tabel/model_pengembangan.csv` |
-| Model siap pakai (w11wo/indonesian-roberta-base-sentiment-classifier) | 0,442 | `hasil/tabel/model_pengembangan.csv` |
-| Kamus sentimen (terpilih) | 0,627 (akurasi 0,726; F1 positif 0,520, netral 0,822, negatif 0,539) | `hasil/tabel/model_pengembangan.csv` |
-| Patokan: selalu kelas terbanyak | 0,254 (akurasi 0,617) | `hasil/tabel/model_pengembangan.csv` |
+**Pembagian data** (`hasil/tabel/label_manual.csv`). 4 dari 400 judul berlabel "buang" dikeluarkan.
 
-Dihitung pada 248 judul pengembangan. Data uji: 148 judul. 4 dari 400 judul berlabel buang dikeluarkan (`hasil/tabel/label_manual.csv`).
+| Bagian | Positif | Netral | Negatif | Jumlah |
+|---|---|---|---|---|
+| Pengembangan | 29 | 153 | 66 | 248 |
+| Uji | 18 | 91 | 39 | 148 |
 
-| Model terpilih pada data uji | Nilai | Sumber |
-|---|---|---|
-| Akurasi | BELUM ADA | |
-| Macro-F1 | BELUM ADA | |
+**Perbandingan model pada 248 judul pengembangan** (`hasil/tabel/model_pengembangan.csv`). Model dipilih dari macro-F1 tertinggi.
+
+| Model | Akurasi | Macro-F1 | F1 positif | F1 netral | F1 negatif |
+|---|---|---|---|---|---|
+| Naive Bayes + TF-IDF | 0,645 | 0,322 | 0,000 | 0,783 | 0,184 |
+| SVM + TF-IDF | 0,730 | 0,504 | 0,056 | 0,841 | 0,617 |
+| Model siap pakai (w11wo/indonesian-roberta-base-sentiment-classifier) | 0,653 | 0,442 | 0,270 | 0,782 | 0,273 |
+| **Kamus sentimen (terpilih)** | **0,887** | **0,848** | 0,778 | 0,928 | 0,838 |
+| Patokan: selalu kelas terbanyak | 0,617 | 0,254 | 0,000 | 0,763 | 0,000 |
+
+- Kamus berisi 582 istilah (`data/kamus/kamus_sentimen.csv`). 41 di antaranya ditambahkan pada 30 Desember dari 248 judul pengembangan ini.
+- **Angka 0,848 terlalu optimistis**, karena istilah tambahannya berasal dari judul yang sama. Kinerja yang dilaporkan sebagai kinerja model adalah hasil data uji di bawah.
+- Sebelum dilengkapi, macro-F1 kamus 0,627 dan akurasinya 0,726. Nilai itu sudah tertinggi di antara empat model, jadi pilihan modelnya tidak bergantung pada istilah tambahan (`model_pengembangan.csv` versi commit `ff74db2`).
+
+**Kinerja model terpilih pada 148 judul uji** (`hasil/tabel/model_uji.csv`). Data uji dipakai satu kali, 30 Desember 2026. Label acuannya buatan AI.
+
+| Ukuran | Nilai |
+|---|---|
+| Akurasi | 0,784 |
+| **Macro-F1** | **0,729**, memenuhi batas kerja 0,60 |
+| F1 positif | 0,645 |
+| F1 netral | 0,843 |
+| F1 negatif | 0,700 |
+
+Confusion matrix (`hasil/tabel/confusion_matrix.csv`). Baris adalah label acuan, kolom adalah tebakan model.
+
+| | Positif | Netral | Negatif | Terbaca benar |
+|---|---|---|---|---|
+| **Positif** | 10 | 5 | 3 | 10 dari 18 (55,6%) |
+| **Netral** | 3 | 78 | 10 | 78 dari 91 (85,7%) |
+| **Negatif** | 0 | 11 | 28 | 28 dari 39 (71,8%) |
+
+Kesalahan paling banyak terjadi antara netral dan negatif (21 dari 32 kesalahan). Tidak ada judul negatif yang terbaca positif.
+
+**Pemeriksaan model dengan label manusia** (`hasil/tabel/model_vs_pelabel2.csv`). Dihitung dari 72 judul Rio yang tidak termasuk data pengembangan. Hasil ini hanya dilaporkan, tidak dipakai untuk memilih atau mengubah model.
+
+| Ukuran | Nilai |
+|---|---|
+| Judul yang sama | 46 dari 72 (akurasi 0,639) |
+| Macro-F1 | 0,565 |
+| F1 positif / netral / negatif | 0,320 / 0,729 / 0,647 |
+| Cohen's kappa | 0,372, cukup |
+
+Artinya, kinerja 0,729 berlaku terhadap label buatan AI. Terhadap penilaian manusia, model lebih lemah dan berada di bawah 0,60, terutama untuk judul positif. Laporan perlu menampilkan kedua angka ini.
+
+**Kesepakatan label AI dan label manusia**
 
 | Kesepakatan label AI dan Rio (manusia) | Judul | Sama | Cohen's kappa | Sumber |
 |---|---|---|---|---|
@@ -124,22 +171,28 @@ BELUM ADA. Bandingkan hasil utama dengan hasil tanpa minggu bermasalah.
 
 | Grafik | File | Pesan utama | Dipakai di slide |
 |---|---|---|---|
-| Alur cleaning | BELUM ADA | | 5 |
-| Confusion matrix | BELUM ADA | | 6 |
+| Alur cleaning | `hasil/grafik/alur_cleaning.png` | Dari 2.180 judul mentah tersisa 1.617 judul bersih. Pengurangan terbesar karena di luar topik (534) | 5 |
+| Judul per minggu | `hasil/grafik/judul_per_minggu.png` | 43 dari 50 minggu punya minimal 20 judul | 4 atau 5 |
+| Kurs mingguan | `hasil/grafik/kurs_mingguan.png` | Kurs akhir minggu naik dari Rp16.834 (minggu 1) menjadi Rp18.423 (minggu 50), artinya rupiah melemah | 4 |
+| Confusion matrix | `hasil/grafik/confusion_matrix.png` | Model membaca judul netral paling baik dan judul positif paling lemah | 6 |
 | Tren kurs dan skor sentimen | BELUM ADA | | 7 |
 | Komposisi tiga sentimen | BELUM ADA | | 7 |
 | Scatter plot dan garis regresi | BELUM ADA | | 8 dan 9 |
-| Word cloud | BELUM ADA | | Cadangan |
+| Word cloud | `hasil/grafik/word_cloud.png` | Kata yang sering muncul di 1.617 judul bersih, hanya untuk gambaran | Cadangan |
 
 ## 10. Kesimpulan dan keterbatasan
 
 **Kesimpulan:** BELUM ADA.
 
-**Keterbatasan yang sudah diketahui dari rancangan:**
+**Keterbatasan yang sudah diketahui:**
 - n = 50 minggu hanya cukup untuk mendeteksi hubungan sedang (|r| sekitar 0,4).
 - Datanya hanya dari satu media, jadi tidak mewakili seluruh pemberitaan atau pendapat masyarakat.
 - Yang dinilai hanya berita bertag rupiah, dan hanya judulnya, bukan isi beritanya.
 - Kata keras seperti "ambruk" cenderung muncul saat kurs turun tajam. Jadi sebagian sentimen terkait langsung dengan perubahan kurs.
-- Jumlah judul per minggu sedikit, jadi persentasenya mudah berubah.
-- Model sentimen bisa salah membaca judul.
+- Jumlah judul per minggu sedikit (median 30,5, dan 7 minggu di bawah 20), jadi persentasenya mudah berubah.
+- Model sentimen bisa salah membaca judul. Pada data uji, 32 dari 148 judul salah terbaca.
+- Label utama dan kamus sama-sama disusun AI (Claude), jadi kecocokan keduanya bisa lebih tinggi daripada kecocokan dengan manusia. Terhadap label manusia, macro-F1 model 0,565, bukan 0,729.
+- Judul positif paling sering terlewat. Akibatnya, skor sentimen bisa lebih rendah daripada penilaian manusia.
+- Lebih dari separuh judul sampel netral (244 dari 396), jadi perbedaan skor sentimen antarminggu bisa kecil.
 - Peristiwa ekonomi lain dapat memengaruhi keduanya.
+- JISDOR dihitung dari transaksi 09.00–15.00 WIB dan terbit pukul 15.15 WIB, jadi berita pagi bisa membahas pergerakan hari sebelumnya.

@@ -1,0 +1,11 @@
+﻿ukuran,nilai
+model,Kamus
+jumlah_judul,72
+jumlah_sama,46
+akurasi,0.6388888888888888
+macro_f1,0.5654901960784313
+f1_positif,0.32
+f1_netral,0.7294117647058823
+f1_negatif,0.6470588235294118
+kappa,0.3716012084592145
+tafsir,cukup

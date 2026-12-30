@@ -53,15 +53,19 @@ alhamdulillah,positif,kelegaan dan syukur,1,kata
 asik,positif,kelegaan dan syukur,1,kata
 asyik,positif,kelegaan dan syukur,1,kata
 bahagia,positif,kelegaan dan syukur,1,kata
+berpesta,positif,kelegaan dan syukur,1,kata
 bersyukur,positif,kelegaan dan syukur,1,kata
 gembira,positif,kelegaan dan syukur,1,kata
 happy,positif,kelegaan dan syukur,1,kata
 hore,positif,kelegaan dan syukur,1,kata
 lega,positif,kelegaan dan syukur,1,kata
+pesta,positif,kelegaan dan syukur,1,kata
 senang,positif,kelegaan dan syukur,1,kata
 seneng,positif,kelegaan dan syukur,1,kata
+senyum,positif,kelegaan dan syukur,1,kata
 syukur,positif,kelegaan dan syukur,1,kata
 syukurlah,positif,kelegaan dan syukur,1,kata
+ampuh,positif,manfaat,1,kata
 berkah,positif,manfaat,1,kata
 harga turun,positif,manfaat,1,frasa
 jadi murah,positif,manfaat,1,frasa
@@ -72,6 +76,7 @@ angin segar,positif,optimisme,1,frasa
 bangkit,positif,optimisme,1,kata
 berita baik,positif,optimisme,1,frasa
 cerah,positif,optimisme,1,kata
+direspons positif,positif,optimisme,1,frasa
 ga perlu panik,positif,optimisme,1,frasa
 gak perlu khawatir,positif,optimisme,1,frasa
 gak perlu panik,positif,optimisme,1,frasa
@@ -105,17 +110,21 @@ gagah,positif,penilaian kondisi baik,1,kata
 kinclong,positif,penilaian kondisi baik,1,kata
 kokoh,positif,penilaian kondisi baik,1,kata
 kondusif,positif,penilaian kondisi baik,1,kata
+kuat lagi,positif,penilaian kondisi baik,1,frasa
 makin baik,positif,penilaian kondisi baik,1,frasa
 masih aman,positif,penilaian kondisi baik,1,frasa
 membaik,positif,penilaian kondisi baik,1,kata
+menang,positif,penilaian kondisi baik,1,kata
 moncer,positif,penilaian kondisi baik,1,kata
 pemulihan,positif,penilaian kondisi baik,1,kata
 perkasa,positif,penilaian kondisi baik,1,kata
 pulih,positif,penilaian kondisi baik,1,kata
+rupiah aman,positif,penilaian kondisi baik,1,frasa
 rupiah perkasa,positif,penilaian kondisi baik,1,frasa
 semakin baik,positif,penilaian kondisi baik,1,frasa
 solid,positif,penilaian kondisi baik,1,kata
 tahan banting,positif,penilaian kondisi baik,1,frasa
+tak seburuk,positif,penilaian kondisi baik,1,frasa
 tangguh,positif,penilaian kondisi baik,1,kata
 terkendali,positif,penilaian kondisi baik,1,kata
 tetap aman,positif,penilaian kondisi baik,1,frasa
@@ -131,9 +140,11 @@ dolar anjlok,netral,arah kurs (bukan sentimen),0,frasa
 dolar as ambruk,netral,arah kurs (bukan sentimen),0,frasa
 dolar as anjlok,netral,arah kurs (bukan sentimen),0,frasa
 dolar as jeblok,netral,arah kurs (bukan sentimen),0,frasa
+dolar as loyo,netral,arah kurs (bukan sentimen),0,frasa
 dolar as melemah,netral,arah kurs (bukan sentimen),0,frasa
 dolar as menguat,netral,arah kurs (bukan sentimen),0,frasa
 dolar as naik,netral,arah kurs (bukan sentimen),0,frasa
+dolar as terpuruk,netral,arah kurs (bukan sentimen),0,frasa
 dolar as turun,netral,arah kurs (bukan sentimen),0,frasa
 dolar jeblok,netral,arah kurs (bukan sentimen),0,frasa
 dolar melemah,netral,arah kurs (bukan sentimen),0,frasa
@@ -173,6 +184,7 @@ tembus,netral,arah kurs (bukan sentimen),0,kata
 terapresiasi,netral,arah kurs (bukan sentimen),0,kata
 terdepresiasi,netral,arah kurs (bukan sentimen),0,kata
 turun,netral,arah kurs (bukan sentimen),0,kata
+yen perkasa,netral,arah kurs (bukan sentimen),0,frasa
 bank indonesia,netral,informasi pasar,0,frasa
 basis poin,netral,informasi pasar,0,frasa
 bi rate,netral,informasi pasar,0,frasa
@@ -180,6 +192,7 @@ cadangan devisa,netral,informasi pasar,0,frasa
 data inflasi,netral,informasi pasar,0,frasa
 dibuka,netral,informasi pasar,0,kata
 ditutup,netral,informasi pasar,0,kata
+ihsg anjlok,netral,informasi pasar,0,frasa
 intervensi,netral,informasi pasar,0,kata
 kurs,netral,informasi pasar,0,kata
 kurs beli,netral,informasi pasar,0,frasa
@@ -187,6 +200,7 @@ kurs hari ini,netral,informasi pasar,0,frasa
 kurs jisdor,netral,informasi pasar,0,frasa
 kurs jual,netral,informasi pasar,0,frasa
 kurs tengah,netral,informasi pasar,0,frasa
+minyak ambruk,netral,informasi pasar,0,frasa
 neraca dagang,netral,informasi pasar,0,frasa
 nilai tukar,netral,informasi pasar,0,frasa
 pasar spot,netral,informasi pasar,0,frasa
@@ -252,8 +266,10 @@ hutang membengkak,negatif,dampak ekonomi buruk,-1,frasa
 inflasi meroket,negatif,dampak ekonomi buruk,-1,frasa
 investor kabur,negatif,dampak ekonomi buruk,-1,frasa
 kayak 98,negatif,dampak ekonomi buruk,-1,frasa
+kena dampak,negatif,dampak ekonomi buruk,-1,frasa
 kerugian,negatif,dampak ekonomi buruk,-1,kata
 kolaps,negatif,dampak ekonomi buruk,-1,kata
+korban,negatif,dampak ekonomi buruk,-1,kata
 krisis,negatif,dampak ekonomi buruk,-1,kata
 krismon,negatif,dampak ekonomi buruk,-1,kata
 meroket,negatif,dampak ekonomi buruk,-1,kata
@@ -281,10 +297,17 @@ utang numpuk,negatif,dampak ekonomi buruk,-1,frasa
 😱,negatif,emoji,-1,emoji
 🤬,negatif,emoji,-1,emoji
 🤮,negatif,emoji,-1,emoji
+ambles,negatif,kejatuhan kurs bernada keras,-2,kata
 ambruk,negatif,kejatuhan kurs bernada keras,-2,kata
 ambyar,negatif,kejatuhan kurs bernada keras,-2,kata
 anjlok,negatif,kejatuhan kurs bernada keras,-2,kata
+anjloknya,negatif,kejatuhan kurs bernada keras,-2,kata
 babak belur,negatif,kejatuhan kurs bernada keras,-2,frasa
+berdarah darah,negatif,kejatuhan kurs bernada keras,-2,frasa
+digilas,negatif,kejatuhan kurs bernada keras,-2,kata
+dolar as kian perkasa,negatif,kejatuhan kurs bernada keras,-2,frasa
+dolar as perkasa,negatif,kejatuhan kurs bernada keras,-2,frasa
+dolar menggila,negatif,kejatuhan kurs bernada keras,-2,frasa
 ga ada harganya,negatif,kejatuhan kurs bernada keras,-2,frasa
 gak ada harganya,negatif,kejatuhan kurs bernada keras,-2,frasa
 hancur,negatif,kejatuhan kurs bernada keras,-2,kata
@@ -292,22 +315,33 @@ hancur lebur,negatif,kejatuhan kurs bernada keras,-2,frasa
 jadi sampah,negatif,kejatuhan kurs bernada keras,-2,frasa
 jatuh bebas,negatif,kejatuhan kurs bernada keras,-2,frasa
 jeblok,negatif,kejatuhan kurs bernada keras,-2,kata
+kalah dari,negatif,kejatuhan kurs bernada keras,-2,frasa
 kayak kertas,negatif,kejatuhan kurs bernada keras,-2,frasa
+kebakaran,negatif,kejatuhan kurs bernada keras,-2,kata
+kebakaran hebat,negatif,kejatuhan kurs bernada keras,-2,frasa
 keok,negatif,kejatuhan kurs bernada keras,-2,kata
 lemes,negatif,kejatuhan kurs bernada keras,-2,kata
 lesu,negatif,kejatuhan kurs bernada keras,-2,kata
 longsor,negatif,kejatuhan kurs bernada keras,-2,kata
 loyo,negatif,kejatuhan kurs bernada keras,-2,kata
+makin jatuh,negatif,kejatuhan kurs bernada keras,-2,frasa
 nyungsep,negatif,kejatuhan kurs bernada keras,-2,kata
 remuk,negatif,kejatuhan kurs bernada keras,-2,kata
 rontok,negatif,kejatuhan kurs bernada keras,-2,kata
+rupiah jatuh,negatif,kejatuhan kurs bernada keras,-2,frasa
+tak berdaya,negatif,kejatuhan kurs bernada keras,-2,frasa
 tak berharga,negatif,kejatuhan kurs bernada keras,-2,frasa
+takluk,negatif,kejatuhan kurs bernada keras,-2,kata
+terendah,negatif,kejatuhan kurs bernada keras,-2,kata
 terjun bebas,negatif,kejatuhan kurs bernada keras,-2,frasa
 terjun payung,negatif,kejatuhan kurs bernada keras,-2,frasa
+terlemah,negatif,kejatuhan kurs bernada keras,-2,kata
 terpuruk,negatif,kejatuhan kurs bernada keras,-2,kata
 tidak berdaya,negatif,kejatuhan kurs bernada keras,-2,frasa
 tumbang,negatif,kejatuhan kurs bernada keras,-2,kata
+ancam,negatif,kekhawatiran,-1,kata
 ancaman,negatif,kekhawatiran,-1,kata
+badai,negatif,kekhawatiran,-1,kata
 bahaya,negatif,kekhawatiran,-1,kata
 berbahaya,negatif,kekhawatiran,-1,kata
 bikin takut,negatif,kekhawatiran,-1,frasa
@@ -317,6 +351,8 @@ degdegan,negatif,kekhawatiran,-1,kata
 gak ada harapan,negatif,kekhawatiran,-1,frasa
 gelap,negatif,kekhawatiran,-1,kata
 gelisah,negatif,kekhawatiran,-1,kata
+gemetar,negatif,kekhawatiran,-1,kata
+genting,negatif,kekhawatiran,-1,kata
 gimana nasib,negatif,kekhawatiran,-1,frasa
 khawatir,negatif,kekhawatiran,-1,kata
 kuatir,negatif,kekhawatiran,-1,kata
@@ -325,6 +361,7 @@ mau jadi apa,negatif,kekhawatiran,-1,frasa
 mengkhawatirkan,negatif,kekhawatiran,-1,kata
 ngeri,negatif,kekhawatiran,-1,kata
 panik,negatif,kekhawatiran,-1,kata
+pekan berat,negatif,kekhawatiran,-1,frasa
 pesimis,negatif,kekhawatiran,-1,kata
 putus asa,negatif,kekhawatiran,-1,frasa
 resah,negatif,kekhawatiran,-1,kata
@@ -334,6 +371,7 @@ serem,negatif,kekhawatiran,-1,kata
 suram,negatif,kekhawatiran,-1,kata
 takut,negatif,kekhawatiran,-1,kata
 terancam,negatif,kekhawatiran,-1,kata
+terjebak,negatif,kekhawatiran,-1,kata
 tidak ada harapan,negatif,kekhawatiran,-1,frasa
 was was,negatif,kekhawatiran,-1,frasa
 waspada,negatif,kekhawatiran,-1,kata
@@ -426,6 +464,8 @@ amburadul,negatif,kritik,-2,kata
 ampas,negatif,kritik,-2,kata
 bego,negatif,kritik,-2,kata
 berantakan,negatif,kritik,-2,kata
+biang kerok,negatif,kritik,-2,frasa
+biang keroknya,negatif,kritik,-2,frasa
 bobrok,negatif,kritik,-2,kata
 bodoh,negatif,kritik,-2,kata
 bohong,negatif,kritik,-2,kata
@@ -461,6 +501,7 @@ rakyat jadi korban,negatif,kritik,-2,frasa
 rusak,negatif,kritik,-2,kata
 salah kebijakan,negatif,kritik,-2,frasa
 salah urus,negatif,kritik,-2,frasa
+terburuk,negatif,kritik,-2,kata
 tidak becus,negatif,kritik,-2,frasa
 tidak kompeten,negatif,kritik,-2,frasa
 tidak peka,negatif,kritik,-2,frasa

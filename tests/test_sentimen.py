@@ -365,6 +365,33 @@ class TesLabeliSemua(Dasar):
         self.assertFalse((self.bersih / "judul_sentimen.csv").exists())
 
 
+class TesCekPelabel2(Dasar):
+    def test_hanya_judul_yang_tidak_dipakai_menyusun_model(self):
+        # Pelabel kedua: 60 judul sampel (sebagian pengembangan, sebagian uji) dan 10 judul di luar sampel, satu berlabel buang
+        buat_data(self.bersih, UMUM)
+        self.jalankan("--bandingkan")
+        sampel = pd.read_excel(self.bersih / "label_ilham.xlsx", dtype=str, keep_default_na=False).head(60)
+        luar = pd.DataFrame({"no": [str(n) for n in range(401, 411)], "judul": ["Rupiah ambruk"] * 5 + ["Rupiah naik"] * 5,
+                             "label": ["negatif"] * 5 + ["netral"] * 4 + ["buang"], "ragu": ""})
+        manusia = pd.concat([sampel.assign(label=["positif", "netral", "negatif"] * 20), luar], ignore_index=True)
+        manusia.to_excel(self.bersih / "label_pelabel2.xlsx", index=False)
+        self.assertEqual(self.jalankan("--cek-pelabel2"), 1)       # model belum diuji
+        self.assertFalse((self.tabel / "model_vs_pelabel2.csv").exists())
+        self.jalankan("--uji")
+        self.assertEqual(self.jalankan("--cek-pelabel2"), 0)
+
+        bagian = pd.read_csv(self.bersih / "pembagian_label.csv", dtype=str, encoding="utf-8-sig")
+        latih = bagian[bagian["bagian"] == "pengembangan"]
+        harapan = manusia[~manusia["no"].isin(latih["no"]) & (manusia["label"] != "buang")]
+        self.assertTrue(9 < len(harapan) < 69)                     # memang ada judul pengembangan yang dibuang
+        model = self.baca("model_uji.csv").set_index("ukuran")["nilai"]["model"]
+        sama = sum(a == t for a, t in zip(harapan["label"], sentimen.tebak(model, latih, harapan["judul"])))
+        hasil = self.baca("model_vs_pelabel2.csv").set_index("ukuran")["nilai"]
+        self.assertEqual((hasil["model"], int(hasil["jumlah_judul"]), int(hasil["jumlah_sama"])), (model, len(harapan), sama))
+        self.assertAlmostEqual(float(hasil["akurasi"]), sama / len(harapan), places=6)
+        self.assertIn("kappa", hasil)
+
+
 class TesTeks(unittest.TestCase):
     def test_angka_kurs_disamarkan(self):
         # Angka kurs menunjukkan waktu dan nilai X. Model tidak boleh menebak sentimen dari sana

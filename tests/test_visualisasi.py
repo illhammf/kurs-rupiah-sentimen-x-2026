@@ -366,6 +366,12 @@ class TesConfusionMatrix(unittest.TestCase):
             for j, kolom in enumerate(matriks.columns):
                 self.assertEqual(sel[(j, i)], str(matriks.loc[baris, kolom]))
 
+    def test_label_pembanding_disebut_buatan_ai(self):
+        # Label pembandingnya dibuat AI, jadi grafiknya tidak boleh memberi kesan dilabeli manusia
+        tulisan = " ".join([self.ax.get_ylabel(), *(t.get_text() for t in self.fig.texts)])
+        self.assertIn("AI", tulisan)
+        self.assertNotIn("manual", tulisan)
+
     def test_nama_sumbu_dari_file(self):
         self.assertEqual([t.get_text() for t in self.ax.get_xticklabels()], ["positif", "netral", "negatif"])
         self.assertEqual([t.get_text() for t in self.ax.get_yticklabels()], ["positif", "netral", "negatif"])

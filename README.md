@@ -4,7 +4,7 @@ Proyek UAS mata kuliah Statistika
 **Penyusun (Kelompok 1):** Ilham Firmansyah (Teknik Informatika semester 5) dan Rio Darmawanto
 **Bidang profesi:** Data Analyst bidang ekonomi
 
-> **Status per 29 Desember 2026:** data berita dan data kurs sudah terkumpul dan bersih. 400 judul sampel sudah diberi label sentimen. Kappa sudah dihitung dan empat model sudah dibandingkan. **Pengujian akhir model, korelasi, dan regresi belum dijalankan.** Angka yang belum ada ditulis `BELUM ADA` sampai skripnya dijalankan. Satu-satunya rujukan angka adalah [HASIL.md](HASIL.md).
+> **Status per 30 Desember 2026:** data berita dan data kurs sudah terkumpul dan bersih. Model sentimen sudah dipilih dan diuji. **Sentimen semua judul, korelasi, dan regresi belum dihitung.** Angka yang belum ada ditulis `BELUM ADA` sampai skripnya dijalankan. Satu-satunya rujukan angka adalah [HASIL.md](HASIL.md).
 
 ---
 
@@ -45,9 +45,10 @@ Proyek ini menguji satu pertanyaan: **apakah besar perubahan kurs rupiah terhada
 | Minggu | 50 (43 minggu dengan minimal 20 judul, 7 minggu diberi tanda) | [judul_per_minggu.csv](hasil/tabel/judul_per_minggu.csv) |
 | Hari kurs JISDOR | 236 hari (29 Desember 2025 sampai 18 Desember 2026) | `data/kurs/jisdor.csv` |
 | Judul sampel yang sudah dilabeli | 400 | `data/bersih/label_ilham.xlsx` |
-| Tes otomatis | 141 tes, semuanya lulus | folder [tests/](tests/) |
+| Tes otomatis | 143 tes, semuanya lulus | folder [tests/](tests/) |
 | Kesepakatan label AI dan manusia | Cohen's kappa 0,675 (kuat), 100 judul | [kappa.csv](hasil/tabel/kappa.csv) |
-| Model terpilih sementara | Kamus, macro-F1 0,627 pada data pengembangan. Belum diuji | [model_pengembangan.csv](hasil/tabel/model_pengembangan.csv) |
+| Model terpilih | Kamus sentimen. Pada 148 judul uji: akurasi 0,784, macro-F1 0,729 | [model_uji.csv](hasil/tabel/model_uji.csv) |
+| Model terpilih terhadap label manusia | Macro-F1 0,565 pada 72 judul | [model_vs_pelabel2.csv](hasil/tabel/model_vs_pelabel2.csv) |
 | Korelasi kurs dan sentimen | BELUM ADA | |
 | Regresi | BELUM ADA | |
 
@@ -64,10 +65,10 @@ Angka ditulis dengan format Indonesia: titik untuk ribuan (1.617) dan koma untuk
 | 2 | Data kurs JISDOR | ✅ Selesai. 50 minggu, tidak ada yang kosong |
 | 3 | Pengambilan penuh berita CNBC Indonesia | ✅ Selesai. 217 halaman, tidak ada pengambilan data lagi |
 | 4 | Cleaning | ✅ Selesai. Data bersih disetujui Ilham pada 29 Desember 2026 |
-| 5 | Sentimen | ⏳ Berjalan. Kappa dan perbandingan model selesai, menunggu persetujuan model sebelum diuji |
+| 5 | Sentimen | ⏳ Berjalan. Model sudah diuji, menunggu persetujuan sebelum semua judul dilabeli |
 | 6 | Data mingguan (X dan Y) | ⬜ Skrip siap dan teruji, belum dijalankan pada data asli |
 | 7 | Analisis statistik | ⬜ Skrip siap dan teruji, belum dijalankan pada data asli |
-| 8 | Visualisasi | ⏳ Sebagian. Skrip siap dan teruji, 4 dari 8 grafik sudah dibuat dari data asli. 4 sisanya menunggu Tahap 5 sampai 7 |
+| 8 | Visualisasi | ⏳ Sebagian. Skrip siap dan teruji, 5 dari 8 grafik sudah dibuat dari data asli. 3 sisanya menunggu Tahap 5 sampai 7 |
 | 9 | Laporan | ⬜ Belum |
 | 10 | Presentasi | ⬜ Belum |
 
@@ -78,7 +79,7 @@ Tanda ⛔ berarti pekerjaan berhenti dan menunggu persetujuan Ilham.
 1. ✅ Rio Darmawanto melabeli 100 judul tanpa melihat label AI.
 2. ✅ `04_sentimen.py --kappa`: kappa 0,675.
 3. ✅ `04_sentimen.py --bandingkan`: membandingkan empat model pada data pengembangan.
-4. `04_sentimen.py --uji`: menguji model terpilih satu kali pada data uji. Jika macro-F1 di bawah 0,60, pekerjaan berhenti untuk didiskusikan.
+4. ✅ `04_sentimen.py --uji`: model terpilih diuji satu kali pada data uji. Macro-F1 0,729, di atas batas 0,60.
 5. ⛔ Model disetujui Ilham, lalu `04_sentimen.py --labeli` memberi label pada 1.617 judul.
 6. `05_mingguan.py`: menghitung skor sentimen per minggu dan menggabungkannya dengan perubahan kurs.
 7. `06_statistik.py --periksa`, lalu ⛔ Ilham menilai scatter plot (pola linear atau tidak, ada pencilan berpengaruh atau tidak), lalu `06_statistik.py --uji`.
@@ -228,10 +229,10 @@ flowchart TD
 | 2 | [02_kurs_mingguan.py](src/02_kurs_mingguan.py) | `Informasi Kurs Jisdor.xlsx` | `data/kurs/jisdor.csv`, [kurs_mingguan.csv](hasil/tabel/kurs_mingguan.csv) | Selesai |
 | 3 | [02_cleaning.py](src/02_cleaning.py) | `data/mentah/cnbc/` | `judul_bersih.csv`, `judul_dibuang.csv`, [alur_cleaning.csv](hasil/tabel/alur_cleaning.csv), [judul_per_minggu.csv](hasil/tabel/judul_per_minggu.csv) | Selesai |
 | 4 | [03_lembar_label.py](src/03_lembar_label.py) | `judul_bersih.csv` | `label_ilham.xlsx`, `label_pelabel2.xlsx`, `kunci_label.csv` | Selesai |
-| 5 | [04_sentimen.py](src/04_sentimen.py) | Lembar label, kamus, model siap pakai | `kappa.csv`, `label_manual.csv`, `pembagian_label.csv`, `model_pengembangan.csv`, `model_uji.csv`, `confusion_matrix.csv`, `judul_sentimen.csv` | Kappa dan perbandingan model selesai, pengujian menunggu persetujuan |
+| 5 | [04_sentimen.py](src/04_sentimen.py) | Lembar label, kamus, model siap pakai | `kappa.csv`, `label_manual.csv`, `pembagian_label.csv`, `model_pengembangan.csv`, `model_uji.csv`, `confusion_matrix.csv`, `model_vs_pelabel2.csv`, `judul_sentimen.csv` | Pengujian model selesai, pelabelan semua judul menunggu persetujuan |
 | 6 | [05_mingguan.py](src/05_mingguan.py) | `judul_sentimen.csv`, `kurs_mingguan.csv` | `data/bersih/data_mingguan.csv` | Siap, belum dijalankan |
 | 7 | [06_statistik.py](src/06_statistik.py) | `data_mingguan.csv` | `deskriptif.csv`, `uji_normalitas.csv`, `minggu_berpengaruh.csv`, `keputusan_metode.csv`, `korelasi.csv`, `regresi.csv`, `korelasi_pelengkap.csv`, `uji_kepekaan.csv` | Siap, belum dijalankan |
-| 8 | [07_visualisasi.py](src/07_visualisasi.py) | Tabel di `hasil/tabel/`, `judul_bersih.csv`, `data_mingguan.csv` | 8 grafik PNG 300 dpi di [hasil/grafik/](hasil/grafik/) | Selesai untuk 4 grafik. 4 lainnya dibuat otomatis setelah Tahap 5 sampai 7 |
+| 8 | [07_visualisasi.py](src/07_visualisasi.py) | Tabel di `hasil/tabel/`, `judul_bersih.csv`, `data_mingguan.csv` | 8 grafik PNG 300 dpi di [hasil/grafik/](hasil/grafik/) | Selesai untuk 5 grafik. 3 lainnya dibuat setelah Tahap 5 sampai 7 |
 | Cadangan | [05_harian.py](src/05_harian.py), `06_statistik.py --harian` | | | **Tidak dipakai**, lihat [6.8](#68-analisis-harian-cadangan-tidak-dipakai) |
 
 Notebook [analisis_kurs_sentimen_2026.ipynb](notebook/analisis_kurs_sentimen_2026.ipynb) menampilkan alur yang sama secara berurutan: persiapan, pengambilan data, data mentah, cleaning, word cloud, kurs (X), sentimen (Y), uji statistik, lalu kesimpulan. Notebook dosen, `Crawling data dan Sentimen Analysis.ipynb`, disimpan sebagai referensi dan tidak diubah.
@@ -335,7 +336,7 @@ Cohen's kappa dihitung dua kali: dengan keempat label, dan tanpa judul berlabel 
 
 ### 6.5 Pemilihan model sentimen
 
-Label manual hanya ada untuk 400 judul. Untuk melabeli seluruh 1.617 judul dibutuhkan model, dan model itu dipilih dengan cara yang adil:
+Label sampel hanya ada untuk 400 judul. Untuk melabeli seluruh 1.617 judul dibutuhkan model, dan model itu dipilih dengan cara yang adil:
 
 1. **Judul berlabel "buang" dikeluarkan** dan jumlahnya dilaporkan.
 2. **Sisanya dibagi** menjadi data pengembangan dan data uji dengan perbandingan 250 : 150, dengan stratifikasi label, sehingga komposisi label di kedua bagian sama.
@@ -346,13 +347,15 @@ Label manual hanya ada untuk 400 judul. Untuk melabeli seluruh 1.617 judul dibut
 | Naive Bayes + TF-IDF | Belajar dari data pengembangan. Angka kurs di judul disamarkan supaya model menilai kata, bukan menebak waktu dari level kurs |
 | SVM + TF-IDF | Sama dengan Naive Bayes, tetapi dengan pengklasifikasi SVM |
 | IndoRoBERTa siap pakai | `w11wo/indonesian-roberta-base-sentiment-classifier`, lisensi MIT, labelnya positif, netral, dan negatif. Dipatok pada revisi `ac452dc` dan dijalankan dari komputer sendiri. Model ini tidak belajar dari data proyek |
-| Kamus sentimen | `data/kamus/kamus_sentimen.csv`, 541 istilah. Perannya sebagai pembanding dan alat penjelasan, bukan pengganti label manusia |
+| Kamus sentimen | `data/kamus/kamus_sentimen.csv`, 582 istilah. Judul dinilai dari jumlah bobot istilah yang ditemukan. Ini model yang terpilih |
 | Patokan: selalu kelas terbanyak | Model yang berguna harus lebih baik daripada ini |
 
 4. **Model dipilih berdasarkan macro-F1 tertinggi** pada data pengembangan. Untuk Naive Bayes dan SVM dipakai 5-fold stratified cross-validation, jadi setiap judul ditebak oleh model yang belum pernah melihatnya.
 5. **Data uji dipakai satu kali saja** untuk melaporkan akurasi, macro-F1, dan confusion matrix model terpilih. Skrip menolak menjalankan `--uji` untuk kedua kalinya.
 6. **Jika macro-F1 uji di bawah 0,60, pekerjaan berhenti untuk didiskusikan.** Angka 0,60 adalah batas kerja proyek ini, bukan standar baku.
-7. Setelah disetujui, model terpilih memberi label pada semua judul, termasuk yang sudah dilabeli manual, supaya semua judul diukur dengan cara yang sama.
+7. Setelah disetujui, model terpilih memberi label pada semua judul, termasuk 400 judul sampel, supaya semua judul diukur dengan cara yang sama.
+
+Setelah diuji, model terpilih juga dicocokkan dengan label Rio (`--cek-pelabel2`), pada judul yang tidak termasuk data pengembangan. Hasilnya hanya dilaporkan, tidak dipakai untuk memilih atau mengubah model.
 
 **Cara kerja kamus:**
 
@@ -367,9 +370,9 @@ Komposisi kamus:
 
 | Kelas | negatif | netral | positif | ambigu | penguat | negasi |
 |---|---|---|---|---|---|---|
-| Istilah | 223 | 125 | 120 | 44 | 15 | 14 |
+| Istilah | 250 | 130 | 129 | 44 | 15 | 14 |
 
-Istilah kamus hanya boleh ditambah dari data pengembangan, tidak dari data uji. Sebelum model dibandingkan, kamus tidak ditambah sama sekali.
+Istilah kamus hanya boleh ditambah dari data pengembangan, tidak dari data uji. Pada perbandingan pertama kamus belum ditambah (541 istilah) dan sudah terpilih dengan macro-F1 0,627. Setelah itu 41 istilah dari judul pengembangan ditambahkan, lalu model diuji. Sejak data uji dipakai, kamus tidak boleh diubah lagi.
 
 ### 6.6 Variabel Y dan data mingguan
 
@@ -487,7 +490,7 @@ Sumber: [hasil/tabel/judul_per_minggu.csv](hasil/tabel/judul_per_minggu.csv).
 
 Sumber: [hasil/tabel/kurs_mingguan.csv](hasil/tabel/kurs_mingguan.csv). Statistik deskriptif X dihitung di Tahap 7.
 
-### 7.5 Label 400 judul sampel
+### 7.5 Label sampel dan kinerja model
 
 Dilabeli Claude Code atas permintaan Ilham, lihat [6.4](#64-pelabelan-sentimen).
 
@@ -497,7 +500,19 @@ Dilabeli Claude Code atas permintaan Ilham, lihat [6.4](#64-pelabelan-sentimen).
 
 - 36 judul ditandai ragu.
 - Judul yang tidak netral: 152 dari 396 (38,4%), tanpa menghitung judul yang dibuang.
-- Kelas positif paling sedikit, jadi F1 kelas positif kemungkinan paling mudah berubah.
+- Kelas positif paling sedikit, jadi F1 kelas positif paling mudah berubah.
+
+**Kesepakatan label AI dan manusia:** Cohen's kappa 0,675 (kuat), 80 dari 100 judul sama ([kappa.csv](hasil/tabel/kappa.csv)).
+
+**Kinerja model terpilih (kamus sentimen):**
+
+| Dinilai terhadap | Judul | Akurasi | Macro-F1 | F1 positif | F1 netral | F1 negatif |
+|---|---|---|---|---|---|---|
+| Label AI, data pengembangan (terlalu optimistis) | 248 | 0,887 | 0,848 | 0,778 | 0,928 | 0,838 |
+| **Label AI, data uji** | 148 | 0,784 | **0,729** | 0,645 | 0,843 | 0,700 |
+| Label manusia (Rio), di luar data pengembangan | 72 | 0,639 | 0,565 | 0,320 | 0,729 | 0,647 |
+
+Nilai pada data pengembangan terlalu optimistis karena 41 istilah kamus berasal dari judul yang sama. Terhadap label manusia, model lebih lemah, terutama untuk judul positif. Perbandingan dengan tiga model lain ada di [HASIL.md](HASIL.md) bagian 2.
 
 ### 7.6 Grafik yang sudah dibuat
 
@@ -512,7 +527,7 @@ Dilabeli Claude Code atas permintaan Ilham, lihat [6.4](#64-pelabelan-sentimen).
 | `tren_kurs_sentimen.png` | Perubahan kurs (panel atas) dan skor sentimen (panel bawah) per minggu | `data_mingguan.csv` | BELUM ADA |
 | `komposisi_sentimen.png` | Persentase positif, netral, dan negatif per minggu | `data_mingguan.csv` | BELUM ADA |
 | `scatter_kurs_sentimen.png` | X terhadap Y, minggu bertanda digambar segitiga | `data_mingguan.csv`, `regresi.csv`, `korelasi.csv`, `minggu_berpengaruh.csv` | BELUM ADA |
-| `confusion_matrix.png` | Kinerja model terpilih pada data uji | `confusion_matrix.csv`, `model_uji.csv` | BELUM ADA |
+| [confusion_matrix.png](hasil/grafik/confusion_matrix.png) | Tebakan model terpilih dibanding label AI pada 148 judul uji | `confusion_matrix.csv`, `model_uji.csv` | ✅ Dari data asli |
 
 Aturan yang dipakai di semua grafik:
 
@@ -525,11 +540,11 @@ Aturan yang dipakai di semua grafik:
 
 | Hasil | Status |
 |---|---|
-| Akurasi, macro-F1, dan confusion matrix pada data uji | BELUM ADA |
+| Sentimen semua judul (1.617) | BELUM ADA |
 | Skor sentimen mingguan (Y) | BELUM ADA |
 | Statistik deskriptif, normalitas, dan pencilan | BELUM ADA |
 | Korelasi utama, regresi, korelasi pelengkap, dan uji kepekaan | BELUM ADA |
-| Grafik tren, komposisi, scatter, dan confusion matrix | BELUM ADA, dibuat otomatis setelah Tahap 5 sampai 7 selesai |
+| Grafik tren, komposisi, dan scatter | BELUM ADA, dibuat otomatis setelah Tahap 5 sampai 7 selesai |
 
 ---
 
@@ -562,10 +577,10 @@ Semua keputusan dicatat beserta waktunya di tabel Keputusan [PROGRES.md](PROGRES
 3. **Hanya berita bertag rupiah, dan hanya judulnya.** Isi berita tidak dinilai.
 4. **Kata keras terkait langsung dengan X.** Kata seperti "anjlok" cenderung muncul saat kurs turun tajam, jadi sebagian sentimen bisa terkait langsung dengan variabel X.
 5. **Judul per minggu sedikit.** Median 30,5 judul, dan 7 minggu kurang dari 20 judul, sehingga persentasenya mudah berubah.
-6. **Model sentimen bisa salah.** Kinerjanya dilaporkan dari data uji.
+6. **Model sentimen bisa salah.** Pada data uji, 32 dari 148 judul salah terbaca. Judul positif paling sering terlewat, jadi skor sentimen bisa lebih rendah daripada penilaian manusia.
 7. **Faktor lain.** Peristiwa ekonomi lain dapat memengaruhi kurs dan nada berita sekaligus.
 8. **Waktu JISDOR.** JISDOR dihitung dari transaksi 09.00–15.00 WIB dan terbit 15.15 WIB, sehingga berita pagi bisa membahas pergerakan hari sebelumnya.
-9. **Label utama dibuat AI.** Claude Code juga menyusun kamus sentimen, jadi model kamus mungkin tampak lebih cocok dengan label ini daripada dengan label manusia. Cohen's kappa terhadap pelabel manusia menjadi pemeriksaan utamanya.
+9. **Label utama dibuat AI.** Claude Code juga menyusun kamus sentimen, jadi model kamus lebih cocok dengan label ini (macro-F1 0,729) daripada dengan label manusia (0,565). Label AI sendiri cukup dekat dengan label manusia, dengan Cohen's kappa 0,675.
 10. **Judul cenderung netral.** 61,6% judul sampel berlabel netral (244 dari 396, tanpa judul yang dibuang), sehingga variasi skor sentimen antarminggu bisa kecil.
 
 ---
@@ -589,13 +604,13 @@ kurs-rupiah-sentimen-x-2026/
 ├── docs/
 │   └── riwayat-sumber-data.md
 ├── src/                      skrip berurutan 01 sampai 07
-├── tests/                    141 tes otomatis
+├── tests/                    143 tes otomatis
 ├── notebook/
 │   ├── analisis_kurs_sentimen_2026.ipynb
 │   └── Crawling data dan Sentimen Analysis.ipynb   (notebook dosen, referensi)
 ├── hasil/
 │   ├── tabel/                CSV hasil skrip
-│   └── grafik/               PNG 300 dpi (4 dari 8 grafik sudah ada)
+│   └── grafik/               PNG 300 dpi (5 dari 8 grafik sudah ada)
 ├── laporan/                  laporan akhir (belum ada)
 └── presentasi/               PPT dan catatan bicara (belum ada)
 ```
@@ -635,6 +650,7 @@ Folder `data/` tidak disertakan di repo karena izin pemakaian data CNBC Indonesi
 .\.venv\Scripts\python.exe src\04_sentimen.py --kappa
 .\.venv\Scripts\python.exe src\04_sentimen.py --bandingkan
 .\.venv\Scripts\python.exe src\04_sentimen.py --uji           # hanya boleh sekali
+.\.venv\Scripts\python.exe src\04_sentimen.py --cek-pelabel2  # mencocokkan model dengan label manusia
 .\.venv\Scripts\python.exe src\04_sentimen.py --labeli
 
 # Tahap 6. Data mingguan
@@ -668,7 +684,7 @@ Semua tes memakai data buatan dan tidak membuka internet.
 - **Hasil bisa diulang.** Semua pengacakan memakai `random_state=42`, dan model siap pakai dipatok pada satu revisi.
 - **Aturan ditetapkan sebelum hasil terlihat.** Batas 20 judul, aturan judul ganda, aturan cadangan, dan aturan pemilihan metode dicatat beserta jamnya di `PROGRES.md` sebelum sentimen dihitung.
 - **Skrip menegakkan aturan sendiri.** `--uji` menolak berjalan dua kali, keputusan metode statistik dikunci di file, dan analisis harian menolak berjalan jika data mingguan sudah cukup.
-- **Tes otomatis.** Ada 141 tes di 9 file. Untuk bagian yang penting, skrip sengaja dirusak dengan beberapa cara di salinan terpisah, dan tes dicek bisa menangkap semua kerusakan itu. Contohnya, skrip crawling dirusak 10 cara dan semuanya tertangkap.
+- **Tes otomatis.** Ada 143 tes di 9 file. Untuk bagian yang penting, skrip sengaja dirusak dengan beberapa cara di salinan terpisah, dan tes dicek bisa menangkap semua kerusakan itu. Contohnya, skrip crawling dirusak 10 cara dan semuanya tertangkap.
 - **Tidak ada angka karangan.** Angka yang belum dihitung ditulis `BELUM ADA`. Angka di laporan dan PPT harus berasal dari file di `hasil/` yang dibuat skrip, dan dicatat lebih dulu di `HASIL.md`.
 
 ---
@@ -682,7 +698,7 @@ Semua tes memakai data buatan dan tidak membuka internet.
 | Stratifikasi | Membagi data sambil menjaga komposisi label tetap sama di setiap bagian |
 | Cross-validation | Data pengembangan dibagi beberapa bagian, dan setiap bagian ditebak oleh model yang dilatih tanpa bagian itu |
 | Macro-F1 | Rata-rata F1 ketiga label dengan bobot sama, sehingga label yang sedikit (positif) tetap dihitung setara |
-| Confusion matrix | Tabel yang membandingkan label asli dengan tebakan model |
+| Confusion matrix | Tabel yang membandingkan label acuan dengan tebakan model |
 | Cohen's kappa | Tingkat kesepakatan dua pelabel setelah dikurangi kesepakatan yang terjadi karena kebetulan |
 | Shapiro-Wilk | Uji apakah data mendekati distribusi normal |
 | Pearson dan Spearman | Korelasi Pearson mengukur hubungan garis lurus. Spearman memakai peringkat, sehingga lebih tahan terhadap data tidak normal dan pencilan |
@@ -712,4 +728,4 @@ Semua tes memakai data buatan dan tidak membuka internet.
 - **Data kurs:** JISDOR, Bank Indonesia, https://www.bi.go.id.
 - **Model sentimen siap pakai:** `w11wo/indonesian-roberta-base-sentiment-classifier` (Hugging Face, lisensi MIT).
 - **Stemming untuk word cloud:** Sastrawi.
-- **Bantuan AI:** proyek ini dikerjakan dengan bantuan Claude Code (Anthropic) untuk menulis kode, tes, dan dokumentasi, meninjau judul yang dibuang, dan melabeli 400 judul sampel atas permintaan penyusun. Keputusan penelitian dan persetujuan setiap tahap ada di tangan Ilham, dan penggunaan AI ini diungkapkan di laporan.
+- **Bantuan AI:** proyek ini dikerjakan dengan bantuan Claude Code (Anthropic) untuk menulis kode, tes, dan dokumentasi, meninjau judul yang dibuang, melabeli judul sampel, dan melengkapi kamus sentimen atas permintaan penyusun. Keputusan penelitian dan persetujuan setiap tahap ada di tangan Ilham, dan penggunaan AI ini diungkapkan di laporan.
